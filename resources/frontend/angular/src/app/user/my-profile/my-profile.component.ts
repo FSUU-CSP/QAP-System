@@ -48,7 +48,17 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   ngOnInit(): void {
     this.user = this.securityService.getUserDetail();
     console.log('User claims:', this.user.claims);
-    this.isSuperAdmin = this.user.claims && this.user.claims.includes('Super Admin');
+    
+    // Super Admin has USER_EDIT_USER, USER_CREATE_USER, USER_DELETE_USER, USER_VIEW_USERS claims
+    // Non-Admin users only have basic claims like ASSIGNED_DOCUMENTS_CREATE_DOCUMENT, DASHBOARD_VIEW_DASHBOARD, etc.
+    this.isSuperAdmin = this.user.claims && (
+      this.user.claims.includes('USER_EDIT_USER') && 
+      this.user.claims.includes('USER_CREATE_USER') && 
+      this.user.claims.includes('USER_DELETE_USER') && 
+      this.user.claims.includes('USER_VIEW_USERS')
+    );
+    
+    console.log('Is Super Admin:', this.isSuperAdmin);
     
     this.createUserForm();
     if (!this.isSuperAdmin) {

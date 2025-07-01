@@ -10,5 +10,5 @@
 
 <body>
   <app-root></app-root>
-<script src="runtime.3aa11f28553dfe5e.js" type="module"></script><script src="polyfills.1abd0dc0f69ebbab.js" type="module"></script><script src="main.c8eacf2dd97f980c.js" type="module"></script>
+<script src="runtime.3aa11f28553dfe5e.js" type="module"></script><script src="polyfills.1abd0dc0f69ebbab.js" type="module"></script><script src="main.d5b9d4246ecab13d.js" type="module"></script>
 </body></html>
