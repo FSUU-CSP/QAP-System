@@ -6,7 +6,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Role } from '@core/domain-classes/role';
-import { User } from '@core/domain-classes/user';
+import { User, Department } from '@core/domain-classes/user';
 import { CommonService } from '@core/services/common.service';
 import { TranslationService } from '@core/services/translation.service';
 import { ToastrService } from 'ngx-toastr';
@@ -22,6 +22,7 @@ export class ManageUserComponent extends BaseComponent implements OnInit {
   user: User;
   userForm: UntypedFormGroup;
   roleList: Role[];
+  departmentList: Department[];
   isEditMode = false;
   constructor(
     private fb: UntypedFormBuilder,
@@ -53,6 +54,7 @@ export class ManageUserComponent extends BaseComponent implements OnInit {
       }
     });
     this.getRoles();
+    this.getDepartments();
   }
 
   createUserForm() {
@@ -66,6 +68,7 @@ export class ManageUserComponent extends BaseComponent implements OnInit {
         password: [''],
         confirmPassword: [''],
         selectedRoles: [],
+        departmentId: [''],
       },
       {
         validator: this.checkPasswords,
@@ -114,6 +117,7 @@ export class ManageUserComponent extends BaseComponent implements OnInit {
       password: this.userForm.get('password').value,
       userName: this.userForm.get('email').value,
       roleIds: this.getSelectedRoles(),
+      departmentId: this.userForm.get('departmentId').value,
     };
     return user;
   }
@@ -138,6 +142,14 @@ export class ManageUserComponent extends BaseComponent implements OnInit {
 
           this.userForm.get('selectedRoles').setValue(selectedRoles);
         }
+      });
+  }
+
+  getDepartments() {
+    this.sub$.sink = this.userService
+      .getDepartments()
+      .subscribe((departments: Department[]) => {
+        this.departmentList = departments;
       });
   }
 }

@@ -80,6 +80,12 @@
                   </div>
                 </div>
                 <div class="col-md-6">
+                  <label class="form-label">{{'DEPARTMENT' | translate}}</label>
+                  <ng-select formControlName="departmentId" [clearable]="true" placeholder="Select Department">
+                    <ng-option *ngFor="let dept of departmentList" [value]="dept.id">{{dept.name}} ({{dept.code}})</ng-option>
+                  </ng-select>
+                </div>
+                <div class="col-md-6">
                   <label class="form-label">{{'ROLES' | translate}}</label>
                   <ng-select [multiple]="true" formControlName="selectedRoles">
                     <ng-option *ngFor="let role of roleList" [value]="role">{{role.name}}</ng-option>

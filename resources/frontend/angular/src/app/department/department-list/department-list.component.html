@@ -1,0 +1,78 @@
+<section class="content">
+  <div class="content-block">
+    <div class="block-header">
+      <div class="breadcrumb-main">
+        <div class="row">
+          <div class="col-6">
+            <div class="breadcrumb-title">
+              <h2>Departments</h2>
+            </div>
+          </div>
+          <div class="col-6">
+            <ul class="breadcrumb-list">
+              <li class="breadcrumb-item bcrumb-1">
+                <a [routerLink]="['/departments/add']" class="btn btn-outline-success btn-sm">
+                  <app-feather-icons [icon]="'Plus'" [class]="'btn-success'"></app-feather-icons>
+                  <span class="d-none d-sm-inline"> Add Department</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="card">
+          <div class="body table-responsive">
+            <table mat-table [dataSource]="departments" class="w-100">
+              <ng-container matColumnDef="action">
+                <th mat-header-cell *matHeaderCellDef>
+                  <span> {{'ACTION' | translate}} </span>
+                </th>
+                <td mat-cell *matCellDef="let department">
+                  <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Action">
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+                  <mat-menu #menu="matMenu">
+                    <button mat-menu-item class="btn btn-light btn-sm" 
+                      (click)="editDepartment(department.id)">
+                      <mat-icon>edit</mat-icon>
+                      {{'EDIT' | translate}}
+                    </button>
+                    <button mat-menu-item class="btn btn-light btn-sm"
+                      (click)="viewUsers(department.id)">
+                      <mat-icon>people</mat-icon>
+                      {{'VIEW_USERS' | translate}}
+                    </button>
+                  </mat-menu>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef> {{'NAME' | translate}} </th>
+                <td mat-cell *matCellDef="let department"> {{department.name}} </td>
+              </ng-container>
+              <ng-container matColumnDef="code">
+                <th mat-header-cell *matHeaderCellDef> {{'CODE' | translate}} </th>
+                <td mat-cell *matCellDef="let department"> {{department.code}} </td>
+              </ng-container>
+              <ng-container matColumnDef="description">
+                <th mat-header-cell *matHeaderCellDef> {{'DESCRIPTION' | translate}} </th>
+                <td mat-cell *matCellDef="let department"> {{department.description || 'N/A'}} </td>
+              </ng-container>
+              <ng-container matColumnDef="userCount">
+                <th mat-header-cell *matHeaderCellDef> {{'USERS' | translate}} </th>
+                <td mat-cell *matCellDef="let department"> {{department.users?.length || 0}} </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="displayedColumns;sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="loading-shade" *ngIf="isLoadingResults">
+  <mat-spinner *ngIf="isLoadingResults"></mat-spinner>
+</div> 

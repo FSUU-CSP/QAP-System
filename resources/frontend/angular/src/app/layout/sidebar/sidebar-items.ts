@@ -74,6 +74,15 @@ export const ROUTES: RouteInfo[] = [
     submenu: [],
   },
   {
+    path: 'departments',
+    title: 'Departments',
+    icon: 'briefcase',
+    class: '',
+    groupTitle: false,
+    claims: ['USER_VIEW_USERS'],
+    submenu: [],
+  },
+  {
     path: 'roles/users',
     title: 'ROLE_USER',
     icon: 'user-check',

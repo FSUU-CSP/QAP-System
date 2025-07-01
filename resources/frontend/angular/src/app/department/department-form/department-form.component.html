@@ -1,0 +1,58 @@
+<section class="content">
+  <div class="content-block">
+    <div class="block-header">
+      <div class="breadcrumb-main">
+        <div class="row">
+          <div class="col-6">
+            <div class="breadcrumb-title">
+              <h2 *ngIf="!isEditMode">Add Department</h2>
+              <h2 *ngIf="isEditMode">Edit Department</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="card">
+          <div class="body">
+            <form [formGroup]="departmentForm">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="form-label">Name</label>
+                  <input formControlName="name" class="form-control" type="text">
+                  <div class="text-danger" *ngIf="departmentForm.get('name').touched && departmentForm.get('name').hasError('required')">
+                    Name is required
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Code</label>
+                  <input formControlName="code" class="form-control" type="text">
+                  <div class="text-danger" *ngIf="departmentForm.get('code').touched && departmentForm.get('code').hasError('required')">
+                    Code is required
+                  </div>
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">Description</label>
+                  <textarea formControlName="description" class="form-control"></textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Active</label>
+                  <input type="checkbox" formControlName="isActive">
+                </div>
+                <div class="m-t-10 col-md-12">
+                  <button class="btn btn-success btn-sm m-r-10" (click)="saveDepartment()" type="button">
+                    <i class="fas fa-save"></i> Save
+                  </button>
+                  <button type="button" class="btn btn-danger btn-sm" (click)="cancel()">
+                    <i class="fas fa-times-circle"></i> Cancel
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section> 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Users;
+use App\Models\Departments;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -20,7 +21,7 @@ class UserController extends Controller
 
     public function index()
     {
-        return response()->json($this->userRepository->all());
+        return response()->json($this->userRepository->with('department')->all());
     }
 
     public function dropdown()
@@ -57,7 +58,7 @@ class UserController extends Controller
      */
     public function edit($id)
     {
-        return response()->json($this->userRepository->findUser($id));
+        return response()->json($this->userRepository->with('department')->find($id));
     }
 
     /**
@@ -76,8 +77,65 @@ class UserController extends Controller
         $model->phoneNumber = $request->phoneNumber;
         $model->userName = $request->userName;
         $model->email = $request->email;
+        $model->departmentId = $request->departmentId;
 
         return  response()->json($this->userRepository->updateUser($model, $id, $request['roleIds']), 200);
+    }
+
+    /**
+     * Assign user to department
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function assignDepartment(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'departmentId' => 'required|exists:departments,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json($validator->messages(), 409);
+        }
+
+        $user = Users::findOrFail($id);
+        $user->departmentId = $request->departmentId;
+        $user->save();
+
+        return response()->json([
+            'message' => 'User assigned to department successfully',
+            'user' => $user->load('department')
+        ], 200);
+    }
+
+    /**
+     * Get users by department
+     *
+     * @param  int  $departmentId
+     * @return \Illuminate\Http\Response
+     */
+    public function getUsersByDepartment($departmentId)
+    {
+        $users = Users::where('departmentId', $departmentId)
+            ->with(['department', 'userRoles.role'])
+            ->get();
+
+        return response()->json($users);
+    }
+
+    /**
+     * Get departments for dropdown
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getDepartments()
+    {
+        $departments = Departments::where('isActive', true)
+            ->where('isDeleted', false)
+            ->get();
+
+        return response()->json($departments);
     }
 
     public function destroy($id)

@@ -24,6 +24,7 @@ export class UserListComponent extends BaseComponent implements OnInit {
     'firstName',
     'lastName',
     'phoneNumber',
+    'department',
   ];
   isLoadingResults = false;
   constructor(

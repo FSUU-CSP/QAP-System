@@ -21,7 +21,7 @@ class Users extends Authenticatable implements JWTSubject
 
     protected $fillable = [
         'firstName', 'lastName', 'userName', 'email', 'emailConfirmed', 'phoneNumberConfirmed', 'twoFactorEnabled',
-        'lockoutEnabled', 'accessFailedCount', 'password', 'isDeleted','phoneNumber'
+        'lockoutEnabled', 'accessFailedCount', 'password', 'isDeleted', 'phoneNumber', 'departmentId'
     ];
 
     protected $hidden = [
@@ -32,6 +32,11 @@ class Users extends Authenticatable implements JWTSubject
     public function getJWTIdentifier()
     {
         return $this->getKey();
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Departments::class, 'departmentId');
     }
 
     public function userRoles()
@@ -72,6 +77,16 @@ class Users extends Authenticatable implements JWTSubject
     public function documentAuditTrails()
     {
         return $this->hasMany(DocumentAuditTrails::class, 'createdBy', 'id');
+    }
+
+    public function assignedFolders()
+    {
+        return $this->hasMany(FacultyFolders::class, 'assignedUserId');
+    }
+
+    public function assignedTasks()
+    {
+        return $this->hasMany(TaskAssignments::class, 'assignedToUserId');
     }
 
     public function getJWTCustomClaims()

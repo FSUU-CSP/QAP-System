@@ -21,8 +21,15 @@ class Documents extends Model
     public $incrementing = false;
 
     protected $fillable = [
-        'categoryId', 'name', 'description', 'url', 'createdBy',
-        'modifiedBy', 'isDeleted', 'location', 'isPermanentDelete'
+        'categoryId', 'folderId', 'assignedToUserId', 'documentType', 'fileSize', 'mimeType', 'isTaskDocument',
+        'name', 'description', 'url', 'createdBy', 'modifiedBy', 'isDeleted', 'location', 'isPermanentDelete'
+    ];
+
+    protected $casts = [
+        'createdDate' => 'date',
+        'isTaskDocument' => 'boolean',
+        'isDeleted' => 'boolean',
+        'isPermanentDelete' => 'boolean',
     ];
 
     public function categories()
@@ -30,9 +37,24 @@ class Documents extends Model
         return $this->belongsTo(Categories::class, 'categoryId', 'id');
     }
 
+    public function folder()
+    {
+        return $this->belongsTo(FacultyFolders::class, 'folderId', 'id');
+    }
+
+    public function assignedToUser()
+    {
+        return $this->belongsTo(Users::class, 'assignedToUserId', 'id');
+    }
+
     public function users()
     {
         return $this->belongsTo(Users::class, 'createdBy', 'id');
+    }
+
+    public function taskAssignments()
+    {
+        return $this->hasMany(TaskAssignments::class, 'documentId');
     }
 
     public function documentMetaDatas()
@@ -100,5 +122,37 @@ class Documents extends Model
         static::addGlobalScope('isPermanentDelete', function (Builder $builder) {
             $builder->where('documents.isPermanentDelete', '=', 0);
         });
+    }
+
+    // Helper method to get file extension
+    public function getFileExtension()
+    {
+        if ($this->url) {
+            return pathinfo($this->url, PATHINFO_EXTENSION);
+        }
+        return null;
+    }
+
+    // Helper method to check if document is a folder
+    public function isFolder()
+    {
+        return $this->documentType === 'folder';
+    }
+
+    // Helper method to get file size in human readable format
+    public function getHumanReadableFileSize()
+    {
+        if (!$this->fileSize) {
+            return '0 B';
+        }
+
+        $size = (int) $this->fileSize;
+        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        
+        for ($i = 0; $size > 1024 && $i < count($units) - 1; $i++) {
+            $size /= 1024;
+        }
+        
+        return round($size, 2) . ' ' . $units[$i];
     }
 }

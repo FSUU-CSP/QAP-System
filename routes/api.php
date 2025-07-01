@@ -25,6 +25,7 @@ use App\Http\Controllers\RoleUsersController;
 use App\Http\Controllers\LoginAuditController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\UserNotificationController;
+use App\Http\Controllers\DepartmentsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -88,6 +89,18 @@ Route::middleware(['auth'])->group(function () {
 
     Route::middleware('hasToken:USER_EDIT_USER')->group(function () {
         Route::get('/user/{id}', [UserController::class, 'edit']);
+    });
+
+    Route::middleware('hasToken:USER_EDIT_USER')->group(function () {
+        Route::put('/user/{id}/assign-department', [UserController::class, 'assignDepartment']);
+    });
+
+    Route::middleware('hasToken:USER_VIEW_USERS')->group(function () {
+        Route::get('/user/department/{departmentId}', [UserController::class, 'getUsersByDepartment']);
+        Route::get('/departments', [UserController::class, 'getDepartments']);
+        Route::post('/departments', [DepartmentsController::class, 'store']);
+        Route::get('/departments/{id}', [DepartmentsController::class, 'show']);
+        Route::put('/departments/{id}', [DepartmentsController::class, 'update']);
     });
 
     Route::middleware('hasToken:USER_RESET_PASSWORD')->group(function () {

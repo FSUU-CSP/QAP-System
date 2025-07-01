@@ -61,6 +61,12 @@ const routes: Routes = [
               import('./user/user.module').then((m) => m.UserModule),
           },
           {
+            path: 'departments',
+            canLoad: [AuthGuard],
+            loadChildren: () =>
+              import('./department/department.module').then((m) => m.DepartmentModule),
+          },
+          {
             path: 'categories',
             canLoad: [AuthGuard],
             loadChildren: () =>

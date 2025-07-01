@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonHttpErrorService } from '@core/error-handler/common-http-error.service';
-import { User } from '@core/domain-classes/user';
+import { User, Department } from '@core/domain-classes/user';
 import { Observable } from 'rxjs';
 import { CommonError } from '@core/error-handler/common-error';
 import { catchError } from 'rxjs/operators';
@@ -59,6 +59,43 @@ export class UserService {
   updateUserProfile(user: User): Observable<User | CommonError> {
     const url = `users/profile`;
     return this.httpClient.put<User>(url, user)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  // Department-related methods
+  assignDepartment(userId: string, departmentId: string): Observable<User | CommonError> {
+    const url = `user/${userId}/assign-department`;
+    return this.httpClient.put<User>(url, { departmentId })
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  getUsersByDepartment(departmentId: string): Observable<User[] | CommonError> {
+    const url = `user/department/${departmentId}`;
+    return this.httpClient.get<User[]>(url)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  getDepartments(): Observable<Department[] | CommonError> {
+    const url = `departments`;
+    return this.httpClient.get<Department[]>(url)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  createDepartment(department: Department): Observable<Department | CommonError> {
+    const url = `departments`;
+    return this.httpClient.post<Department>(url, department)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  getDepartment(id: string): Observable<Department | CommonError> {
+    const url = `departments/${id}`;
+    return this.httpClient.get<Department>(url)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  updateDepartment(id: string, department: Department): Observable<Department | CommonError> {
+    const url = `departments/${id}`;
+    return this.httpClient.put<Department>(url, department)
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 }
