@@ -1,60 +1,68 @@
 <section class="content">
   <div class="content-block">
-    <div class="block-header">
-      <div class="breadcrumb-main">
-        <div class="row">
-          <div class="col-6">
-            <div class="breadcrumb-title">
-              <h2>{{'ROLE_USER' | translate}}</h2>
+    <div class="block-header mb-3">
+      <h2 class="mb-1">Manage Users in Roles</h2>
+      <p class="text-muted">Assign or remove users from roles. Drag users between lists or use the action buttons. Changes are saved automatically.</p>
+    </div>
+    <div class="row mb-4">
+      <div class="col-md-6 col-lg-4">
+        <label for="roleSelect" class="font-weight-bold">Select Role:</label>
+        <ng-select id="roleSelect" [clearable]="false" name="selectedRole" [(ngModel)]="selectedRoleId" (change)="onRoleChange()" aria-label="Select Role">
+          <ng-option *ngFor="let role of roles" [value]="role.id">
+            {{role.name}}
+          </ng-option>
+        </ng-select>
+      </div>
+    </div>
+    <div class="alert alert-info mb-3" role="alert">
+      <i class="fas fa-info-circle"></i>
+      <span>
+        Drag users between lists or use the buttons to add/remove all users. <br>
+        <strong>Left:</strong> Available users not in the selected role.<br>
+        <strong>Right:</strong> Users currently assigned to the selected role.
+      </span>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Available Users</h5>
+            <button class="btn btn-outline-primary btn-sm" (click)="addAllUser()" [disabled]="!otherUsers.length" aria-label="Add all users to role">
+              <i class="fas fa-user-plus"></i> Add All
+            </button>
+          </div>
+          <div class="card-body p-2">
+            <div cdkDropList #doneList="cdkDropList" [cdkDropListData]="otherUsers" [cdkDropListConnectedTo]="[todoList]" class="example-list border rounded p-2 min-vh-25" (cdkDropListDropped)="removeUser($event)" aria-label="Available Users List">
+              <div class="example-box1 mb-2 p-2 bg-light" *ngFor="let item of otherUsers" cdkDrag>
+                <span>{{item.firstName}} {{item.lastName}} ({{item.userName}})</span>
+              </div>
+              <div *ngIf="!otherUsers.length" class="text-muted text-center">No available users</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Users in <span class="text-primary">{{selectedRole?.name}}</span></h5>
+            <button class="btn btn-outline-danger btn-sm" (click)="removeAllUser()" [disabled]="!roleUsers.length" aria-label="Remove all users from role">
+              <i class="fas fa-user-minus"></i> Remove All
+            </button>
+          </div>
+          <div class="card-body p-2">
+            <div cdkDropList #todoList="cdkDropList" [cdkDropListData]="roleUsers" [cdkDropListConnectedTo]="[doneList]" class="example-list border rounded p-2 min-vh-25" (cdkDropListDropped)="addUser($event)" aria-label="Users in Role List">
+              <div class="example-box1 mb-2 p-2 bg-light" *ngFor="let item of roleUsers" cdkDrag>
+                <span>{{item.firstName}} {{item.lastName}} ({{item.userName}})</span>
+              </div>
+              <div *ngIf="!roleUsers.length" class="text-muted text-center">No users in this role</div>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <div class="row">
-      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
-        <div class="card">
-          <div class="body">
-            <div class="row">
-              <form class="col-md-5">
-                <mat-label>{{'SELECT_ROLE' | translate}}</mat-label>
-                <ng-select [clearable]="false" name="selectedRole" [(ngModel)]="selectedRoleId"
-                  (change)="onRoleChange()">
-                  <ng-option *ngFor="let role of roles" [value]="role.id">
-                    {{role.name}}
-                  </ng-option>
-                </ng-select>
-              </form>
-            </div>
-            <div class="row">
-              <div class="col-sm-12">
-                <span class="font-weight-bold text-danger">
-                  {{'IN_ORDER_TO_ADD_USER_TO_ROLE_PLEASE_DRAG_IT_FROM_ALL_USERS_TO_ROLE_USERS' | translate}}
-                </span>
-              </div>
-            </div>
-            <div class="row m-t-20" *ngIf="selectedRole">
-              <div class="col-sm-5">
-                <h6 class="text-primary">{{'ALL_USERS' | translate}}</h6>
-                <div cdkDropList #doneList="cdkDropList" [cdkDropListData]="otherUsers"
-                  [cdkDropListConnectedTo]="[todoList]" class="example-list" (cdkDropListDropped)="removeUser($event)">
-                  <div class="example-box1" *ngFor="let item of otherUsers" cdkDrag>
-                    <span>{{item.firstName}} {{item.lastName}} ({{item.userName}}) </span>
-                  </div>
-                </div>
-              </div>
-              <div class="col-sm-5">
-                <h6 class="text-primary">{{'ROLE_USERS' | translate}}</h6>
-                <div cdkDropList #todoList="cdkDropList" [cdkDropListData]="roleUsers"
-                  [cdkDropListConnectedTo]="[doneList]" class="example-list" (cdkDropListDropped)="addUser($event)">
-                  <div class="example-box1" *ngFor="let item of roleUsers" cdkDrag>
-                    <span>{{item.firstName}} {{item.lastName}} ({{item.userName}})</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div class="mt-4" *ngIf="selectedRole">
+      <div class="alert alert-secondary" role="status">
+        <strong>Currently managing role:</strong> <span class="text-primary">{{selectedRole.name}}</span> &mdash; <span *ngIf="roleUsers.length">{{roleUsers.length}} user(s) assigned</span><span *ngIf="!roleUsers.length">No users assigned</span>.
       </div>
     </div>
   </div>

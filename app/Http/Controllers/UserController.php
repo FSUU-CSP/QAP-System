@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Support\Facades\Hash;
+use App\Models\UserProfile;
+use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
@@ -183,5 +185,89 @@ class UserController extends Controller
         ]);
 
         return response()->json([], 200);
+    }
+
+    /**
+     * Get the current user's profile (including userProfile data)
+     */
+    public function getProfile(Request $request)
+    {
+        \Log::info('getProfile called', [
+            'headers' => $request->headers->all(),
+            'user_agent' => $request->userAgent(),
+            'ip' => $request->ip()
+        ]);
+
+        $user = Auth::user();
+        \Log::info('Auth::user() result', [
+            'user_found' => $user ? true : false,
+            'user_id' => $user ? $user->id : null,
+            'user_email' => $user ? $user->email : null
+        ]);
+
+        if (!$user) {
+            \Log::error('User not found in getProfile');
+            return response()->json(['message' => 'User not found'], 404);
+        }
+
+        // Eager load userProfile and department, but do not fail if userProfile is missing
+        $user->load(['userProfile', 'department']);
+        
+        \Log::info('User loaded with relationships', [
+            'user_id' => $user->id,
+            'has_user_profile' => $user->userProfile ? true : false,
+            'has_department' => $user->department ? true : false,
+            'user_roles' => $user->userRoles ? $user->userRoles->pluck('role.name') : []
+        ]);
+
+        return response()->json($user);
+    }
+
+    /**
+     * Update the current user's profile (userProfile fields and profile picture)
+     */
+    public function updateProfile(Request $request)
+    {
+        \Log::info('updateProfile called', [
+            'request_data' => $request->except(['profile_picture']),
+            'has_file' => $request->hasFile('profile_picture')
+        ]);
+
+        $user = Auth::user();
+        \Log::info('Auth::user() result in updateProfile', [
+            'user_found' => $user ? true : false,
+            'user_id' => $user ? $user->id : null
+        ]);
+
+        if (!$user) {
+            \Log::error('User not found in updateProfile');
+            return response()->json(['message' => 'User not found'], 404);
+        }
+
+        $profile = $user->userProfile ?: new UserProfile(['user_id' => $user->id]);
+
+        $profile->rank_position = $request->input('rank_position');
+        $profile->program_office = $request->input('program_office');
+        $profile->place_of_birth = $request->input('place_of_birth');
+        $profile->date_of_birth = $request->input('date_of_birth');
+        $profile->home_address = $request->input('home_address');
+        $profile->telephone = $request->input('telephone');
+        $profile->civil_status = $request->input('civil_status');
+
+        if ($request->hasFile('profile_picture')) {
+            $file = $request->file('profile_picture');
+            $filename = uniqid('profile_') . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('public/profile_pictures', $filename);
+            $profile->profile_picture = Storage::url($path);
+        }
+
+        $profile->save();
+        
+        \Log::info('Profile updated successfully', [
+            'user_id' => $user->id,
+            'profile_id' => $profile->id
+        ]);
+
+        return response()->json(['message' => 'Profile updated successfully', 'profile' => $profile]);
     }
 }

@@ -87,6 +87,10 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/user/{id}', [UserController::class, 'destroy']);
     });
 
+    // Profile routes - accessible to any authenticated user (MUST BE BEFORE /user/{id} routes)
+    Route::get('/user/profile', [UserController::class, 'getProfile']);
+    Route::post('/user/profile', [UserController::class, 'updateProfile']);
+
     Route::middleware('hasToken:USER_EDIT_USER')->group(function () {
         Route::get('/user/{id}', [UserController::class, 'edit']);
     });

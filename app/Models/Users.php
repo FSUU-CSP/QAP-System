@@ -89,6 +89,11 @@ class Users extends Authenticatable implements JWTSubject
         return $this->hasMany(TaskAssignments::class, 'assignedToUserId');
     }
 
+    public function userProfile()
+    {
+        return $this->hasOne(UserProfile::class, 'user_id');
+    }
+
     public function getJWTCustomClaims()
     {
         return [
