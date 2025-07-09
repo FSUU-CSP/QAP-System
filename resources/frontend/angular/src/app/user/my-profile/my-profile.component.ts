@@ -46,48 +46,23 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.user = this.securityService.getUserDetail();
-    console.log('User claims:', this.user.claims);
-    
-    // Super Admin has USER_EDIT_USER, USER_CREATE_USER, USER_DELETE_USER, USER_VIEW_USERS claims
-    // Non-Admin users only have basic claims like ASSIGNED_DOCUMENTS_CREATE_DOCUMENT, DASHBOARD_VIEW_DASHBOARD, etc.
-    this.isSuperAdmin = this.user.claims && (
-      this.user.claims.includes('USER_EDIT_USER') && 
-      this.user.claims.includes('USER_CREATE_USER') && 
-      this.user.claims.includes('USER_DELETE_USER') && 
-      this.user.claims.includes('USER_VIEW_USERS')
-    );
-    
-    console.log('Is Super Admin:', this.isSuperAdmin);
-    
-    this.createUserForm();
-    if (!this.isSuperAdmin) {
-      this.createExtendedUserForm();
-      this.loadExtendedProfile();
-    } else {
-      if (this.user) {
-        this.userForm.patchValue(this.user.user);
-      }
-    }
+    this.createExtendedUserForm();
+    this.checkUserRole();
+    this.loadExtendedProfile();
   }
 
-  createUserForm() {
-    this.userForm = this.fb.group({
-      id: [''],
-      firstName: ['', [Validators.required]],
-      lastName: ['', [Validators.required]],
-      email: [{ value: '', disabled: true }, [Validators.required, Validators.email]],
-      phoneNumber: ['', [Validators.required]],
-    });
+  checkUserRole() {
+    this.user = this.securityService.getUserDetail();
+    // For now, assume non-admin users should see the extended profile
+    // You can add proper role checking logic here later
+    this.isSuperAdmin = false;
   }
 
   createExtendedUserForm() {
     this.extendedUserForm = this.fb.group({
-      id: [''],
-      firstName: ['', [Validators.required]],
-      lastName: ['', [Validators.required]],
-      email: [{ value: '', disabled: true }, [Validators.required, Validators.email]],
-      phoneNumber: ['', [Validators.required]],
+      name: ['', [Validators.required]],
+      email: [''],
+      phoneNumber: [''],
       rank_position: [''],
       program_office: [''],
       place_of_birth: [''],
@@ -103,19 +78,21 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     this.isLoading = true;
     this.http.get<any>('user/profile').subscribe({
       next: (res) => {
-        this.extendedUserForm.patchValue(res);
-        if (res.user_profile) {
+        if (res.userProfile) {
           this.extendedUserForm.patchValue({
-            rank_position: res.user_profile.rank_position,
-            program_office: res.user_profile.program_office,
-            place_of_birth: res.user_profile.place_of_birth,
-            date_of_birth: res.user_profile.date_of_birth,
-            home_address: res.user_profile.home_address,
-            telephone: res.user_profile.telephone,
-            civil_status: res.user_profile.civil_status,
+            name: res.userProfile.name || '',
+            email: res.userProfile.email || '',
+            phoneNumber: res.userProfile.phoneNumber || '',
+            rank_position: res.userProfile.rankPosition || '',
+            program_office: res.userProfile.programOffice || '',
+            place_of_birth: res.userProfile.placeOfBirth || '',
+            date_of_birth: res.userProfile.dateOfBirth || '',
+            home_address: res.userProfile.homeAddress || '',
+            telephone: res.userProfile.telephone || '',
+            civil_status: res.userProfile.civilStatus || '',
           });
-          if (res.user_profile.profile_picture) {
-            this.profilePictureUrl = res.user_profile.profile_picture;
+          if (res.userProfile.profilePicture) {
+            this.profilePictureUrl = res.userProfile.profilePicture;
           }
         }
         this.isLoading = false;
@@ -138,71 +115,35 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   updateProfile() {
-    if (this.isSuperAdmin) {
-      // Original logic for Super Admin
-      if (this.userForm.valid) {
-        const user = this.createBuildObject();
-        this.sub$.sink = this.userService
-          .updateUserProfile(user)
-          .subscribe((user: User) => {
-            this.user.user.firstName = user.firstName;
-            this.user.user.lastName = user.lastName;
-            this.user.user.phoneNumber = user.phoneNumber;
-            this.toastrService.success(
-              this.translationService.getValue('PROFILE_UPDATED_SUCCESSFULLY')
-            );
-            this.securityService.setUserDetail(this.user);
-            this.router.navigate(['/']);
-          });
-      } else {
-        this.userForm.markAllAsTouched();
+    if (this.extendedUserForm.valid) {
+      const formData = new FormData();
+      formData.append('name', this.extendedUserForm.get('name').value);
+      formData.append('email', this.extendedUserForm.get('email').value);
+      formData.append('phoneNumber', this.extendedUserForm.get('phoneNumber').value);
+      formData.append('rank_position', this.extendedUserForm.get('rank_position').value);
+      formData.append('program_office', this.extendedUserForm.get('program_office').value);
+      formData.append('place_of_birth', this.extendedUserForm.get('place_of_birth').value);
+      formData.append('date_of_birth', this.extendedUserForm.get('date_of_birth').value);
+      formData.append('home_address', this.extendedUserForm.get('home_address').value);
+      formData.append('telephone', this.extendedUserForm.get('telephone').value);
+      formData.append('civil_status', this.extendedUserForm.get('civil_status').value);
+      if (this.selectedProfilePicture) {
+        formData.append('profile_picture', this.selectedProfilePicture);
       }
-    } else {
-      // Extended logic for other roles
-      if (this.extendedUserForm.valid) {
-        const formData = new FormData();
-        formData.append('firstName', this.extendedUserForm.get('firstName').value);
-        formData.append('lastName', this.extendedUserForm.get('lastName').value);
-        formData.append('email', this.extendedUserForm.get('email').value);
-        formData.append('phoneNumber', this.extendedUserForm.get('phoneNumber').value);
-        formData.append('rank_position', this.extendedUserForm.get('rank_position').value);
-        formData.append('program_office', this.extendedUserForm.get('program_office').value);
-        formData.append('place_of_birth', this.extendedUserForm.get('place_of_birth').value);
-        formData.append('date_of_birth', this.extendedUserForm.get('date_of_birth').value);
-        formData.append('home_address', this.extendedUserForm.get('home_address').value);
-        formData.append('telephone', this.extendedUserForm.get('telephone').value);
-        formData.append('civil_status', this.extendedUserForm.get('civil_status').value);
-        if (this.selectedProfilePicture) {
-          formData.append('profile_picture', this.selectedProfilePicture);
+      this.isLoading = true;
+      this.http.post<any>('user/profile', formData).subscribe({
+        next: () => {
+          this.toastrService.success('Profile updated successfully');
+          this.isLoading = false;
+          this.loadExtendedProfile();
+        },
+        error: () => {
+          this.isLoading = false;
         }
-        
-        this.isLoading = true;
-        this.http.post<any>('user/profile', formData).subscribe({
-          next: () => {
-            this.toastrService.success('Profile updated successfully');
-            this.isLoading = false;
-            this.loadExtendedProfile();
-          },
-          error: () => {
-            this.isLoading = false;
-          }
-        });
-      } else {
-        this.extendedUserForm.markAllAsTouched();
-      }
+      });
+    } else {
+      this.extendedUserForm.markAllAsTouched();
     }
-  }
-
-  createBuildObject(): User {
-    const user: User = {
-      id: this.userForm.get('id').value,
-      firstName: this.userForm.get('firstName').value,
-      lastName: this.userForm.get('lastName').value,
-      email: this.userForm.get('email').value,
-      phoneNumber: this.userForm.get('phoneNumber').value,
-      userName: this.userForm.get('email').value,
-    };
-    return user;
   }
 
   changePassword(): void {

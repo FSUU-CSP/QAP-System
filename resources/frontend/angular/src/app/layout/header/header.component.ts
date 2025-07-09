@@ -194,7 +194,7 @@ export class HeaderComponent implements OnInit {
   }
 
   onProfileClick() {
-    this.router.navigate(['my-profile']);
+    this.router.navigate(['account-profile']);
   }
 
   logout() {

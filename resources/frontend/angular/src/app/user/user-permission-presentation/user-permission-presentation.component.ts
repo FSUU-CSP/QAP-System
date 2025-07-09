@@ -23,6 +23,9 @@ export class UserPermissionPresentationComponent extends BaseComponent {
   }
 
   checkPermission(actionId: string): boolean {
+    if (!this.user || !this.user.userClaims) {
+      return false;
+    }
     const pageAction = this.user.userClaims.find(
       (c) => c.actionId === actionId
     );
@@ -34,6 +37,12 @@ export class UserPermissionPresentationComponent extends BaseComponent {
   }
 
   onPermissionChange(flag: MatSlideToggleChange, page: Page, action: Action) {
+    if (!this.user) return;
+    
+    if (!this.user.userClaims) {
+      this.user.userClaims = [];
+    }
+    
     if (flag.checked) {
       this.user.userClaims.push({
         userId: this.user.id,
@@ -53,6 +62,12 @@ export class UserPermissionPresentationComponent extends BaseComponent {
   }
 
   onPageSelect(event: MatCheckboxChange, page: Page) {
+    if (!this.user) return;
+    
+    if (!this.user.userClaims) {
+      this.user.userClaims = [];
+    }
+    
     if (event.checked) {
       page.pageActions.forEach((action) => {
         if (!this.checkPermission(action.id)) {
@@ -77,6 +92,12 @@ export class UserPermissionPresentationComponent extends BaseComponent {
   }
 
   selecetAll(event: MatCheckboxChange) {
+    if (!this.user) return;
+    
+    if (!this.user.userClaims) {
+      this.user.userClaims = [];
+    }
+    
     if (event.checked) {
       this.pages.forEach((page) => {
         page.pageActions.forEach((action) => {

@@ -11,6 +11,9 @@ class UserProfile extends Model
 
     protected $fillable = [
         'user_id',
+        'name',
+        'email',
+        'phoneNumber',
         'rank_position',
         'program_office',
         'place_of_birth',

@@ -101,6 +101,15 @@ export const ROUTES: RouteInfo[] = [
     submenu: [],
   },
   {
+    path: 'my-profile',
+    title: 'MY_PROFILE',
+    icon: 'user',
+    class: '',
+    groupTitle: false,
+    claims: [],
+    submenu: [],
+  },
+  {
     path: 'login-audit',
     title: 'LOGIN_AUDITS',
     icon: 'log-in',

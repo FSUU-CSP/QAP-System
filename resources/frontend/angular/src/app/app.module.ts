@@ -23,7 +23,7 @@ import { environment } from '@environments/environment';
 import { MatDialogConfigurationModule } from './mat-dialog-config.module';
 
 export function createTranslateLoader(http: HttpClient) {
-  return new TranslateHttpLoader(http, `${environment.apiUrl}api/i18n/`);
+  return new TranslateHttpLoader(http, './assets/i18n/');
 }
 
 @NgModule({

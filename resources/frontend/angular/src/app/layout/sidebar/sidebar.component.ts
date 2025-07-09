@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { ROUTES } from './sidebar-items';
 import { RouteInfo } from './sidebar.metadata';
+import { SecurityService } from '@core/security/security.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -30,7 +31,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
     @Inject(DOCUMENT) private document: Document,
     private renderer: Renderer2,
     public elementRef: ElementRef,
-    private router: Router
+    private router: Router,
+    private securityService: SecurityService
   ) {
     this.routerObj = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
@@ -52,7 +54,15 @@ export class SidebarComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.sidebarItems = ROUTES;
+    const user = this.securityService.getUserDetail();
+    const isAdmin = user && user.claims &&
+      user.claims.includes('USER_EDIT_USER') &&
+      user.claims.includes('USER_CREATE_USER') &&
+      user.claims.includes('USER_DELETE_USER') &&
+      user.claims.includes('USER_VIEW_USERS');
+    this.sidebarItems = isAdmin
+      ? ROUTES.filter(item => item.path !== 'my-profile')
+      : ROUTES;
     this.initLeftSidebar();
     this.bodyTag = this.document.body;
   }

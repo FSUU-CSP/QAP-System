@@ -62,6 +62,18 @@ export class UserService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
+  getCurrentUserProfile(): Observable<any | CommonError> {
+    const url = `user/profile`;
+    return this.httpClient.get<any>(url)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  updateCurrentUserProfile(profileData: any): Observable<any | CommonError> {
+    const url = `user/profile`;
+    return this.httpClient.post<any>(url, profileData)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
   // Department-related methods
   assignDepartment(userId: string, departmentId: string): Observable<User | CommonError> {
     const url = `user/${userId}/assign-department`;

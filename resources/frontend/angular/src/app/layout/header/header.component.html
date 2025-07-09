@@ -5,7 +5,7 @@
         (click)="isNavbarCollapsed = !isNavbarCollapsed" aria-expanded="false"></a>
       <a href="#" onClick="return false;" class="bars" (click)="mobileMenuSidebarOpen($event,'overlay-open')"></a>
       <a [routerLink]="['/']" class="navbar-brand">
-        <img *ngIf="!logoImage" src="assets/images/logo.png" alt="logo" class="logo-lg">
+        <img *ngIf="!logoImage" src="assets/images/fsuu-logo.png" alt="logo" class="logo-lg">
         <img *ngIf="logoImage" [src]="logoImage" alt="logo" class="logo-lg">
       </a>
     </div>

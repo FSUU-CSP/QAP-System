@@ -5,6 +5,7 @@ import { AuthGuard } from '@core/security/auth.guard';
 import { MyProfileComponent } from './user/my-profile/my-profile.component';
 import { AppComponent } from './app.component';
 import { CompanyProfileResolver } from './company-profile/company-profile.resolver';
+import { AccountProfileComponent } from './user/account-profile/account-profile.component';
 
 const routes: Routes = [
   {
@@ -140,6 +141,11 @@ const routes: Routes = [
               import('./archived-document/archived-document.module').then(
                 (c) => c.ArchivedDocumentModule
               ),
+          },
+          {
+            path: 'account-profile',
+            component: AccountProfileComponent,
+            canActivate: [AuthGuard],
           },
           {
             path: '**',

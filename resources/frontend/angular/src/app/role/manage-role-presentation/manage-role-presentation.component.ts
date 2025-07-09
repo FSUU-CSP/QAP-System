@@ -23,6 +23,12 @@ export class ManageRolePresentationComponent extends BaseComponent {
   }
 
   onPageSelect(event: MatCheckboxChange, page: Page) {
+    if (!this.role) return;
+    
+    if (!this.role.roleClaims) {
+      this.role.roleClaims = [];
+    }
+    
     if (event.checked) {
       page.pageActions.forEach((action) => {
         if (!this.checkPermission(action.id)) {
@@ -43,6 +49,12 @@ export class ManageRolePresentationComponent extends BaseComponent {
   }
 
   selecetAll(event: MatCheckboxChange) {
+    if (!this.role) return;
+    
+    if (!this.role.roleClaims) {
+      this.role.roleClaims = [];
+    }
+    
     if (event.checked) {
       this.pages.forEach((page) => {
         page.pageActions.forEach((action) => {
@@ -62,6 +74,9 @@ export class ManageRolePresentationComponent extends BaseComponent {
   }
 
   checkPermission(actionId: string): boolean {
+    if (!this.role || !this.role.roleClaims) {
+      return false;
+    }
     const pageAction = this.role.roleClaims.find(
       (c) => c.actionId === actionId
     );
@@ -73,6 +88,12 @@ export class ManageRolePresentationComponent extends BaseComponent {
   }
 
   onPermissionChange(flag: MatSlideToggleChange, page: Page, action: Action) {
+    if (!this.role) return;
+    
+    if (!this.role.roleClaims) {
+      this.role.roleClaims = [];
+    }
+    
     if (flag.checked) {
       this.role.roleClaims.push({
         roleId: this.role.id,

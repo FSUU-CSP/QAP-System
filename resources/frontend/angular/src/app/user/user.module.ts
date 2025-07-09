@@ -23,6 +23,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTableModule } from '@angular/material/table';
 import { FeatherIconsModule } from '@shared/components/feather-icons/feather-icons.module';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { AccountProfileComponent } from './account-profile/account-profile.component';
 
 @NgModule({
   declarations: [
@@ -33,6 +34,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
     ResetPasswordComponent,
     MyProfileComponent,
     ChangePasswordComponent,
+    AccountProfileComponent,
   ],
   imports: [
     CommonModule,

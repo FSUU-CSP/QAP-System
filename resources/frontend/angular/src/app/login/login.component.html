@@ -3,7 +3,7 @@
     <div class="col-lg-8">
       <div class="auth-bg">
         <div *ngIf="bannerImage" class="bg-overlay" style='background-image: url({{bannerImage}});'></div>
-        <div *ngIf="!bannerImage" class="bg-overlay" style='background-image: url("assets/images/login-image.png");'></div>
+        <div *ngIf="!bannerImage" class="bg-overlay" style='background-image: url("assets/images/fsuu-building.jpg");'></div>
       </div>
     </div>
     <div class="col-lg-4">
@@ -15,7 +15,7 @@
                 <div class="text-center">
                   <div class="m-b-10">
                     <a class="logo-full"><img *ngIf="logoImage" [src]="logoImage" alt="logo-full"></a>
-                    <a class="logo-full"><img *ngIf="!logoImage" src="assets/images/logo.png" alt="logo-full"></a>
+                    <a class="logo-full"><img *ngIf="!logoImage" src="assets/images/fsuu-logo.png" alt="logo-full"></a>
                   </div>
                   <p class="text-muted"> {{'LOGIN_TO_CONTINUE' | translate}}</p>
                 </div>
