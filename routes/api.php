@@ -95,6 +95,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/user/{id}', [UserController::class, 'edit']);
     });
 
+    Route::middleware('hasToken:USER_VIEW_USERS')->group(function () {
+        Route::get('/user/{id}/profile', [UserController::class, 'getUserProfile']);
+    });
+
     Route::middleware('hasToken:USER_EDIT_USER')->group(function () {
         Route::put('/user/{id}/assign-department', [UserController::class, 'assignDepartment']);
     });

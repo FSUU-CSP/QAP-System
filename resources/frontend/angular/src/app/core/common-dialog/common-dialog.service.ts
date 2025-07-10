@@ -38,4 +38,21 @@ export class CommonDialogService {
     dialogRef.componentInstance.secondaryMessage = secondaryMessage;
     return dialogRef.afterClosed();
   }
+
+  confirmDialog(
+    primaryMessage: string,
+    secondaryMessage?: string,
+    confirmText: string = 'Yes',
+    cancelText: string = 'No'
+  ): Observable<boolean> {
+    const dialogRef = this.dialog.open(
+      CommonDialogComponent,
+      this.dialogConfig
+    );
+    dialogRef.componentInstance.primaryMessage = primaryMessage;
+    dialogRef.componentInstance.secondaryMessage = secondaryMessage;
+    dialogRef.componentInstance.confirmText = confirmText;
+    dialogRef.componentInstance.cancelText = cancelText;
+    return dialogRef.afterClosed();
+  }
 }

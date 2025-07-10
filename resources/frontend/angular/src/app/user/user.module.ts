@@ -24,6 +24,8 @@ import { MatTableModule } from '@angular/material/table';
 import { FeatherIconsModule } from '@shared/components/feather-icons/feather-icons.module';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AccountProfileComponent } from './account-profile/account-profile.component';
+import { ViewProfileComponent } from './view-profile/view-profile.component';
+import { GenerateProfileComponent } from './generate-profile/generate-profile.component';
 
 @NgModule({
   declarations: [
@@ -35,6 +37,8 @@ import { AccountProfileComponent } from './account-profile/account-profile.compo
     MyProfileComponent,
     ChangePasswordComponent,
     AccountProfileComponent,
+    ViewProfileComponent,
+    GenerateProfileComponent,
   ],
   imports: [
     CommonModule,

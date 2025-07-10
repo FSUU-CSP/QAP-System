@@ -55,6 +55,11 @@
                       <mat-icon>key</mat-icon>
                       {{'RESET_PASSWORD' | translate}}
                     </button>
+                    <button class="btn btn-light btn-sm" *hasClaim="'USER_VIEW_USERS'" mat-menu-item
+                      (click)="viewProfile(user.id)">
+                      <mat-icon>visibility</mat-icon>
+                      {{'VIEW_PROFILE' | translate}}
+                    </button>
                   </mat-menu>
                 </td>
               </ng-container>

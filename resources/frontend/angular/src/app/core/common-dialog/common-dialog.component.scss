@@ -15,3 +15,64 @@
     padding-bottom: 0 !important;
     padding-left: 0.5rem !important;
 }
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  padding: 1.25rem 1.5rem 0.5rem 1rem;
+  background: #f5f7fa;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+.dialog-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+}
+.dialog-avatar {
+  width: 44px;
+  height: 44px;
+  background: #ede7f6;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 0.5rem;
+}
+.dialog-icon {
+  font-size: 2rem;
+  color: #7c3aed;
+}
+.dialog-title-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.dialog-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem 0;
+  color: #2c3e50;
+}
+.dialog-description {
+  font-size: 1.1rem;
+  color: #5a5a5a;
+  margin-bottom: 0.5rem;
+}
+.close-button {
+  margin-left: auto;
+  align-self: center;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem 1.5rem 1.5rem 1.5rem;
+  background: #f5f7fa;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+.me-1 {
+  margin-right: 0.5rem;
+}

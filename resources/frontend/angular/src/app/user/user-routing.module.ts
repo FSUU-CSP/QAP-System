@@ -5,6 +5,8 @@ import { ManageUserComponent } from './manage-user/manage-user.component';
 import { UserDetailResolverService } from './user-detail-resolver';
 import { UserListComponent } from './user-list/user-list.component';
 import { UserPermissionComponent } from './user-permission/user-permission.component';
+import { ViewProfileComponent } from './view-profile/view-profile.component';
+import { GenerateProfileComponent } from './generate-profile/generate-profile.component';
 
 const routes: Routes = [
   {
@@ -31,6 +33,18 @@ const routes: Routes = [
     component: UserPermissionComponent,
     resolve: { user: UserDetailResolverService },
     data: { claimType: 'USER_ASSIGN_PERMISSION' },
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'profile/:id',
+    component: ViewProfileComponent,
+    data: { claimType: 'USER_VIEW_USERS' },
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'generate-profile/:id',
+    component: GenerateProfileComponent,
+    data: { claimType: 'USER_VIEW_USERS' },
     canActivate: [AuthGuard],
   },
 ];

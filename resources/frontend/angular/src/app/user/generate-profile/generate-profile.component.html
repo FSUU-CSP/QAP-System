@@ -1,0 +1,132 @@
+<section class="content">
+  <div class="content-block">
+    <div class="block-header">
+      <div class="breadcrumb-main">
+        <div class="row">
+          <div class="col-6">
+            <div class="breadcrumb-title">
+              <h2>{{'GENERATE_USER_PROFILE' | translate}}</h2>
+            </div>
+          </div>
+          <div class="col-6">
+            <ul class="breadcrumb-list">
+              <li class="breadcrumb-item bcrumb-1">
+                <button class="btn btn-outline-secondary btn-sm" (click)="goBack()">
+                  <app-feather-icons [icon]="'ArrowLeft'" [class]="'btn-secondary'"></app-feather-icons>
+                  <span class="d-none d-sm-inline"> {{'BACK' | translate}}</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" *ngIf="!isLoading && user">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="card">
+          <div class="card-header">
+            <h5>{{'USER_INFORMATION' | translate}}</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="form-label">{{'FIRST_NAME' | translate}}</label>
+                  <div class="form-control-static">{{user.firstName}}</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="form-label">{{'LAST_NAME' | translate}}</label>
+                  <div class="form-control-static">{{user.lastName}}</div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="form-label">{{'EMAIL' | translate}}</label>
+                  <div class="form-control-static">{{user.email}}</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="form-label">{{'USERNAME' | translate}}</label>
+                  <div class="form-control-static">{{user.userName}}</div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="form-label">{{'MOBILE_NUMBER' | translate}}</label>
+                  <div class="form-control-static">{{user.phoneNumber || 'N/A'}}</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="form-label">{{'DEPARTMENT' | translate}}</label>
+                  <div class="form-control-static">{{user.department?.name || 'Not Assigned'}}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-header">
+            <h5>{{'PROFILE_GENERATION' | translate}}</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-12">
+                <button 
+                  class="btn btn-primary" 
+                  (click)="generateProfile()" 
+                  [disabled]="isGenerating"
+                  *ngIf="!generatedProfile">
+                  <mat-spinner diameter="20" *ngIf="isGenerating"></mat-spinner>
+                  <span *ngIf="!isGenerating">{{'GENERATE_PROFILE' | translate}}</span>
+                  <span *ngIf="isGenerating">{{'GENERATING' | translate}}...</span>
+                </button>
+                
+                <div *ngIf="generatedProfile" class="mt-3">
+                  <div class="alert alert-success">
+                    <h6>{{'PROFILE_GENERATED_SUCCESSFULLY' | translate}}</h6>
+                    <p>{{'PROFILE_GENERATED_AT' | translate}}: {{generatedProfile.profileGeneratedAt | date:'medium'}}</p>
+                  </div>
+                  
+                  <div class="row">
+                    <div class="col-md-12">
+                      <h6>{{'GENERATED_PROFILE_SUMMARY' | translate}}</h6>
+                      <div class="card">
+                        <div class="card-body">
+                          <pre class="profile-json">{{generatedProfile | json}}</pre>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="mt-3">
+                    <button class="btn btn-success" (click)="downloadProfile()">
+                      <app-feather-icons [icon]="'Download'" [class]="'btn-success'"></app-feather-icons>
+                      {{'DOWNLOAD_PROFILE' | translate}}
+                    </button>
+                    <button class="btn btn-secondary ml-2" (click)="generateProfile()">
+                      {{'REGENERATE_PROFILE' | translate}}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="loading-shade" *ngIf="isLoading">
+  <mat-spinner></mat-spinner>
+</div> 

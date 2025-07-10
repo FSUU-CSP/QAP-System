@@ -9,6 +9,8 @@ import { MatDialogRef } from '@angular/material/dialog';
 export class CommonDialogComponent {
   primaryMessage: string;
   secondaryMessage?: string;
+  confirmText: string = 'Yes';
+  cancelText: string = 'No';
   constructor(public dialogRef: MatDialogRef<CommonDialogComponent>) {}
 
   clickHandler(data): void {

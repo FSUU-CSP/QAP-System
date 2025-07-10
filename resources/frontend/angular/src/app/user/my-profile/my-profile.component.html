@@ -85,114 +85,89 @@
     <!-- Extended Form for Other Roles -->
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
-        <div class="card">
-          <div class="body">
-            <!-- Credential Profile Notice -->
-            <div class="alert alert-info mb-3">
-              <strong>Credential Profile</strong><br>
-              This section is for your <b>extended credentials</b> only. Information here is <b>not</b> used for login or account recovery, and is separate from your main account details. You may use a different email or mobile number here if needed.
-            </div>
-            <form [formGroup]="extendedUserForm">
-              <div class="row">
-                <!-- Profile Picture on Upper Left -->
-                <div class="col-md-3">
-                  <div class="d-flex flex-column align-items-center">
-                    <div class="mb-2">
-                      <img [src]="profilePictureUrl || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjRjVGNUY1Ii8+CjxjaXJjbGUgY3g9IjUwIiBjeT0iMzUiIHI9IjE1IiBmaWxsPSIjQ0NDIi8+CjxwYXRoIGQ9Ik0yMCA3NUMyMCA2NS4wNTg5IDI4LjA1ODkgNTcgMzggNTdIMjJDNzEuOTQxMSA1NyA4MCA2NS4wNTg5IDgwIDc1VjgwSDIwVjc1WiIgZmlsbD0iI0NDQyIvPgo8L3N2Zz4K'" alt="Profile Picture" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 1px solid #ccc;">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">A. Personal Data</h3>
+          <form [formGroup]="extendedUserForm">
+            <div class="row">
+              <div class="col-md-8">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group underline-group">
+                      <label>Name</label>
+                      <input formControlName="name" class="form-control underline-input" type="text" placeholder="">
                     </div>
-                    <input type="file" accept="image/*" (change)="onProfilePictureChange($event)" class="form-control-file" id="profilePictureInput">
-                    <small class="text-muted">2x2 picture (max 2MB)</small>
-                  </div>
-                </div>
-                <!-- Form Fields -->
-                <div class="col-md-9">
-                  <div class="row">
-                    <div class="col-md-6">
-                      <div class="form-group">
-                        <label>Name</label>
-                        <input formControlName="name" class="form-control" type="text" placeholder="Enter your credential name (not your account name)">
-                        <div *ngIf="extendedUserForm?.get('name')?.touched && extendedUserForm?.get('name')?.errors">
-                          <div class="text-danger" *ngIf="extendedUserForm?.get('name')?.errors?.['required']">
-                            Name is required
-                          </div>
-                        </div>
-                      </div>
+                    <div class="form-group underline-group">
+                      <label>Rank Position</label>
+                      <input formControlName="rank_position" class="form-control underline-input" type="text" placeholder="">
                     </div>
-                    <div class="col-md-6">
-                      <div class="form-group">
-                        <label>Rank Position</label>
-                        <input formControlName="rank_position" class="form-control" type="text" placeholder="Enter your rank/position (optional)">
-                      </div>
+                    <div class="form-group underline-group">
+                      <label>Program/Office</label>
+                      <input formControlName="program_office" class="form-control underline-input" type="text" placeholder="">
                     </div>
-                    <div class="col-md-6">
-                      <div class="form-group">
-                        <label>Program/Office</label>
-                        <input formControlName="program_office" class="form-control" type="text" placeholder="Enter your program/office (optional)">
-                      </div>
+                    <div class="form-group underline-group">
+                      <label>Place of Birth</label>
+                      <input formControlName="place_of_birth" class="form-control underline-input" type="text" placeholder="">
                     </div>
-                    <div class="col-md-6">
-                      <div class="form-group">
-                        <label>Place of Birth</label>
-                        <input formControlName="place_of_birth" class="form-control" type="text" placeholder="Enter your place of birth (optional)">
-                      </div>
+                    <div class="form-group underline-group">
+                      <label>Date of Birth</label>
+                      <input formControlName="date_of_birth" class="form-control underline-input" type="date" placeholder="">
                     </div>
-                    <div class="col-md-6">
-                      <div class="form-group">
-                        <label>Date of Birth</label>
-                        <input formControlName="date_of_birth" class="form-control" type="date">
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-group">
-                        <label>Home Address</label>
-                        <input formControlName="home_address" class="form-control" type="text" placeholder="Enter your home address (optional)">
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-group">
-                        <label>Telephone #</label>
-                        <input formControlName="telephone" class="form-control" type="text" placeholder="Enter your telephone number (optional)">
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-group">
-                        <label>Email Address</label>
-                        <input formControlName="email" class="form-control" type="email" placeholder="Enter a credential email (not your login email)">
-                        <div *ngIf="extendedUserForm?.get('email')?.touched && extendedUserForm?.get('email')?.errors">
-                          <div class="text-danger" *ngIf="extendedUserForm?.get('email')?.errors?.['email']">
-                            Please enter a valid email address
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-group">
-                        <label>Mobile Number</label>
-                        <input formControlName="phoneNumber" class="form-control" type="text" placeholder="Enter a credential mobile number (not your login number)">
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-group">
-                        <label>Civil Status</label>
-                        <input formControlName="civil_status" class="form-control" type="text" placeholder="Enter your civil status (optional)">
-                      </div>
+                    <div class="form-group underline-group">
+                      <label>Home Address</label>
+                      <input formControlName="home_address" class="form-control underline-input" type="text" placeholder="">
                     </div>
                   </div>
+                  <div class="col-md-6">
+                    <!-- Empty for spacing -->
+                  </div>
                 </div>
-                <div class="m-t-10 col-md-12">
-                  <button class="btn btn-success btn-sm m-r-10" (click)="updateProfile()" cdkFocusInitial><i
-                      class="fas fa-save"></i> {{'SAVE' | translate}}</button>
-                  <button type="button" class="btn btn-danger btn-sm" [routerLink]="['/']"><i
-                      class="fas fa-times-circle"></i>
-                    {{'CANCEL' | translate}}</button>
+                <div class="row mt-2">
+                  <div class="col-md-6">
+                    <div class="form-group underline-group">
+                      <label>Telephone #</label>
+                      <input formControlName="telephone" class="form-control underline-input" type="text" placeholder="">
+                    </div>
+                    <div class="form-group underline-group">
+                      <label>Email Address</label>
+                      <input formControlName="email" class="form-control underline-input" type="email" placeholder="">
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group underline-group">
+                      <label>Cellphone #</label>
+                      <input formControlName="phoneNumber" class="form-control underline-input" type="text" placeholder="">
+                    </div>
+                    <div class="form-group underline-group">
+                      <label>Civil Status</label>
+                      <input formControlName="civil_status" class="form-control underline-input" type="text" placeholder="">
+                    </div>
+                  </div>
                 </div>
               </div>
-            </form>
-            <div class="alert alert-secondary mt-3">
-              <small>
-                <b>Note:</b> This credential profile is for additional information only and does not affect your login or account recovery details.
-              </small>
+              <div class="col-md-4 d-flex flex-column align-items-center justify-content-start">
+                <div class="profile-photo-box refined-photo-box mb-2 d-flex align-items-center justify-content-center">
+                  <ng-container *ngIf="profilePictureUrl; else photoPlaceholder">
+                    <img [src]="profilePictureUrl" alt="Profile Picture" style="width: 150px; height: 150px; object-fit: cover; border: 1px solid #222;">
+                  </ng-container>
+                  <ng-template #photoPlaceholder>
+                    <div class="photo-placeholder-text text-center">
+                      Photo<br>2" x 2"
+                    </div>
+                  </ng-template>
+                </div>
+                <input type="file" accept="image/*" (change)="onProfilePictureChange($event)" class="form-control-file" id="profilePictureInput">
+                <small class="text-muted">2x2 picture (max 2MB)</small>
+              </div>
             </div>
+            <div class="profile-form-actions mt-4">
+              <button class="btn btn-success btn-sm m-r-10" (click)="updateProfile()" cdkFocusInitial><i class="fas fa-save"></i> {{'SAVE' | translate}}</button>
+              <button type="button" class="btn btn-danger btn-sm" [routerLink]="['/']"><i class="fas fa-times-circle"></i> {{'CANCEL' | translate}}</button>
+            </div>
+          </form>
+          <div class="alert alert-secondary mt-3">
+            <small>
+              <b>Note:</b> This credential profile is for additional information only and does not affect your login or account recovery details.
+            </small>
           </div>
         </div>
       </div>

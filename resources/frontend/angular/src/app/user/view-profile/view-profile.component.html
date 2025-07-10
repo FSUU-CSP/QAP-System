@@ -1,0 +1,140 @@
+<section class="content">
+  <div class="content-block">
+    <div class="block-header">
+      <div class="breadcrumb-main">
+        <div class="row">
+          <div class="col-6">
+            <div class="breadcrumb-title">
+              <h2>{{'VIEW_USER_PROFILE' | translate}}</h2>
+            </div>
+          </div>
+          <div class="col-6">
+            <ul class="breadcrumb-list">
+      
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end mb-3">
+      <button class="btn btn-primary btn-lg d-flex align-items-center" (click)="generateProfile()" [disabled]="isGeneratingProfile">
+        <span *ngIf="!isGeneratingProfile" class="material-icons me-2" style="font-size: 1.5rem;">description</span>
+        <span *ngIf="isGeneratingProfile" class="me-2">
+          <mat-spinner diameter="24" strokeWidth="3"></mat-spinner>
+        </span>
+        <span>{{ isGeneratingProfile ? ('GENERATING' | translate) : ('GENERATE_PROFILE' | translate) }}</span>
+      </button>
+    </div>
+
+    <div class="row" *ngIf="!isLoading">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <!-- Credential Profile Information -->
+        <div class="card" *ngIf="userProfile">
+          <div class="card-header">
+            <h5>{{'CREDENTIAL_PROFILE' | translate}}</h5>
+          </div>
+          <div class="card-body">
+            <div class="row align-items-start">
+              <div class="col-md-3" *ngIf="userProfile.profilePicture">
+                <div class="form-group text-center">
+                  <img [src]="userProfile.profilePicture" alt="Profile Picture" class="profile-picture mb-3" style="max-width: 100%; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);" />
+                </div>
+              </div>
+              <div class="col-md-9">
+                <!-- All personal data fields go here -->
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">{{'NAME' | translate}}</label>
+                      <div class="form-control-static">{{userProfile.name || 'N/A'}}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">{{'RANK_POSITION' | translate}}</label>
+                      <div class="form-control-static">{{userProfile.rankPosition || 'N/A'}}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">{{'PROGRAM_OFFICE' | translate}}</label>
+                      <div class="form-control-static">{{userProfile.programOffice || 'N/A'}}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">{{'PLACE_OF_BIRTH' | translate}}</label>
+                      <div class="form-control-static">{{userProfile.placeOfBirth || 'N/A'}}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">{{'DATE_OF_BIRTH' | translate}}</label>
+                      <div class="form-control-static">{{userProfile.dateOfBirth || 'N/A'}}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">{{'HOME_ADDRESS' | translate}}</label>
+                      <div class="form-control-static">{{userProfile.homeAddress || 'N/A'}}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">{{'TELEPHONE' | translate}}</label>
+                      <div class="form-control-static">{{userProfile.telephone || 'N/A'}}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">{{'EMAIL_ADDRESS' | translate}}</label>
+                      <div class="form-control-static">{{userProfile.email || 'N/A'}}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">{{'MOBILE_NUMBER' | translate}}</label>
+                      <div class="form-control-static">{{userProfile.phoneNumber || 'N/A'}}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">{{'CIVIL_STATUS' | translate}}</label>
+                      <div class="form-control-static">{{userProfile.civilStatus || 'N/A'}}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- No Profile Data Message -->
+        <div class="card" *ngIf="!userProfile">
+          <div class="card-header">
+            <h5>{{'CREDENTIAL_PROFILE' | translate}}</h5>
+          </div>
+          <div class="card-body">
+            <div class="alert alert-info">
+              <i class="fas fa-info-circle"></i>
+              {{'NO_CREDENTIAL_PROFILE_DATA' | translate}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="loading-shade" *ngIf="isLoading">
+  <mat-spinner></mat-spinner>
+</div> 

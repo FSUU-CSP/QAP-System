@@ -68,6 +68,12 @@ export class UserService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
+  getUserProfile(id: string): Observable<any | CommonError> {
+    const url = `user/${id}/profile`;
+    return this.httpClient.get<any>(url)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
   updateCurrentUserProfile(profileData: any): Observable<any | CommonError> {
     const url = `user/profile`;
     return this.httpClient.post<any>(url, profileData)

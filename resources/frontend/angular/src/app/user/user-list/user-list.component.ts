@@ -92,4 +92,12 @@ export class UserListComponent extends BaseComponent implements OnInit {
   userPermission(userId: string) {
     this.router.navigate(['/users/permission', userId]);
   }
+
+  viewProfile(userId: string) {
+    this.router.navigate(['/users/profile', userId]);
+  }
+
+  generateProfile(userId: string) {
+    this.router.navigate(['/users/generate-profile', userId]);
+  }
 }

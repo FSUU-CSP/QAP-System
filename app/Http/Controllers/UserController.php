@@ -203,6 +203,28 @@ class UserController extends Controller
     }
 
     /**
+     * Get a specific user's extended profile (userProfile data only) - for admin viewing
+     */
+    public function getUserProfile($id)
+    {
+        try {
+            $user = Users::find($id);
+            if (!$user) {
+                return response()->json(['message' => 'User not found'], 404);
+            }
+            $profile = $user->userProfile;
+       
+            return response()->json([
+                'user' => $user,
+                'user_profile' => $profile ? $profile->toArray() : null
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Error in getUserProfile: ' . $e->getMessage());
+            return response()->json(['message' => 'Error retrieving user profile'], 500);
+        }
+    }
+
+    /**
      * Update the current user's extended profile (userProfile fields only)
      */
     public function updateProfile(Request $request)
