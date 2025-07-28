@@ -1,0 +1,95 @@
+<div class="loading-shade" *ngIf="isLoading">
+  <mat-spinner></mat-spinner>
+</div>
+
+<section class="content">
+  <div class="content-block">
+    <div class="block-header">
+      <div class="breadcrumb-main">
+        <div class="row">
+          <div class="col-6">
+            <div class="breadcrumb-title">
+              <h2>{{'MANAGE_TERMS_AND_CONDITIONS' | translate}}</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <form [formGroup]="termsForm" (submit)="saveTerms()">
+              <div class="form-group">
+                <label class="form-label">{{'TERMS_CONTENT' | translate}}</label>
+                <div class="editor-tooltip">
+                  <small class="text-muted">{{'RICH_TEXT_EDITOR_TOOLTIP' | translate}}</small>
+                </div>
+                
+                <!-- Rich Text Editor Toolbar -->
+                <div class="rich-text-toolbar">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="formatText('bold')" title="Bold">
+                    <strong>B</strong>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="formatText('italic')" title="Italic">
+                    <em>I</em>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="formatText('underline')" title="Underline">
+                    <u>U</u>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="formatText('heading1')" title="Heading 1">
+                    H1
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="formatText('heading2')" title="Heading 2">
+                    H2
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="formatText('heading3')" title="Heading 3">
+                    H3
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="formatText('bulletList')" title="Bullet List">
+                    • List
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="formatText('numberedList')" title="Numbered List">
+                    1. List
+                  </button>
+                </div>
+                
+                <!-- Text Input Area -->
+                <textarea
+                  class="text-input-area"
+                  formControlName="content"
+                  rows="12"
+                  placeholder="Enter terms and conditions content..."
+                  (input)="onTextInput($event)"
+                  style="direction: ltr; text-align: left; unicode-bidi: normal;"
+                ></textarea>
+                
+                <!-- Format Preview Area -->
+                <div class="format-preview" *ngIf="termsForm.get('content').value">
+                  <h6 class="preview-title">Preview:</h6>
+                  <div class="preview-content" [innerHTML]="getFormattedPreview()"></div>
+                </div>
+                
+                <div class="text-danger"
+                  *ngIf="termsForm.get('content').touched && termsForm.get('content')?.hasError('required')">
+                  {{'TERMS_CONTENT_IS_REQUIRED' | translate}}
+                </div>
+              </div>
+
+              <div class="form-group mt-4">
+                <button
+                  type="submit"
+                  class="btn btn-primary"
+                  [disabled]="isLoading || !termsForm.valid">
+                  <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+                  {{'SAVE' | translate}}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section> 

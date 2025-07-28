@@ -158,6 +158,15 @@ export const ROUTES: RouteInfo[] = [
         submenu: [],
         claims: ['SETTING_MANAGE_LANGUAGE'],
       },
+      {
+        path: 'terms-and-conditions',
+        title: 'TERMS_AND_CONDITIONS',
+        icon: '',
+        class: 'ml-menu',
+        groupTitle: false,
+        submenu: [],
+        claims: ['SETTING_MANAGE_TERMS'],
+      },
     ],
   },
 ];

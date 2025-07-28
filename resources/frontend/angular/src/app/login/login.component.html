@@ -17,10 +17,12 @@
                     <a class="logo-full"><img *ngIf="logoImage" [src]="logoImage" alt="logo-full"></a>
                     <a class="logo-full"><img *ngIf="!logoImage" src="assets/images/fsuu-logo.png" alt="logo-full"></a>
                   </div>
-                  <p class="text-muted"> {{'LOGIN_TO_CONTINUE' | translate}}</p>
+                  <p class="text-muted" *ngIf="!isRegisterMode">{{'LOGIN_TO_CONTINUE' | translate}}</p>
+                  <p class="text-muted" *ngIf="isRegisterMode">{{'SIGN_UP' | translate}}</p>
                 </div>
                 <div class="p-2 mt-5">
-                  <form [formGroup]="loginFormGroup" (submit)="onLoginSubmit()">
+                  <!-- Login Form -->
+                  <form *ngIf="!isRegisterMode" [formGroup]="loginFormGroup" (submit)="onLoginSubmit()">
                     <div class="col-sm-12">
                       <div class="mb-3">
                         <label class="form-label">{{'EMAIL' | translate}}</label>
@@ -49,6 +51,109 @@
                       <button mat-flat-button color="primary" class="login100-form-btn btn-sm" type="submit">
                         {{'LOGIN' | translate}}
                       </button>
+                    </div>
+                    <div class="text-center mt-3">
+                      <p class="text-muted">{{'DONT_HAVE_AN_ACCOUNT' | translate}} 
+                        <a href="javascript:void(0)" (click)="toggleMode()" class="text-primary">{{'SIGN_UP' | translate}}</a>
+                      </p>
+                    </div>
+                  </form>
+
+                  <!-- Register Form -->
+                  <form *ngIf="isRegisterMode" [formGroup]="registerFormGroup" (submit)="onRegisterSubmit()">
+                    <div class="col-sm-12">
+                      <div class="mb-3">
+                        <label class="form-label">{{'FIRST_NAME' | translate}}</label>
+                        <input formControlName="firstName" class="form-control" type="text">
+                        <div class="text-danger"
+                          *ngIf="registerFormGroup.get('firstName').touched && registerFormGroup.get('firstName')?.hasError('required')">
+                          {{'FIRST_NAME_IS_REQUIRED' | translate}}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-sm-12">
+                      <div class="mb-3">
+                        <label class="form-label">{{'LAST_NAME' | translate}}</label>
+                        <input formControlName="lastName" class="form-control" type="text">
+                        <div class="text-danger"
+                          *ngIf="registerFormGroup.get('lastName').touched && registerFormGroup.get('lastName')?.hasError('required')">
+                          {{'LAST_NAME_IS_REQUIRED' | translate}}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-sm-12">
+                      <div class="mb-3">
+                        <label class="form-label">{{'EMAIL' | translate}}</label>
+                        <input formControlName="email" class="form-control" type="email">
+                        <div class="text-danger"
+                          *ngIf="registerFormGroup.get('email').touched && registerFormGroup.get('email')?.hasError('required')">
+                          {{'EMAIL_IS_REQUIRED' | translate}}
+                        </div>
+                        <div class="text-danger"
+                          *ngIf="registerFormGroup.get('email').touched && registerFormGroup.get('email')?.hasError('email')">
+                          {{'PLEASE_ENTER_VALID_EMAIL' | translate}}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-sm-12">
+                      <div class="mb-3">
+                        <label class="form-label">{{'PASSWORD' | translate}}</label>
+                        <input type="password" formControlName="password" class="form-control">
+                        <div class="text-danger"
+                          *ngIf="registerFormGroup.get('password').touched && registerFormGroup.get('password')?.hasError('required')">
+                          {{'PASSWORD_IS_REQUIRED' | translate}}
+                        </div>
+                        <div class="text-danger"
+                          *ngIf="registerFormGroup.get('password').touched && registerFormGroup.get('password')?.hasError('minlength')">
+                          {{'PASSWORD_MIN_LENGTH' | translate}}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-sm-12">
+                      <div class="mb-3">
+                        <label class="form-label">{{'CONFIRM_PASSWORD' | translate}}</label>
+                        <input type="password" formControlName="confirmPassword" class="form-control">
+                        <div class="text-danger"
+                          *ngIf="registerFormGroup.get('confirmPassword').touched && registerFormGroup.get('confirmPassword')?.hasError('required')">
+                          {{'CONFIRM_PASSWORD_IS_REQUIRED' | translate}}
+                        </div>
+                        <div class="text-danger"
+                          *ngIf="registerFormGroup.errors?.['passwordMismatch'] && registerFormGroup.get('confirmPassword').touched">
+                          {{'PASSWORDS_DO_NOT_MATCH' | translate}}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-sm-12">
+                      <div class="mb-3">
+                        <label class="form-label">{{'PHONE_NUMBER' | translate}}</label>
+                        <input formControlName="phoneNumber" class="form-control" type="tel">
+                      </div>
+                    </div>
+                    <div class="col-sm-12">
+                      <div class="mb-3">
+                        <div class="terms-checkbox-container">
+                          <mat-checkbox formControlName="agreeToTerms" class="terms-checkbox">
+                            {{'I_AGREE_TO_THE' | translate}}
+                            <a href="javascript:void(0)" (click)="openTermsModal()" class="terms-link">
+                              {{'TERMS_AND_CONDITIONS' | translate}}
+                            </a>
+                          </mat-checkbox>
+                          <div class="text-danger"
+                            *ngIf="registerFormGroup.get('agreeToTerms').touched && registerFormGroup.get('agreeToTerms')?.hasError('required')">
+                            {{'TERMS_AGREEMENT_REQUIRED' | translate}}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="container-login100-form-btn">
+                      <button mat-flat-button color="primary" class="login100-form-btn btn-sm" type="submit">
+                        {{'REGISTER' | translate}}
+                      </button>
+                    </div>
+                    <div class="text-center mt-3">
+                      <p class="text-muted">{{'ALREADY_HAVE_AN_ACCOUNT' | translate}} 
+                        <a href="javascript:void(0)" (click)="toggleMode()" class="text-primary">{{'LOGIN' | translate}}</a>
+                      </p>
                     </div>
                   </form>
                 </div>

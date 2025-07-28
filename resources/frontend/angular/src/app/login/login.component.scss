@@ -163,3 +163,57 @@
         padding-top: 70px;
     }
 }
+
+// Registration form styles
+.text-primary {
+    color: #6675df !important;
+    text-decoration: none;
+    
+    &:hover {
+        color: #333333 !important;
+        text-decoration: underline;
+    }
+}
+
+.form-control {
+    &:focus {
+        border-color: #6675df;
+        box-shadow: 0 0 0 0.2rem rgba(102, 117, 223, 0.25);
+    }
+}
+
+.text-muted {
+    font-size: 14px;
+}
+
+.mt-3 {
+    margin-top: 1rem !important;
+}
+
+.text-center {
+    text-align: center !important;
+}
+
+// Terms and conditions styles
+.terms-checkbox-container {
+    .terms-checkbox {
+        font-size: 14px;
+        color: #374151;
+        line-height: 1.5;
+        
+        ::ng-deep .mat-checkbox-label {
+            white-space: normal;
+            line-height: 1.5;
+        }
+    }
+    
+    .terms-link {
+        color: #6675df;
+        text-decoration: underline;
+        cursor: pointer;
+        
+        &:hover {
+            color: #333333;
+        }
+    }
+}

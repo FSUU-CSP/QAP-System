@@ -26,6 +26,12 @@ export class UserService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
+  register(user: any): Observable<any | CommonError> {
+    const url = `auth/register`;
+    return this.httpClient.post<any>(url, user)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
   deleteUser(id: string): Observable<void | CommonError> {
     const url = `user/${id}`;
     return this.httpClient.delete<void>(url)

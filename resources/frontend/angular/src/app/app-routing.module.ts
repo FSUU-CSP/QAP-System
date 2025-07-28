@@ -136,6 +136,13 @@ const routes: Routes = [
               ),
           },
           {
+            path: 'terms-and-conditions',
+            loadChildren: () =>
+              import('./terms-and-conditions/terms-and-conditions.module').then(
+                (m) => m.TermsAndConditionsModule
+              ),
+          },
+          {
             path: 'archived-documents',
             loadChildren: () =>
               import('./archived-document/archived-document.module').then(

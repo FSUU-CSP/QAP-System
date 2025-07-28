@@ -26,6 +26,7 @@ use App\Http\Controllers\LoginAuditController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\UserNotificationController;
 use App\Http\Controllers\DepartmentsController;
+use App\Http\Controllers\TermsAndConditionsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -41,6 +42,7 @@ use App\Http\Controllers\DepartmentsController;
 Route::controller(AuthController::class)->group(function () {
     Route::post('auth/login', 'login');
     Route::post('auth/logout', 'logout');
+    Route::post('auth/register', 'register');
 });
 
 Route::get('document/{id}/officeviewer', [DocumentController::class, 'officeviewer']);
@@ -325,9 +327,18 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/languages', [LanguageController::class, 'getLanguages']);
     Route::get('/defaultlanguage', [LanguageController::class, 'defaultlanguage']);
     Route::get('/languageById/{id}', [LanguageController::class, 'getFileContentById']);
+
+    //terms and conditions
+    Route::middleware('hasToken:SETTING_MANAGE_TERMS')->group(function () {
+        Route::get('/terms-and-conditions/admin', [TermsAndConditionsController::class, 'getTermsForAdmin']);
+        Route::put('/terms-and-conditions', [TermsAndConditionsController::class, 'updateTerms']);
+    });
 });
 
 Route::get('/i18n/{fileName}', [LanguageController::class, 'downloadFile']);
+
+// Public terms and conditions route (no authentication required)
+Route::get('/terms-and-conditions', [TermsAndConditionsController::class, 'getTerms']);
 
 
 // Route::middleware('auth:sanctum')->get('/user', function (Request $request) {

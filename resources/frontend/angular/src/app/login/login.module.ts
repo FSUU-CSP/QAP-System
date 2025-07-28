@@ -3,15 +3,19 @@ import { CommonModule } from '@angular/common';
 
 import { LoginRoutingModule } from './login-routing.module';
 import { LoginComponent } from './login.component';
+import { TermsModalComponent } from './terms-modal/terms-modal.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import {MatButtonModule} from '@angular/material/button';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 
 
 @NgModule({
   declarations: [
-    LoginComponent
+    LoginComponent,
+    TermsModalComponent
   ],
   imports: [
     CommonModule,
@@ -19,7 +23,9 @@ import {MatButtonModule} from '@angular/material/button';
     ReactiveFormsModule,
     MatProgressSpinnerModule,
     TranslateModule,
-    MatButtonModule
+    MatButtonModule,
+    MatDialogModule,
+    MatCheckboxModule
   ]
 })
 export class LoginModule { }

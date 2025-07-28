@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\LoginAudit;
+use App\Models\Users;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use Carbon\Carbon;
@@ -135,6 +138,70 @@ class AuthController extends Controller
                 'type' => 'bearer',
             ]
         ]);
+    }
+
+    public function register(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'firstName' => 'required|string|max:191',
+            'lastName' => 'required|string|max:191',
+            'email' => 'required|string|email|max:191|unique:users',
+            'password' => 'required|string|min:6|confirmed',
+            'phoneNumber' => 'nullable|string|max:20',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        try {
+            $userData = [
+                'firstName' => $request->firstName,
+                'lastName' => $request->lastName,
+                'email' => $request->email,
+                'userName' => $request->email,
+                'normalizedUserName' => strtoupper($request->email),
+                'normalizedEmail' => strtoupper($request->email),
+                'emailConfirmed' => true,
+                'password' => Hash::make($request->password),
+                'securityStamp' => '',
+                'concurrencyStamp' => '',
+                'phoneNumber' => $request->phoneNumber,
+                'phoneNumberConfirmed' => false,
+                'twoFactorEnabled' => false,
+                'lockoutEnd' => null,
+                'lockoutEnabled' => false,
+                'accessFailedCount' => 0,
+                'isDeleted' => 0,
+                'roleIds' => [] // No roles assigned by default
+            ];
+
+            $user = $this->userRepository->createUser($userData);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'User registered successfully',
+                'user' => [
+                    'id' => $user->id,
+                    'firstName' => $user->firstName,
+                    'lastName' => $user->lastName,
+                    'email' => $user->email,
+                    'userName' => $user->userName,
+                    'phoneNumber' => $user->phoneNumber
+                ]
+            ], 201);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Registration failed',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
     public function testToken()

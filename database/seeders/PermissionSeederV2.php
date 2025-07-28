@@ -59,6 +59,15 @@ class PermissionSeederV2 extends Seeder
                         'createdBy' => $user->id,
                         'modifiedBy' => $user->id,
                         'isDeleted' => 0
+                    ], [
+                        'id' => 'b67c2ad6-9fde-4970-ac80-8e235cab1ff3',
+                        'name' => 'Manage Terms and Conditions',
+                        'order' => 3,
+                        'pageId' => '8fbb83d6-9fde-4970-ac80-8e235cab1ff2',
+                        'code' => 'SETTING_MANAGE_TERMS',
+                        'createdBy' => $user->id,
+                        'modifiedBy' => $user->id,
+                        'isDeleted' => 0
                     ]
                 ];
 
@@ -73,6 +82,11 @@ class PermissionSeederV2 extends Seeder
                     'actionId' => 'a57b1ad5-8fbc-429b-b776-fbb468e5c6a4',
                     'roleId' => 'f8b6ace9-a625-4397-bdf8-f34060dbd8e4',
                     'claimType' => 'SETTING_MANAGE_PROFILE'
+                ], [
+                    'id' => Str::uuid(36),
+                    'actionId' => 'b67c2ad6-9fde-4970-ac80-8e235cab1ff3',
+                    'roleId' => 'f8b6ace9-a625-4397-bdf8-f34060dbd8e4',
+                    'claimType' => 'SETTING_MANAGE_TERMS'
                 ]
             ];
 

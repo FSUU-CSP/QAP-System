@@ -1,0 +1,29 @@
+<div class="terms-modal">
+  <div class="modal-header">
+    <h2 class="modal-title">{{'TERMS_AND_CONDITIONS_TITLE' | translate}}</h2>
+    <button class="close-btn" (click)="onClose()">
+      <span>&times;</span>
+    </button>
+  </div>
+  
+  <div class="modal-subtitle">
+    {{'TERMS_AND_CONDITIONS_SUBTITLE' | translate}}
+  </div>
+  
+  <div class="modal-content">
+    <div *ngIf="isLoading" class="loading-content">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Loading terms and conditions...</p>
+    </div>
+    <div *ngIf="!isLoading" class="terms-content" [innerHTML]="termsContent"></div>
+  </div>
+  
+  <div class="modal-footer">
+    <button class="btn btn-secondary" (click)="onDecline()">
+      {{'DECLINE' | translate}}
+    </button>
+    <button class="btn btn-primary" (click)="onAccept()">
+      {{'ACCEPT_TERMS' | translate}}
+    </button>
+  </div>
+</div> 
