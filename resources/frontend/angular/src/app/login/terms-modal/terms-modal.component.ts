@@ -25,7 +25,7 @@ export class TermsModalComponent implements OnInit {
     this.termsService.getTerms().subscribe(
       (terms) => {
         if (terms && terms.content) {
-          this.termsContent = terms.content;
+          this.termsContent = this.formatContent(terms.content);
         } else {
           // Fallback to default content if no terms are set
           this.termsContent = this.getDefaultTermsContent();
@@ -38,6 +38,80 @@ export class TermsModalComponent implements OnInit {
         this.isLoading = false;
       }
     );
+  }
+
+  formatContent(content: string): string {
+    if (!content) return '';
+
+    // Convert markdown-style formatting to HTML
+    let formattedContent = content
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Bold
+      .replace(/\*(.*?)\*/g, '<em>$1</em>') // Italic
+      .replace(/__(.*?)__/g, '<u>$1</u>') // Underline
+      .replace(/^# (.*$)/gm, '<h1>$1</h1>') // H1
+      .replace(/^## (.*$)/gm, '<h2>$1</h2>') // H2
+      .replace(/^### (.*$)/gm, '<h3>$1</h3>') // H3
+      .replace(/\n/g, '<br>'); // Line breaks
+
+    // Handle lists properly
+    const lines = formattedContent.split('<br>');
+    let inOrderedList = false;
+    let inUnorderedList = false;
+    let listItems = [];
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      
+      // Check for numbered list items (1. 2. 3. etc.)
+      if (/^\d+\.\s/.test(line)) {
+        if (!inOrderedList) {
+          if (inUnorderedList) {
+            formattedContent = formattedContent.replace(listItems.join('<br>'), `<ul>${listItems.join('')}</ul>`);
+            listItems = [];
+            inUnorderedList = false;
+          }
+          inOrderedList = true;
+        }
+        const listItem = line.replace(/^\d+\.\s/, '');
+        listItems.push(`<li>${listItem}</li>`);
+      }
+      // Check for bullet list items
+      else if (/^•\s/.test(line)) {
+        if (!inUnorderedList) {
+          if (inOrderedList) {
+            formattedContent = formattedContent.replace(listItems.join('<br>'), `<ol>${listItems.join('')}</ol>`);
+            listItems = [];
+            inOrderedList = false;
+          }
+          inUnorderedList = true;
+        }
+        const listItem = line.replace(/^•\s/, '');
+        listItems.push(`<li>${listItem}</li>`);
+      }
+      // Regular text line
+      else {
+        if (inOrderedList) {
+          formattedContent = formattedContent.replace(listItems.join('<br>'), `<ol>${listItems.join('')}</ol>`);
+          listItems = [];
+          inOrderedList = false;
+        } else if (inUnorderedList) {
+          formattedContent = formattedContent.replace(listItems.join('<br>'), `<ul>${listItems.join('')}</ul>`);
+          listItems = [];
+          inUnorderedList = false;
+        }
+      }
+    }
+
+    // Handle any remaining list items
+    if (listItems.length > 0) {
+      if (inOrderedList) {
+        formattedContent = formattedContent.replace(listItems.join('<br>'), `<ol>${listItems.join('')}</ol>`);
+      } else if (inUnorderedList) {
+        formattedContent = formattedContent.replace(listItems.join('<br>'), `<ul>${listItems.join('')}</ul>`);
+      }
+    }
+
+    return formattedContent;
   }
 
   getDefaultTermsContent(): string {
