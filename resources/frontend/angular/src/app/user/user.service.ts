@@ -105,6 +105,13 @@ export class UserService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
+  getPublicDepartments(): Observable<Department[] | CommonError> {
+    const url = `departments/public`;
+    console.log('UserService: Calling getPublicDepartments with URL:', url);
+    return this.httpClient.get<Department[]>(url)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
   createDepartment(department: Department): Observable<Department | CommonError> {
     const url = `departments`;
     return this.httpClient.post<Department>(url, department)

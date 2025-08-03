@@ -47,6 +47,7 @@ Route::controller(AuthController::class)->group(function () {
 
 Route::get('document/{id}/officeviewer', [DocumentController::class, 'officeviewer']);
 Route::get('/companyProfile', [CompanyProfileController::class, 'getCompanyProfile']);
+Route::get('/departments/public', [UserController::class, 'getPublicDepartments']);
 
 
 Route::middleware(['auth'])->group(function () {

@@ -140,6 +140,17 @@ class UserController extends Controller
         return response()->json($departments);
     }
 
+    public function getPublicDepartments()
+    {
+        \Log::info('getPublicDepartments called');
+        $departments = Departments::where('isActive', true)
+            ->where('isDeleted', false)
+            ->get();
+        
+        \Log::info('Departments found:', ['count' => $departments->count(), 'departments' => $departments->toArray()]);
+        return response()->json($departments);
+    }
+
     public function destroy($id)
     {
         $user = Users::findOrFail($id);
@@ -238,12 +249,38 @@ class UserController extends Controller
         $profile->email = $request->input('email');
         $profile->phoneNumber = $request->input('phoneNumber');
         $profile->rank_position = $request->input('rank_position');
+        $profile->rank = $request->input('rank');
+        $profile->position = $request->input('position');
         $profile->program_office = $request->input('program_office');
         $profile->place_of_birth = $request->input('place_of_birth');
         $profile->date_of_birth = $request->input('date_of_birth');
         $profile->home_address = $request->input('home_address');
         $profile->telephone = $request->input('telephone');
         $profile->civil_status = $request->input('civil_status');
+        // Undergraduate fields
+        $profile->undergraduate_degree = $request->input('undergraduate_degree');
+        $profile->undergraduate_major_minor = $request->input('undergraduate_major_minor');
+        $profile->undergraduate_school = $request->input('undergraduate_school');
+        $profile->undergraduate_year_graduated = $request->input('undergraduate_year_graduated');
+        $profile->undergraduate_awards = $request->input('undergraduate_awards');
+        $profile->undergraduate_special_order = $request->input('undergraduate_special_order');
+        // Graduate fields
+        $profile->graduate_degree = $request->input('graduate_degree');
+        $profile->graduate_major_minor = $request->input('graduate_major_minor');
+        $profile->graduate_school = $request->input('graduate_school');
+        $profile->graduate_year_graduated = $request->input('graduate_year_graduated');
+        $profile->graduate_awards = $request->input('graduate_awards');
+        $profile->graduate_special_order = $request->input('graduate_special_order');
+        // Other Qualifications fields
+        $profile->other_qualification_1_title = $request->input('other_qualification_1_title');
+        $profile->other_qualification_1_school = $request->input('other_qualification_1_school');
+        $profile->other_qualification_1_year = $request->input('other_qualification_1_year');
+        $profile->other_qualification_2_title = $request->input('other_qualification_2_title');
+        $profile->other_qualification_2_school = $request->input('other_qualification_2_school');
+        $profile->other_qualification_2_year = $request->input('other_qualification_2_year');
+        $profile->other_qualification_3_title = $request->input('other_qualification_3_title');
+        $profile->other_qualification_3_school = $request->input('other_qualification_3_school');
+        $profile->other_qualification_3_year = $request->input('other_qualification_3_year');
         if ($request->hasFile('profile_picture')) {
             $file = $request->file('profile_picture');
             $filename = uniqid('profile_') . '.' . $file->getClientOriginalExtension();

@@ -26,7 +26,12 @@
                     <div class="col-sm-12">
                       <div class="mb-3">
                         <label class="form-label">{{'EMAIL' | translate}}</label>
-                        <input formControlName="userName" class="form-control" type="text">
+                        <div class="input-group">
+                          <span class="input-icon">
+                            <i class="material-icons">email</i>
+                          </span>
+                          <input formControlName="userName" class="form-control" type="email" placeholder="Enter your email">
+                        </div>
                         <div class="text-danger"
                           *ngIf="loginFormGroup.get('userName').touched && loginFormGroup.get('userName')?.hasError('required')">
                           {{'EMAIL_IS_REQUIRED' | translate}}
@@ -40,10 +45,32 @@
                     <div class="col-sm-12">
                       <div class="mb-3">
                         <label class="form-label">{{'PASSWORD' | translate}}</label>
-                        <input type="password" formControlName="password" class="form-control" type="password">
+                        <div class="input-group">
+                          <span class="input-icon">
+                            <i class="material-icons">lock</i>
+                          </span>
+                          <input [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control" placeholder="Enter your password">
+                          <span class="input-icon-right" (click)="togglePasswordVisibility()">
+                            <i class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</i>
+                          </span>
+                        </div>
                         <div class="text-danger"
                           *ngIf="loginFormGroup.get('password').touched && loginFormGroup.get('password')?.hasError('required')">
                           {{'PASSWORD_IS_REQUIRED' | translate}}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-sm-12">
+                      <div class="form-options">
+                        <div class="remember-me">
+                          <label class="checkbox-container">
+                            <input type="checkbox" formControlName="rememberMe">
+                            <span class="checkmark"></span>
+                            Remember me
+                          </label>
+                        </div>
+                        <div class="forgot-password">
+                          <a href="javascript:void(0)" class="forgot-link">Forgot password?</a>
                         </div>
                       </div>
                     </div>
@@ -64,7 +91,12 @@
                     <div class="col-sm-12">
                       <div class="mb-3">
                         <label class="form-label">{{'FIRST_NAME' | translate}}</label>
-                        <input formControlName="firstName" class="form-control" type="text">
+                        <div class="input-group">
+                          <span class="input-icon">
+                            <i class="material-icons">person</i>
+                          </span>
+                          <input formControlName="firstName" class="form-control" type="text" placeholder="Enter your first name">
+                        </div>
                         <div class="text-danger"
                           *ngIf="registerFormGroup.get('firstName').touched && registerFormGroup.get('firstName')?.hasError('required')">
                           {{'FIRST_NAME_IS_REQUIRED' | translate}}
@@ -74,7 +106,12 @@
                     <div class="col-sm-12">
                       <div class="mb-3">
                         <label class="form-label">{{'LAST_NAME' | translate}}</label>
-                        <input formControlName="lastName" class="form-control" type="text">
+                        <div class="input-group">
+                          <span class="input-icon">
+                            <i class="material-icons">person</i>
+                          </span>
+                          <input formControlName="lastName" class="form-control" type="text" placeholder="Enter your last name">
+                        </div>
                         <div class="text-danger"
                           *ngIf="registerFormGroup.get('lastName').touched && registerFormGroup.get('lastName')?.hasError('required')">
                           {{'LAST_NAME_IS_REQUIRED' | translate}}
@@ -84,7 +121,12 @@
                     <div class="col-sm-12">
                       <div class="mb-3">
                         <label class="form-label">{{'EMAIL' | translate}}</label>
-                        <input formControlName="email" class="form-control" type="email">
+                        <div class="input-group">
+                          <span class="input-icon">
+                            <i class="material-icons">email</i>
+                          </span>
+                          <input formControlName="email" class="form-control" type="email" placeholder="Enter your email">
+                        </div>
                         <div class="text-danger"
                           *ngIf="registerFormGroup.get('email').touched && registerFormGroup.get('email')?.hasError('required')">
                           {{'EMAIL_IS_REQUIRED' | translate}}
@@ -98,7 +140,15 @@
                     <div class="col-sm-12">
                       <div class="mb-3">
                         <label class="form-label">{{'PASSWORD' | translate}}</label>
-                        <input type="password" formControlName="password" class="form-control">
+                        <div class="input-group">
+                          <span class="input-icon">
+                            <i class="material-icons">lock</i>
+                          </span>
+                          <input [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control" placeholder="Enter your password">
+                          <span class="input-icon-right" (click)="togglePasswordVisibility()">
+                            <i class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</i>
+                          </span>
+                        </div>
                         <div class="text-danger"
                           *ngIf="registerFormGroup.get('password').touched && registerFormGroup.get('password')?.hasError('required')">
                           {{'PASSWORD_IS_REQUIRED' | translate}}
@@ -112,7 +162,12 @@
                     <div class="col-sm-12">
                       <div class="mb-3">
                         <label class="form-label">{{'CONFIRM_PASSWORD' | translate}}</label>
-                        <input type="password" formControlName="confirmPassword" class="form-control">
+                        <div class="input-group">
+                          <span class="input-icon">
+                            <i class="material-icons">lock</i>
+                          </span>
+                          <input [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword" class="form-control" placeholder="Confirm your password">
+                        </div>
                         <div class="text-danger"
                           *ngIf="registerFormGroup.get('confirmPassword').touched && registerFormGroup.get('confirmPassword')?.hasError('required')">
                           {{'CONFIRM_PASSWORD_IS_REQUIRED' | translate}}
@@ -126,7 +181,30 @@
                     <div class="col-sm-12">
                       <div class="mb-3">
                         <label class="form-label">{{'PHONE_NUMBER' | translate}}</label>
-                        <input formControlName="phoneNumber" class="form-control" type="tel">
+                        <div class="input-group">
+                          <span class="input-icon">
+                            <i class="material-icons">phone</i>
+                          </span>
+                          <input formControlName="phoneNumber" class="form-control" type="tel" placeholder="Enter your phone number">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-sm-12">
+                      <div class="mb-3">
+                        <label class="form-label">{{'DEPARTMENT' | translate}}</label>
+                        <div class="input-group">
+                          <span class="input-icon">
+                            <i class="material-icons">business</i>
+                          </span>
+                          <select formControlName="departmentId" class="form-control">
+                            <option value="">{{'SELECT_DEPARTMENT' | translate}}</option>
+                            <option *ngFor="let dept of departments" [value]="dept.id">{{dept.name}}</option>
+                          </select>
+                        </div>
+                        <div class="text-danger"
+                          *ngIf="registerFormGroup.get('departmentId').touched && registerFormGroup.get('departmentId')?.hasError('required')">
+                          {{'DEPARTMENT_IS_REQUIRED' | translate}}
+                        </div>
                       </div>
                     </div>
                     <div class="col-sm-12">

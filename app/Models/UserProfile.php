@@ -15,6 +15,8 @@ class UserProfile extends Model
         'email',
         'phoneNumber',
         'rank_position',
+        'rank',
+        'position',
         'program_office',
         'place_of_birth',
         'date_of_birth',
@@ -22,6 +24,30 @@ class UserProfile extends Model
         'telephone',
         'civil_status',
         'profile_picture',
+        // Undergraduate fields
+        'undergraduate_degree',
+        'undergraduate_major_minor',
+        'undergraduate_school',
+        'undergraduate_year_graduated',
+        'undergraduate_awards',
+        'undergraduate_special_order',
+        // Graduate fields
+        'graduate_degree',
+        'graduate_major_minor',
+        'graduate_school',
+        'graduate_year_graduated',
+        'graduate_awards',
+        'graduate_special_order',
+        // Other Qualifications fields
+        'other_qualification_1_title',
+        'other_qualification_1_school',
+        'other_qualification_1_year',
+        'other_qualification_2_title',
+        'other_qualification_2_school',
+        'other_qualification_2_year',
+        'other_qualification_3_title',
+        'other_qualification_3_school',
+        'other_qualification_3_year',
     ];
 
     public function user()

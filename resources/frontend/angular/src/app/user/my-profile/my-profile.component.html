@@ -97,8 +97,12 @@
                       <input formControlName="name" class="form-control underline-input" type="text" placeholder="">
                     </div>
                     <div class="form-group underline-group">
-                      <label>Rank Position</label>
-                      <input formControlName="rank_position" class="form-control underline-input" type="text" placeholder="">
+                      <label>Rank</label>
+                      <input formControlName="rank" class="form-control underline-input" type="text" placeholder="">
+                    </div>
+                    <div class="form-group underline-group">
+                      <label>Position</label>
+                      <input formControlName="position" class="form-control underline-input" type="text" placeholder="">
                     </div>
                     <div class="form-group underline-group">
                       <label>Program/Office</label>
@@ -159,16 +163,157 @@
                 <small class="text-muted">2x2 picture (max 2MB)</small>
               </div>
             </div>
-            <div class="profile-form-actions mt-4">
-              <button class="btn btn-success btn-sm m-r-10" (click)="updateProfile()" cdkFocusInitial><i class="fas fa-save"></i> {{'SAVE' | translate}}</button>
-              <button type="button" class="btn btn-danger btn-sm" [routerLink]="['/']"><i class="fas fa-times-circle"></i> {{'CANCEL' | translate}}</button>
-            </div>
           </form>
-          <div class="alert alert-secondary mt-3">
-            <small>
-              <b>Note:</b> This credential profile is for additional information only and does not affect your login or account recovery details.
-            </small>
-          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Academic Degrees Section -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">B. Academic Degrees</h3>
+          <form [formGroup]="extendedUserForm">
+            <!-- Undergraduate Section -->
+            <div class="academic-section">
+              <h4 class="subsection-title">a. Undergraduate</h4>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group underline-group">
+                    <label>i. Degree</label>
+                    <input formControlName="undergraduate_degree" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                  <div class="form-group underline-group">
+                    <label>ii. Major/minor</label>
+                    <input formControlName="undergraduate_major_minor" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                  <div class="form-group underline-group">
+                    <label>iii. School Attended</label>
+                    <input formControlName="undergraduate_school" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group underline-group">
+                    <label>iv. Year Graduated</label>
+                    <input formControlName="undergraduate_year_graduated" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                  <div class="form-group underline-group">
+                    <label>v. Awards Received</label>
+                    <input formControlName="undergraduate_awards" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                  <div class="form-group underline-group">
+                    <label>vi. Special Order no</label>
+                    <input formControlName="undergraduate_special_order" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Graduate Studies Section -->
+            <div class="academic-section mt-4">
+              <h4 class="subsection-title">b. Graduate Studies</h4>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group underline-group">
+                    <label>i. Degree</label>
+                    <input formControlName="graduate_degree" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                  <div class="form-group underline-group">
+                    <label>ii. Major/minor</label>
+                    <input formControlName="graduate_major_minor" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                  <div class="form-group underline-group">
+                    <label>iii. School Attended</label>
+                    <input formControlName="graduate_school" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group underline-group">
+                    <label>iv. Year Graduated</label>
+                    <input formControlName="graduate_year_graduated" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                  <div class="form-group underline-group">
+                    <label>v. Awards Received</label>
+                    <input formControlName="graduate_awards" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                  <div class="form-group underline-group">
+                    <label>vi. Special Order no</label>
+                    <input formControlName="graduate_special_order" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+                         <!-- Other Qualifications Section -->
+             <div class="academic-section mt-4">
+               <h4 class="subsection-title" style="margin-bottom: 30px;">c. Other Qualifications (Proficiency, Vocational, Technical, etc.)</h4>
+               <div class="row">
+                 <div class="col-md-12">
+                   <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>School Attended</th>
+                      <th>Year/Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <input formControlName="other_qualification_1_title" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="other_qualification_1_school" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="other_qualification_1_year" class="form-control" type="text" placeholder="">
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <input formControlName="other_qualification_2_title" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="other_qualification_2_school" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="other_qualification_2_year" class="form-control" type="text" placeholder="">
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <input formControlName="other_qualification_3_title" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="other_qualification_3_school" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="other_qualification_3_year" class="form-control" type="text" placeholder="">
+                      </td>
+                    </tr>
+                                     </tbody>
+                 </table>
+                   </div>
+                 </div>
+               </div>
+             </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save/Cancel Buttons and Note - At the bottom after both sections -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-actions mt-4">
+          <button class="btn btn-success btn-sm m-r-10" (click)="updateProfile()" cdkFocusInitial><i class="fas fa-save"></i> {{'SAVE' | translate}}</button>
+          <button type="button" class="btn btn-danger btn-sm" [routerLink]="['/']"><i class="fas fa-times-circle"></i> {{'CANCEL' | translate}}</button>
+        </div>
+        <div class="alert alert-secondary mt-3">
+          <small>
+            <b>Note:</b> This credential profile is for additional information only and does not affect your login or account recovery details.
+          </small>
         </div>
       </div>
     </div>

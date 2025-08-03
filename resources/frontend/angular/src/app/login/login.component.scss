@@ -194,26 +194,110 @@
     text-align: center !important;
 }
 
-// Terms and conditions styles
-.terms-checkbox-container {
-    .terms-checkbox {
-        font-size: 14px;
-        color: #374151;
-        line-height: 1.5;
-        
-        ::ng-deep .mat-checkbox-label {
-            white-space: normal;
-            line-height: 1.5;
-        }
-    }
-    
-    .terms-link {
-        color: #6675df;
-        text-decoration: underline;
-        cursor: pointer;
-        
-        &:hover {
-            color: #333333;
-        }
-    }
+// Modern input styling with icons
+.input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
 }
+
+.input-group .input-icon {
+    position: absolute;
+    left: 12px;
+    color: #6c757d;
+    font-size: 20px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+}
+
+.input-group .input-icon-right {
+    position: absolute;
+    right: 12px;
+    color: #6c757d;
+    font-size: 20px;
+    z-index: 10;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+}
+
+.input-group .form-control {
+    padding-left: 44px !important;
+    padding-right: 44px !important;
+    height: 48px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+    position: relative;
+    z-index: 1;
+}
+
+.input-group .form-control:focus {
+    outline: none;
+    border-color: #6675df;
+    box-shadow: 0 0 0 3px rgba(102, 117, 223, 0.1);
+}
+
+.input-group .form-control::placeholder {
+    color: #a0aec0;
+    font-size: 14px;
+}
+
+.form-label {
+    font-size: 14px;
+    font-weight: 450;
+    color: #2d3748;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.remember-me .checkbox-container {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
+    color: #4a5568;
+}
+
+.remember-me .checkbox-container input[type="checkbox"] {
+    display: none;
+}
+
+.remember-me .checkbox-container .checkmark {
+    width: 16px;
+    height: 16px;
+    border: 1px solid #cbd5e0;
+    border-radius: 3px;
+    margin-right: 8px;
+    position: relative;
+}
+
+.remember-me .checkbox-container input[type="checkbox"]:checked + .checkmark {
+    background-color: #6675df;
+    border-color: #6675df;
+}
+
+.forgot-password .forgot-link {
+    color: #6675df;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+// Terms and conditions styles

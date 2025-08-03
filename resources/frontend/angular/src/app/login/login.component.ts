@@ -15,6 +15,7 @@ import { CommonError } from '@core/error-handler/common-error';
 import { UserService } from '../user/user.service';
 import { MatDialog } from '@angular/material/dialog';
 import { TermsModalComponent } from './terms-modal/terms-modal.component';
+import { Department } from '@core/domain-classes/department';
 
 @Component({
   selector: 'app-login',
@@ -26,10 +27,13 @@ export class LoginComponent extends BaseComponent implements OnInit {
   registerFormGroup: UntypedFormGroup;
   isLoading = false;
   isRegisterMode = false;
+  showPassword = false;
   lat: number;
   lng: number;
   logoImage = '';
   bannerImage = '';
+  departments: Department[] = [];
+
   constructor(
     private fb: UntypedFormBuilder,
     private router: Router,
@@ -45,10 +49,34 @@ export class LoginComponent extends BaseComponent implements OnInit {
   ngOnInit(): void {
     this.createFormGroup();
     this.createRegisterFormGroup();
+    this.loadDepartments();
     navigator.geolocation.getCurrentPosition((position) => {
       this.lat = position.coords.latitude;
       this.lng = position.coords.longitude;
     });
+  }
+
+  loadDepartments(): void {
+    console.log('Loading departments...');
+    console.log('Calling getPublicDepartments API...');
+    this.sub$.sink = this.userService.getPublicDepartments().subscribe(
+      (result: Department[] | CommonError) => {
+        console.log('Departments API response:', result);
+        console.log('Response type:', typeof result);
+        console.log('Is array?', Array.isArray(result));
+        if (Array.isArray(result)) {
+          this.departments = result.filter(dept => dept.isActive);
+          console.log('Filtered active departments:', this.departments);
+          console.log('Departments array length:', this.departments.length);
+        } else {
+          console.log('API returned error instead of departments:', result);
+        }
+      },
+      (err: CommonError) => {
+        console.error('Error loading departments:', err);
+        console.error('Error details:', err);
+      }
+    );
   }
 
   companyProfileSubscription() {
@@ -92,6 +120,7 @@ export class LoginComponent extends BaseComponent implements OnInit {
     this.loginFormGroup = this.fb.group({
       userName: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required]],
+      rememberMe: [false],
     });
   }
 
@@ -103,6 +132,7 @@ export class LoginComponent extends BaseComponent implements OnInit {
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', [Validators.required]],
       phoneNumber: [''],
+      departmentId: ['', [Validators.required]],
       agreeToTerms: [false, [Validators.requiredTrue]],
     }, { validators: this.passwordMatchValidator });
   }
@@ -119,6 +149,10 @@ export class LoginComponent extends BaseComponent implements OnInit {
 
   toggleMode(): void {
     this.isRegisterMode = !this.isRegisterMode;
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
   }
 
   openTermsModal(): void {
@@ -147,6 +181,7 @@ export class LoginComponent extends BaseComponent implements OnInit {
         password: this.registerFormGroup.get('password').value,
         password_confirmation: this.registerFormGroup.get('confirmPassword').value,
         phoneNumber: this.registerFormGroup.get('phoneNumber').value,
+        departmentId: this.registerFormGroup.get('departmentId').value,
       };
 
       this.sub$.sink = this.userService.register(userData).subscribe(

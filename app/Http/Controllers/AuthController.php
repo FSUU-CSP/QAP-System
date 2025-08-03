@@ -148,6 +148,7 @@ class AuthController extends Controller
             'email' => 'required|string|email|max:191|unique:users',
             'password' => 'required|string|min:6|confirmed',
             'phoneNumber' => 'nullable|string|max:20',
+            'departmentId' => 'required|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -176,6 +177,7 @@ class AuthController extends Controller
                 'lockoutEnd' => null,
                 'lockoutEnabled' => false,
                 'accessFailedCount' => 0,
+                'departmentId' => $request->departmentId,
                 'isDeleted' => 0,
                 'roleIds' => [] // No roles assigned by default
             ];

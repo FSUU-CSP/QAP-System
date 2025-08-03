@@ -377,6 +377,8 @@
   "USERNAME": "Username",
   "DEPARTMENT": "Department",
   "DEPARTMENT_CODE": "Department Code",
+  "SELECT_DEPARTMENT": "Select Department",
+  "DEPARTMENT_IS_REQUIRED": "Department is required",
   "ACTIVE": "Active",
   "INACTIVE": "Inactive",
   "BACK": "Back",
