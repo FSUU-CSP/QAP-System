@@ -1,95 +1,219 @@
-.modal-profile-wrapper {
-  min-height: 100vh;
-  display: block;
-  background: #f8f9fa;
-  padding-top: 40px;
-}
-.modal-profile-card {
+/* Profile Form Styling */
+.profile-form-section {
   background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.10);
-  width: 100%;
-  max-width: none;
-  padding: 32px 32px 24px 32px;
-  margin-bottom: 40px;
+  border: 1px solid #e3e6f0;
+  border-radius: 0.35rem;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
 }
-.modal-profile-header {
-  border-bottom: 1px solid #e0e0e0;
-  margin-bottom: 24px;
-  padding-bottom: 12px;
+
+.section-title {
+  color: #5a5c69;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #e3e6f0;
 }
-.modal-profile-title {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #1b5e20;
-  margin: 0;
-}
-.modal-profile-body {
-  padding: 0;
-}
-.modal-profile-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-}
-.refined-profile-form {
-  background: none;
-  box-shadow: none;
-  border-radius: 0;
-  padding: 0;
-}
-.underline-group {
-  margin-bottom: 18px;
-}
-.underline-group label {
+
+.subsection-title {
+  color: #858796;
+  font-size: 1.1rem;
   font-weight: 500;
-  margin-bottom: 2px;
-  display: block;
-  color: #222;
+  margin-bottom: 1rem;
 }
+
+.academic-section {
+  padding: 1rem;
+  background: #f8f9fc;
+  border-radius: 0.25rem;
+  border-left: 4px solid #4e73df;
+}
+
+.teaching-section {
+  padding: 1rem;
+  background: #f8f9fc;
+  border-radius: 0.25rem;
+  border-left: 4px solid #1cc88a;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  font-weight: 500;
+  color: #5a5c69;
+  margin-bottom: 0.5rem;
+}
+
+.form-control {
+  border: 1px solid #d1d3e2;
+  border-radius: 0.35rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.9rem;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus {
+  border-color: #bac8f3;
+  box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+.underline-group {
+  position: relative;
+}
+
 .underline-input {
   border: none;
-  border-bottom: 1.5px solid #222;
+  border-bottom: 2px solid #e3e6f0;
   border-radius: 0;
-  outline: none;
+  padding: 0.5rem 0;
+  background: transparent;
+  transition: border-color 0.3s ease;
+}
+
+.underline-input:focus {
+  border-bottom-color: #4e73df;
   box-shadow: none;
   background: transparent;
-  padding-left: 0;
-  padding-right: 0;
-  font-size: 1rem;
 }
-.underline-input:focus {
-  border-bottom: 2px solid #1976d2;
-  background: transparent;
+
+/* Table Styling */
+.table {
+  margin-bottom: 0;
 }
-.refined-photo-box {
-  width: 170px;
-  height: 170px;
-  border: 1.5px solid #222;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #fafafa;
-  margin-bottom: 10px;
+
+.table th {
+  background-color: #f8f9fc;
+  border-color: #e3e6f0;
+  color: #5a5c69;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.75rem;
 }
+
+.table td {
+  border-color: #e3e6f0;
+  padding: 0.75rem;
+  vertical-align: middle;
+}
+
+.table input {
+  border: 1px solid #d1d3e2;
+  border-radius: 0.25rem;
+  padding: 0.375rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+.table input:focus {
+  border-color: #bac8f3;
+  box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+/* Button Styling */
+.btn {
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.35rem;
+  transition: all 0.15s ease-in-out;
+}
+
+.btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+.btn-success {
+  background-color: #1cc88a;
+  border-color: #1cc88a;
+}
+
+.btn-success:hover {
+  background-color: #17a673;
+  border-color: #169b6b;
+}
+
+.btn-danger {
+  background-color: #e74a3b;
+  border-color: #e74a3b;
+}
+
+.btn-danger:hover {
+  background-color: #be2617;
+  border-color: #a01f15;
+}
+
+.btn-outline-secondary {
+  color: #858796;
+  border-color: #d1d3e2;
+}
+
+.btn-outline-secondary:hover {
+  color: #fff;
+  background-color: #858796;
+  border-color: #858796;
+}
+
+/* Profile Photo Styling */
+.profile-photo-box {
+  width: 150px;
+  height: 150px;
+  border: 2px dashed #d1d3e2;
+  border-radius: 0.35rem;
+  background-color: #f8f9fc;
+  transition: border-color 0.3s ease;
+}
+
+.profile-photo-box:hover {
+  border-color: #4e73df;
+}
+
 .photo-placeholder-text {
-  color: #222;
-  font-size: 1.1rem;
-  font-weight: 400;
-  line-height: 1.3;
+  color: #858796;
+  font-size: 0.9rem;
+  line-height: 1.2;
 }
-@media (max-width: 991px) {
-  .refined-photo-box {
-    width: 120px;
-    height: 120px;
+
+/* Form Actions */
+.profile-form-actions {
+  padding: 1rem 0;
+  border-top: 1px solid #e3e6f0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .profile-form-section {
+    padding: 1rem;
+  }
+  
+  .section-title {
+    font-size: 1.1rem;
+  }
+  
+  .academic-section,
+  .teaching-section {
+    padding: 0.75rem;
   }
 }
-@media (max-width: 767px) {
-  .refined-profile-form .row > div {
-    flex: 0 0 100%;
-    max-width: 100%;
-  }
-  .refined-photo-box {
-    margin: 0 auto 10px auto;
-  }
+
+/* Loading States */
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Alert Styling */
+.alert-secondary {
+  background-color: #f8f9fc;
+  border-color: #e3e6f0;
+  color: #5a5c69;
+}
+
+/* Additional Notes Textarea */
+textarea.form-control {
+  resize: vertical;
+  min-height: 100px;
 }

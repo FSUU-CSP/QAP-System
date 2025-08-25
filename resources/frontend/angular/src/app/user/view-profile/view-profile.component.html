@@ -36,11 +36,11 @@
           </div>
           <div class="card-body">
             <div class="row align-items-start">
-              <div class="col-md-3" *ngIf="userProfile.profilePicture">
-                <div class="form-group text-center">
-                  <img [src]="userProfile.profilePicture" alt="Profile Picture" class="profile-picture mb-3" style="max-width: 100%; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);" />
-                </div>
-              </div>
+               <div class="col-md-3" *ngIf="userProfile.profile_picture">
+                 <div class="form-group text-center">
+                   <img [src]="userProfile.profile_picture" alt="Profile Picture" class="profile-picture mb-3" style="max-width: 100%; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);" />
+                 </div>
+               </div>
               <div class="col-md-9">
                 <!-- Personal data fields -->
                 <div class="row">
@@ -52,75 +52,68 @@
                   </div>
                   <div class="col-md-6">
                     <div class="form-group">
-                      <label class="form-label">Rank</label>
-                      <div class="form-control-static">{{userProfile.rank || 'N/A'}}</div>
+                      <label class="form-label">Rank Position</label>
+                      <div class="form-control-static">{{userProfile.rank_position || 'N/A'}}</div>
                     </div>
                   </div>
                 </div>
                 <div class="row">
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">Position</label>
-                      <div class="form-control-static">{{userProfile.position || 'N/A'}}</div>
-                    </div>
-                  </div>
                   <div class="col-md-6">
                     <div class="form-group">
                       <label class="form-label">Program/Office</label>
-                      <div class="form-control-static">{{userProfile.programOffice || 'N/A'}}</div>
+                      <div class="form-control-static">{{userProfile.program_office || 'N/A'}}</div>
                     </div>
                   </div>
-                </div>
-                <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
                       <label class="form-label">Place of Birth</label>
-                      <div class="form-control-static">{{userProfile.placeOfBirth || 'N/A'}}</div>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">Date of Birth</label>
-                      <div class="form-control-static">{{userProfile.dateOfBirth || 'N/A'}}</div>
+                      <div class="form-control-static">{{userProfile.place_of_birth || 'N/A'}}</div>
                     </div>
                   </div>
                 </div>
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
-                      <label class="form-label">Home Address</label>
-                      <div class="form-control-static">{{userProfile.homeAddress || 'N/A'}}</div>
+                      <label class="form-label">Date of Birth</label>
+                      <div class="form-control-static">{{userProfile.date_of_birth || 'N/A'}}</div>
                     </div>
                   </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">Home Address</label>
+                      <div class="form-control-static">{{userProfile.home_address || 'N/A'}}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
                       <label class="form-label">Telephone #</label>
                       <div class="form-control-static">{{userProfile.telephone || 'N/A'}}</div>
                     </div>
                   </div>
-                </div>
-                <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
                       <label class="form-label">Email Address</label>
                       <div class="form-control-static">{{userProfile.email || 'N/A'}}</div>
                     </div>
                   </div>
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">Cellphone #</label>
-                      <div class="form-control-static">{{userProfile.phoneNumber || 'N/A'}}</div>
-                    </div>
-                  </div>
                 </div>
                 <div class="row">
                   <div class="col-md-6">
                     <div class="form-group">
+                      <label class="form-label">Cellphone #</label>
+                      <div class="form-control-static">{{userProfile.phone_number || 'N/A'}}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
                       <label class="form-label">Civil Status</label>
-                      <div class="form-control-static">{{userProfile.civilStatus || 'N/A'}}</div>
+                      <div class="form-control-static">{{userProfile.civil_status || 'N/A'}}</div>
                     </div>
                   </div>
                 </div>
+                
               </div>
             </div>
           </div>
@@ -139,13 +132,13 @@
                 <div class="col-md-6">
                   <div class="form-group">
                     <label class="form-label">i. Degree</label>
-                    <div class="form-control-static">{{userProfile.undergraduateDegree || 'N/A'}}</div>
+                                          <div class="form-control-static">{{userProfile.undergraduate_degree || 'N/A'}}</div>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-group">
                     <label class="form-label">ii. Major/minor</label>
-                    <div class="form-control-static">{{userProfile.undergraduateMajorMinor || 'N/A'}}</div>
+                                          <div class="form-control-static">{{userProfile.undergraduate_major_minor || 'N/A'}}</div>
                   </div>
                 </div>
               </div>
@@ -153,13 +146,13 @@
                 <div class="col-md-6">
                   <div class="form-group">
                     <label class="form-label">iii. School Attended</label>
-                    <div class="form-control-static">{{userProfile.undergraduateSchool || 'N/A'}}</div>
+                                          <div class="form-control-static">{{userProfile.undergraduate_school || 'N/A'}}</div>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-group">
                     <label class="form-label">iv. Year Graduated</label>
-                    <div class="form-control-static">{{userProfile.undergraduateYearGraduated || 'N/A'}}</div>
+                                          <div class="form-control-static">{{userProfile.undergraduate_year_graduated || 'N/A'}}</div>
                   </div>
                 </div>
               </div>
@@ -167,13 +160,13 @@
                 <div class="col-md-6">
                   <div class="form-group">
                     <label class="form-label">v. Awards Received</label>
-                    <div class="form-control-static">{{userProfile.undergraduateAwards || 'N/A'}}</div>
+                                          <div class="form-control-static">{{userProfile.undergraduate_awards || 'N/A'}}</div>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-group">
                     <label class="form-label">vi. Special Order no</label>
-                    <div class="form-control-static">{{userProfile.undergraduateSpecialOrder || 'N/A'}}</div>
+                                          <div class="form-control-static">{{userProfile.undergraduate_special_order || 'N/A'}}</div>
                   </div>
                 </div>
               </div>
@@ -186,50 +179,97 @@
                 <div class="col-md-6">
                   <div class="form-group">
                     <label class="form-label">i. Degree</label>
-                    <div class="form-control-static">{{userProfile.graduateDegree || 'N/A'}}</div>
+                                          <div class="form-control-static">{{userProfile.graduate_degree || 'N/A'}}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">ii. Major/minor</label>
+                      <div class="form-control-static">{{userProfile.graduate_major_minor || 'N/A'}}</div>
+                    </div>
                   </div>
                 </div>
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="form-label">ii. Major/minor</label>
-                    <div class="form-control-static">{{userProfile.graduateMajorMinor || 'N/A'}}</div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">iii. School Attended</label>
+                      <div class="form-control-static">{{userProfile.graduate_school || 'N/A'}}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">iv. Year Graduated</label>
+                      <div class="form-control-static">{{userProfile.graduate_year_graduated || 'N/A'}}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">v. Awards Received</label>
+                      <div class="form-control-static">{{userProfile.graduate_awards || 'N/A'}}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">vi. Special Order no</label>
+                      <div class="form-control-static">{{userProfile.graduate_special_order || 'N/A'}}</div>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="form-label">iii. School Attended</label>
-                    <div class="form-control-static">{{userProfile.graduateSchool || 'N/A'}}</div>
+
+              <!-- Post Graduate Section -->
+              <div class="academic-section mb-4">
+                <h6 class="subsection-title">c. Post Graduate Studies</h6>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">i. Degree</label>
+                      <div class="form-control-static">{{userProfile.post_graduate_degree || 'N/A'}}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">ii. Major/minor</label>
+                      <div class="form-control-static">{{userProfile.post_graduate_major_minor || 'N/A'}}</div>
+                    </div>
                   </div>
                 </div>
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="form-label">iv. Year Graduated</label>
-                    <div class="form-control-static">{{userProfile.graduateYearGraduated || 'N/A'}}</div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">iii. School Attended</label>
+                      <div class="form-control-static">{{userProfile.post_graduate_school || 'N/A'}}</div>
+                    </div>
+                  </div>
+                                     <div class="col-md-6">
+                     <div class="form-group">
+                       <label class="form-label">iv. Year Graduated</label>
+                       <div class="form-control-static">{{userProfile.post_graduate_year_graduated || 'N/A'}}</div>
+                     </div>
+                   </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">v. Awards Received</label>
+                      <div class="form-control-static">{{userProfile.post_graduate_awards || 'N/A'}}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">vi. Special Order no</label>
+                      <div class="form-control-static">{{userProfile.post_graduate_special_order || 'N/A'}}</div>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="form-label">v. Awards Received</label>
-                    <div class="form-control-static">{{userProfile.graduateAwards || 'N/A'}}</div>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="form-label">vi. Special Order no</label>
-                    <div class="form-control-static">{{userProfile.graduateSpecialOrder || 'N/A'}}</div>
-                  </div>
-                </div>
-              </div>
-            </div>
 
             <!-- Other Qualifications Section -->
             <div class="academic-section">
-              <h6 class="subsection-title">c. Other Qualifications (Proficiency, Vocational, Technical, etc.)</h6>
-              <div class="table-responsive">
+              <h6 class="subsection-title">d. Other Qualifications (Proficiency, Vocational, Technical, etc.)</h6>
+              <div class="table-responsive" *ngIf="userProfile.qualifications && userProfile.qualifications.length > 0">
                 <table class="table table-bordered">
                   <thead>
                     <tr>
@@ -239,23 +279,83 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
-                      <td>{{userProfile.otherQualification1Title || 'N/A'}}</td>
-                      <td>{{userProfile.otherQualification1School || 'N/A'}}</td>
-                      <td>{{userProfile.otherQualification1Year || 'N/A'}}</td>
-                    </tr>
-                    <tr>
-                      <td>{{userProfile.otherQualification2Title || 'N/A'}}</td>
-                      <td>{{userProfile.otherQualification2School || 'N/A'}}</td>
-                      <td>{{userProfile.otherQualification2Year || 'N/A'}}</td>
-                    </tr>
-                    <tr>
-                      <td>{{userProfile.otherQualification3Title || 'N/A'}}</td>
-                      <td>{{userProfile.otherQualification3School || 'N/A'}}</td>
-                      <td>{{userProfile.otherQualification3Year || 'N/A'}}</td>
+                    <tr *ngFor="let qual of userProfile.qualifications">
+                      <td>{{qual.title || 'N/A'}}</td>
+                      <td>{{qual.school || 'N/A'}}</td>
+                      <td>{{qual.yearOrDate || 'N/A'}}</td>
                     </tr>
                   </tbody>
                 </table>
+              </div>
+              <div *ngIf="!userProfile.qualifications || userProfile.qualifications.length === 0" class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                No qualifications data available.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C. Educational and Professional Training Section -->
+        <div class="card mt-3" *ngIf="userProfile">
+          <div class="card-header">
+            <h5>C. Educational and Professional Training</h5>
+          </div>
+          <div class="card-body">
+            <!-- Teaching Experience FSUU -->
+            <div class="training-section mb-4">
+              <h6 class="subsection-title">1. Teaching Experience (FSUU)</h6>
+              <div class="table-responsive" *ngIf="userProfile.teaching_fsuu && userProfile.teaching_fsuu.length > 0">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>Rank/Position</th>
+                      <th>Institution</th>
+                      <th>Date/s</th>
+                      <th>No. of Years</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                                         <tr *ngFor="let teaching of userProfile.teaching_fsuu">
+                       <td>{{teaching.rank_position || 'N/A'}}</td>
+                       <td>{{teaching.institution || 'N/A'}}</td>
+                       <td>{{teaching.dates || 'N/A'}}</td>
+                       <td>{{teaching.years || 'N/A'}}</td>
+                     </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div *ngIf="!userProfile.teaching_fsuu || userProfile.teaching_fsuu.length === 0" class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                No FSUU teaching experience data available.
+              </div>
+            </div>
+
+            <!-- Teaching Experience Outside FSUU -->
+            <div class="training-section">
+              <h6 class="subsection-title">2. Teaching Experience (Outside FSUU)</h6>
+              <div class="table-responsive" *ngIf="userProfile.teaching_outside && userProfile.teaching_outside.length > 0">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>Rank/Position</th>
+                      <th>Institution</th>
+                      <th>Date/s</th>
+                      <th>No. of Years</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                                         <tr *ngFor="let teaching of userProfile.teaching_outside">
+                       <td>{{teaching.rank_position || 'N/A'}}</td>
+                       <td>{{teaching.institution || 'N/A'}}</td>
+                       <td>{{teaching.dates || 'N/A'}}</td>
+                       <td>{{teaching.years || 'N/A'}}</td>
+                     </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div *ngIf="!userProfile.teaching_outside || userProfile.teaching_outside.length === 0" class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                No outside FSUU teaching experience data available.
               </div>
             </div>
           </div>
@@ -272,6 +372,18 @@
             <div class="alert alert-info">
               <i class="fas fa-info-circle"></i>
               {{'NO_CREDENTIAL_PROFILE_DATA' | translate}}
+            </div>
+          </div>
+        </div>
+
+        <!-- Additional Notes Section -->
+        <div class="card mt-3" *ngIf="userProfile && userProfile.additional_notes">
+          <div class="card-header">
+            <h5>Additional Notes</h5>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <div class="form-control-static">{{userProfile.additional_notes}}</div>
             </div>
           </div>
         </div>

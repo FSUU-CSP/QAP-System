@@ -45,7 +45,7 @@ export class GenerateProfileComponent extends BaseComponent implements OnInit {
       (data: any) => {
         this.isLoading = false;
         this.user = data.user;
-        this.userProfile = this.mapUserProfileToCamelCase(data.userProfile) as UserProfile;
+        this.userProfile = data.userProfile as UserProfile;
       },
       (err: CommonError) => {
         this.isLoading = false;
@@ -55,20 +55,6 @@ export class GenerateProfileComponent extends BaseComponent implements OnInit {
         this.router.navigate(['/users']);
       }
     );
-  }
-
-  mapUserProfileToCamelCase(profile: any): UserProfile {
-    if (!profile) return null;
-    return {
-      ...profile,
-      rankPosition: profile.rank_position,
-      programOffice: profile.program_office,
-      placeOfBirth: profile.place_of_birth,
-      dateOfBirth: profile.date_of_birth,
-      homeAddress: profile.home_address,
-      civilStatus: profile.civil_status,
-      profilePicture: profile.profile_picture,
-    };
   }
 
   generateProfile(): void {
@@ -99,14 +85,14 @@ export class GenerateProfileComponent extends BaseComponent implements OnInit {
         },
         credentialProfile: this.userProfile ? {
           name: this.userProfile.name,
-          rankPosition: this.userProfile.rankPosition,
-          programOffice: this.userProfile.programOffice,
-          civilStatus: this.userProfile.civilStatus,
-          placeOfBirth: this.userProfile.placeOfBirth,
-          dateOfBirth: this.userProfile.dateOfBirth,
-          homeAddress: this.userProfile.homeAddress,
+          rank_position: this.userProfile.rank_position,
+          program_office: this.userProfile.program_office,
+          civil_status: this.userProfile.civil_status,
+          place_of_birth: this.userProfile.place_of_birth,
+          date_of_birth: this.userProfile.date_of_birth,
+          home_address: this.userProfile.home_address,
           telephone: this.userProfile.telephone,
-          profilePicture: this.userProfile.profilePicture
+          profile_picture: this.userProfile.profile_picture
         } : null,
         activities: [
           { type: 'Profile Generated', date: new Date(), description: 'Profile report was generated' },

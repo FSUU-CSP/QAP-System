@@ -14,8 +14,8 @@ return new class extends Migration
     public function up()
     {
         Schema::table('user_profiles', function (Blueprint $table) {
-            $table->string('email')->nullable();
-            $table->string('phoneNumber')->nullable();
+            $table->dropColumn('phoneNumber');
+            $table->string('phone_number')->nullable()->after('email');
         });
     }
 
@@ -27,8 +27,8 @@ return new class extends Migration
     public function down()
     {
         Schema::table('user_profiles', function (Blueprint $table) {
-            $table->dropColumn('email');
-            $table->dropColumn('phoneNumber');
+            $table->dropColumn('phone_number');
+            $table->string('phoneNumber')->nullable()->after('email');
         });
     }
 };

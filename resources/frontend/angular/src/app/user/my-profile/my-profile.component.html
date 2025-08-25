@@ -10,7 +10,15 @@
           </div>
           <div class="col-6">
             <ul class="breadcrumb-list">
-              <!-- Removed Change Password button from credential profile -->
+              <!-- Export buttons -->
+              <li *ngIf="!isSuperAdmin">
+                <button class="btn btn-outline-secondary btn-sm m-r-10" (click)="exportToPDF()" [disabled]="isExporting">
+                  <i class="fas fa-file-pdf"></i> {{isExporting ? 'Exporting...' : 'Export PDF'}}
+                </button>
+                <button class="btn btn-outline-secondary btn-sm m-r-10" (click)="exportToWord()" [disabled]="isExporting">
+                  <i class="fas fa-file-word"></i> {{isExporting ? 'Exporting...' : 'Export FSUU Profile'}}
+                </button>
+              </li>
             </ul>
           </div>
         </div>
@@ -97,12 +105,8 @@
                       <input formControlName="name" class="form-control underline-input" type="text" placeholder="">
                     </div>
                     <div class="form-group underline-group">
-                      <label>Rank</label>
-                      <input formControlName="rank" class="form-control underline-input" type="text" placeholder="">
-                    </div>
-                    <div class="form-group underline-group">
-                      <label>Position</label>
-                      <input formControlName="position" class="form-control underline-input" type="text" placeholder="">
+                      <label>Rank Position</label>
+                      <input formControlName="rank_position" class="form-control underline-input" type="text" placeholder="">
                     </div>
                     <div class="form-group underline-group">
                       <label>Program/Office</label>
@@ -122,11 +126,6 @@
                     </div>
                   </div>
                   <div class="col-md-6">
-                    <!-- Empty for spacing -->
-                  </div>
-                </div>
-                <div class="row mt-2">
-                  <div class="col-md-6">
                     <div class="form-group underline-group">
                       <label>Telephone #</label>
                       <input formControlName="telephone" class="form-control underline-input" type="text" placeholder="">
@@ -135,11 +134,9 @@
                       <label>Email Address</label>
                       <input formControlName="email" class="form-control underline-input" type="email" placeholder="">
                     </div>
-                  </div>
-                  <div class="col-md-6">
                     <div class="form-group underline-group">
                       <label>Cellphone #</label>
-                      <input formControlName="phoneNumber" class="form-control underline-input" type="text" placeholder="">
+                      <input formControlName="phone_number" class="form-control underline-input" type="text" placeholder="">
                     </div>
                     <div class="form-group underline-group">
                       <label>Civil Status</label>
@@ -244,60 +241,198 @@
               </div>
             </div>
 
-                         <!-- Other Qualifications Section -->
-             <div class="academic-section mt-4">
-               <h4 class="subsection-title" style="margin-bottom: 30px;">c. Other Qualifications (Proficiency, Vocational, Technical, etc.)</h4>
-               <div class="row">
-                 <div class="col-md-12">
-                   <div class="table-responsive">
+            <!-- Post Graduate Studies Section -->
+            <div class="academic-section mt-4">
+              <h4 class="subsection-title">c. Post Graduate Studies</h4>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group underline-group">
+                    <label>i. Degree</label>
+                    <input formControlName="post_graduate_degree" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                  <div class="form-group underline-group">
+                    <label>ii. Major/minor</label>
+                    <input formControlName="post_graduate_major_minor" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                  <div class="form-group underline-group">
+                    <label>iii. School Attended</label>
+                    <input formControlName="post_graduate_school" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group underline-group">
+                    <label>iv. Year Graduated</label>
+                    <input formControlName="post_graduate_year_graduated" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                  <div class="form-group underline-group">
+                    <label>v. Awards Received</label>
+                    <input formControlName="post_graduate_awards" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                  <div class="form-group underline-group">
+                    <label>vi. Special Order no</label>
+                    <input formControlName="post_graduate_special_order" class="form-control underline-input" type="text" placeholder="">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other Qualifications Section -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">d. Other Qualifications</h3>
+          <form [formGroup]="extendedUserForm">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="table-responsive">
+                  <table class="table table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Title</th>
+                        <th>School Attended</th>
+                        <th>Year/Date</th>
+                        <th width="80">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody formArrayName="qualifications">
+                      <tr *ngFor="let qualification of qualificationsArray.controls; let i = index" [formGroupName]="i">
+                        <td>
+                          <input formControlName="title" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="school" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="yearOrDate" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-danger btn-sm" (click)="removeQualificationRow(i)" 
+                                  [disabled]="qualificationsArray.length <= 1">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="text-end mt-2">
+                    <button type="button" class="btn btn-success btn-sm" (click)="addQualificationRow()">
+                      <i class="fas fa-plus"></i> Add Row
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teaching Experience Section -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">C. Educational and Professional Training</h3>
+          <form [formGroup]="extendedUserForm">
+            <!-- FSUU Teaching Experience -->
+            <div class="teaching-section">
+              <h4 class="subsection-title">1. Teaching Experience (FSUU)</h4>
+              <div class="table-responsive">
                 <table class="table table-bordered">
                   <thead>
                     <tr>
-                      <th>Title</th>
-                      <th>School Attended</th>
-                      <th>Year/Date</th>
+                      <th>Rank/Position</th>
+                      <th>Institution</th>
+                      <th>Date/s</th>
+                      <th>No. of Years</th>
+                      <th width="80">Action</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    <tr>
+                  <tbody formArrayName="teaching_fsuu">
+                    <tr *ngFor="let teaching of teachingFsuuArray.controls; let i = index" [formGroupName]="i">
                       <td>
-                        <input formControlName="other_qualification_1_title" class="form-control" type="text" placeholder="">
+                        <input formControlName="rank_position" class="form-control" type="text" placeholder="">
                       </td>
                       <td>
-                        <input formControlName="other_qualification_1_school" class="form-control" type="text" placeholder="">
+                        <input formControlName="institution" class="form-control" type="text" placeholder="">
                       </td>
                       <td>
-                        <input formControlName="other_qualification_1_year" class="form-control" type="text" placeholder="">
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <input formControlName="other_qualification_2_title" class="form-control" type="text" placeholder="">
+                        <input formControlName="dates" class="form-control" type="text" placeholder="">
                       </td>
                       <td>
-                        <input formControlName="other_qualification_2_school" class="form-control" type="text" placeholder="">
+                        <input formControlName="years" class="form-control" type="text" placeholder="">
                       </td>
-                      <td>
-                        <input formControlName="other_qualification_2_year" class="form-control" type="text" placeholder="">
+                      <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm" (click)="removeTeachingFsuuRow(i)"
+                                [disabled]="teachingFsuuArray.length <= 1">
+                          <i class="fas fa-trash"></i>
+                        </button>
                       </td>
                     </tr>
+                  </tbody>
+                </table>
+                <div class="text-end mt-2">
+                  <button type="button" class="btn btn-success btn-sm" (click)="addTeachingFsuuRow()">
+                    <i class="fas fa-plus"></i> Add Row
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Outside FSUU Teaching Experience -->
+            <div class="teaching-section mt-4">
+              <h4 class="subsection-title">2. Teaching Experience (Outside FSUU)</h4>
+              <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead>
                     <tr>
+                      <th>Rank/Position</th>
+                      <th>Institution</th>
+                      <th>Date/s</th>
+                      <th>No. of Years</th>
+                      <th width="80">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody formArrayName="teaching_outside">
+                    <tr *ngFor="let teaching of teachingOutsideArray.controls; let i = index" [formGroupName]="i">
                       <td>
-                        <input formControlName="other_qualification_3_title" class="form-control" type="text" placeholder="">
+                        <input formControlName="rank_position" class="form-control" type="text" placeholder="">
                       </td>
                       <td>
-                        <input formControlName="other_qualification_3_school" class="form-control" type="text" placeholder="">
+                        <input formControlName="institution" class="form-control" type="text" placeholder="">
                       </td>
                       <td>
-                        <input formControlName="other_qualification_3_year" class="form-control" type="text" placeholder="">
+                        <input formControlName="dates" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="years" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm" (click)="removeTeachingOutsideRow(i)"
+                                [disabled]="teachingOutsideArray.length <= 1">
+                          <i class="fas fa-trash"></i>
+                        </button>
                       </td>
                     </tr>
-                                     </tbody>
-                 </table>
-                   </div>
-                 </div>
-               </div>
-             </div>
+                  </tbody>
+                </table>
+                <div class="text-end mt-2">
+                  <button type="button" class="btn btn-success btn-sm" (click)="addTeachingOutsideRow()">
+                    <i class="fas fa-plus"></i> Add Row
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Additional Notes -->
+            <div class="form-group mt-4">
+              <label>Additional Notes</label>
+              <textarea formControlName="additional_notes" class="form-control" rows="4" 
+                        placeholder="Any other training, certifications, or notes..."></textarea>
+            </div>
           </form>
         </div>
       </div>

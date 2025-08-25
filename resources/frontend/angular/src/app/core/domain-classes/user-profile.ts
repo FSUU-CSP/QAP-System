@@ -3,41 +3,42 @@ export interface UserProfile {
   userId?: string;
   name?: string;
   email?: string;
-  phoneNumber?: string;
-  rankPosition?: string;
-  rank?: string;
-  position?: string;
-  programOffice?: string;
-  placeOfBirth?: string;
-  dateOfBirth?: string;
-  homeAddress?: string;
+  phone_number?: string;
+  rank_position?: string;
+  program_office?: string;
+  place_of_birth?: string;
+  date_of_birth?: string;
+  home_address?: string;
   telephone?: string;
-  civilStatus?: string;
-  profilePicture?: string;
+  civil_status?: string;
+  profile_picture?: string;
   // Undergraduate fields
-  undergraduateDegree?: string;
-  undergraduateMajorMinor?: string;
-  undergraduateSchool?: string;
-  undergraduateYearGraduated?: string;
-  undergraduateAwards?: string;
-  undergraduateSpecialOrder?: string;
+  undergraduate_degree?: string;
+  undergraduate_major_minor?: string;
+  undergraduate_school?: string;
+  undergraduate_year_graduated?: string;
+  undergraduate_awards?: string;
+  undergraduate_special_order?: string;
   // Graduate fields
-  graduateDegree?: string;
-  graduateMajorMinor?: string;
-  graduateSchool?: string;
-  graduateYearGraduated?: string;
-  graduateAwards?: string;
-  graduateSpecialOrder?: string;
-  // Other Qualifications fields
-  otherQualification1Title?: string;
-  otherQualification1School?: string;
-  otherQualification1Year?: string;
-  otherQualification2Title?: string;
-  otherQualification2School?: string;
-  otherQualification2Year?: string;
-  otherQualification3Title?: string;
-  otherQualification3School?: string;
-  otherQualification3Year?: string;
+  graduate_degree?: string;
+  graduate_major_minor?: string;
+  graduate_school?: string;
+  graduate_year_graduated?: string;
+  graduate_awards?: string;
+  graduate_special_order?: string;
+  // Post Graduate fields
+  post_graduate_degree?: string;
+  post_graduate_major_minor?: string;
+  post_graduate_school?: string;
+  post_graduate_year_graduated?: string;
+  post_graduate_awards?: string;
+  post_graduate_special_order?: string;
+  // Additional fields
+  additional_notes?: string;
+  // Dynamic arrays
+  qualifications?: any[];
+  teaching_fsuu?: any[];
+  teaching_outside?: any[];
   createdAt?: string;
   updatedAt?: string;
 } 

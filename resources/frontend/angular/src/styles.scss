@@ -5,6 +5,18 @@
   @import "~@ng-select/ng-select/themes/default.theme.css";
   @import '../src/assets//styles/color.scss';
 
+  // Hide browser default password visibility icons globally
+  input[type="password"]::-ms-reveal,
+  input[type="password"]::-ms-clear {
+      display: none !important;
+  }
+
+  input[type="password"]::-webkit-contacts-auto-fill-button,
+  input[type="password"]::-webkit-credentials-auto-fill-button {
+      display: none !important;
+      visibility: hidden !important;
+  }
+
   .loading-shade {
     position: absolute;
     top: 0;

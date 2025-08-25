@@ -13,10 +13,8 @@ class UserProfile extends Model
         'user_id',
         'name',
         'email',
-        'phoneNumber',
+        'phone_number',
         'rank_position',
-        'rank',
-        'position',
         'program_office',
         'place_of_birth',
         'date_of_birth',
@@ -38,17 +36,90 @@ class UserProfile extends Model
         'graduate_year_graduated',
         'graduate_awards',
         'graduate_special_order',
-        // Other Qualifications fields
-        'other_qualification_1_title',
-        'other_qualification_1_school',
-        'other_qualification_1_year',
-        'other_qualification_2_title',
-        'other_qualification_2_school',
-        'other_qualification_2_year',
-        'other_qualification_3_title',
-        'other_qualification_3_school',
-        'other_qualification_3_year',
+        // Post Graduate fields
+        'post_graduate_degree',
+        'post_graduate_major_minor',
+        'post_graduate_school',
+        'post_graduate_year_graduated',
+        'post_graduate_awards',
+        'post_graduate_special_order',
+        // Additional fields
+        'additional_notes',
+        // Dynamic arrays
+        'qualifications',
+        'teaching_fsuu',
+        'teaching_outside',
     ];
+
+    protected $casts = [
+        'qualifications' => 'array',
+        'teaching_fsuu' => 'array',
+        'teaching_outside' => 'array',
+    ];
+
+    /**
+     * Hide any unwanted fields from serialization
+     */
+    protected $hidden = [];
+
+    /**
+     * Override toArray to ensure snake_case format for frontend compatibility
+     */
+    public function toArray()
+    {
+        $array = parent::toArray();
+        
+        // Ensure all fields are in snake_case format
+        $snakeCaseArray = [
+            'id' => $array['id'] ?? null,
+            'user_id' => $array['user_id'] ?? null,
+            'name' => $array['name'] ?? null,
+            'email' => $array['email'] ?? null,
+            'phone_number' => $array['phone_number'] ?? null,
+            'rank_position' => $array['rank_position'] ?? null,
+            'program_office' => $array['program_office'] ?? null,
+            'place_of_birth' => $array['place_of_birth'] ?? null,
+            'date_of_birth' => $array['date_of_birth'] ?? null,
+            'home_address' => $array['home_address'] ?? null,
+            'telephone' => $array['telephone'] ?? null,
+            'civil_status' => $array['civil_status'] ?? null,
+            'profile_picture' => $array['profile_picture'] ?? null,
+            'undergraduate_degree' => $array['undergraduate_degree'] ?? null,
+            'undergraduate_major_minor' => $array['undergraduate_major_minor'] ?? null,
+            'undergraduate_school' => $array['undergraduate_school'] ?? null,
+            'undergraduate_year_graduated' => $array['undergraduate_year_graduated'] ?? null,
+            'undergraduate_awards' => $array['undergraduate_awards'] ?? null,
+            'undergraduate_special_order' => $array['undergraduate_special_order'] ?? null,
+            'graduate_degree' => $array['graduate_degree'] ?? null,
+            'graduate_major_minor' => $array['graduate_major_minor'] ?? null,
+            'graduate_school' => $array['graduate_school'] ?? null,
+            'graduate_year_graduated' => $array['graduate_year_graduated'] ?? null,
+            'graduate_awards' => $array['graduate_awards'] ?? null,
+            'graduate_special_order' => $array['graduate_special_order'] ?? null,
+            'post_graduate_degree' => $array['post_graduate_degree'] ?? null,
+            'post_graduate_major_minor' => $array['post_graduate_major_minor'] ?? null,
+            'post_graduate_school' => $array['post_graduate_school'] ?? null,
+            'post_graduate_year_graduated' => $array['post_graduate_year_graduated'] ?? null,
+            'post_graduate_awards' => $array['post_graduate_awards'] ?? null,
+            'post_graduate_special_order' => $array['post_graduate_special_order'] ?? null,
+            'additional_notes' => $array['additional_notes'] ?? null,
+            'qualifications' => $array['qualifications'] ?? [],
+            'teaching_fsuu' => $array['teaching_fsuu'] ?? [],
+            'teaching_outside' => $array['teaching_outside'] ?? [],
+            'created_at' => $array['created_at'] ?? null,
+            'updated_at' => $array['updated_at'] ?? null,
+        ];
+        
+        return $snakeCaseArray;
+    }
+
+    /**
+     * Custom serialization for JSON responses
+     */
+    public function toJson($options = 0)
+    {
+        return json_encode($this->toArray(), $options);
+    }
 
     public function user()
     {

@@ -14,8 +14,10 @@ return new class extends Migration
     public function up()
     {
         Schema::table('user_profiles', function (Blueprint $table) {
-            $table->string('rank')->nullable()->after('rank_position');
-            $table->string('position')->nullable()->after('rank');
+            // Dynamic arrays stored as JSON
+            $table->json('qualifications')->nullable()->after('additional_notes');
+            $table->json('teaching_fsuu')->nullable()->after('qualifications');
+            $table->json('teaching_outside')->nullable()->after('teaching_fsuu');
         });
     }
 
@@ -27,7 +29,11 @@ return new class extends Migration
     public function down()
     {
         Schema::table('user_profiles', function (Blueprint $table) {
-            $table->dropColumn(['rank', 'position']);
+            $table->dropColumn([
+                'qualifications',
+                'teaching_fsuu',
+                'teaching_outside'
+            ]);
         });
     }
 };

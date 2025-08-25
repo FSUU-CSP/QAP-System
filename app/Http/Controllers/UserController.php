@@ -207,10 +207,81 @@ class UserController extends Controller
         if (!$user) {
             return response()->json(['message' => 'User not found'], 404);
         }
+        
+        \Log::info('getProfile called for user', [
+            'user_id' => $user->id,
+            'user_email' => $user->email,
+            'user_exists' => $user ? 'yes' : 'no'
+        ]);
+        
+        // Explicitly load the userProfile relationship
+        $user->load('userProfile');
         $profile = $user->userProfile;
+        
+        \Log::info('UserProfile relationship loaded', [
+            'user_id' => $user->id,
+            'profile_exists' => $profile ? 'yes' : 'no',
+            'profile_id' => $profile ? $profile->id : 'N/A',
+            'profile_user_id' => $profile ? $profile->user_id : 'N/A',
+            'profile_data' => $profile ? $profile->toArray() : null
+        ]);
    
-        \Log::info('Returning user_profile from getProfile', ['user_profile' => $profile]);
-        return response()->json(['user_profile' => $profile ? $profile->toArray() : null]);
+        // Manually structure the response to ensure exact format
+        if ($profile) {
+            $responseData = [
+                'id' => $profile->id,
+                'user_id' => $profile->user_id,
+                'name' => $profile->name,
+                'email' => $profile->email,
+                'phone_number' => $profile->phone_number,
+                'rank_position' => $profile->rank_position,
+                'program_office' => $profile->program_office,
+                'place_of_birth' => $profile->place_of_birth,
+                'date_of_birth' => $profile->date_of_birth,
+                'home_address' => $profile->home_address,
+                'telephone' => $profile->telephone,
+                'civil_status' => $profile->civil_status,
+                'profile_picture' => $profile->profile_picture,
+                'undergraduate_degree' => $profile->undergraduate_degree,
+                'undergraduate_major_minor' => $profile->undergraduate_major_minor,
+                'undergraduate_school' => $profile->undergraduate_school,
+                'undergraduate_year_graduated' => $profile->undergraduate_year_graduated,
+                'undergraduate_awards' => $profile->undergraduate_awards,
+                'undergraduate_special_order' => $profile->undergraduate_special_order,
+                'graduate_degree' => $profile->graduate_degree,
+                'graduate_major_minor' => $profile->graduate_major_minor,
+                'graduate_school' => $profile->graduate_school,
+                'graduate_year_graduated' => $profile->graduate_year_graduated,
+                'graduate_awards' => $profile->graduate_awards,
+                'graduate_special_order' => $profile->graduate_special_order,
+                'post_graduate_degree' => $profile->post_graduate_degree,
+                'post_graduate_major_minor' => $profile->post_graduate_major_minor,
+                'post_graduate_school' => $profile->post_graduate_school,
+                'post_graduate_year_graduated' => $profile->post_graduate_year_graduated,
+                'post_graduate_awards' => $profile->post_graduate_awards,
+                'post_graduate_special_order' => $profile->post_graduate_special_order,
+                'additional_notes' => $profile->additional_notes,
+                'qualifications' => $profile->qualifications ?? [],
+                'teaching_fsuu' => $profile->teaching_fsuu ?? [],
+                'teaching_outside' => $profile->teaching_outside ?? [],
+                'created_at' => $profile->created_at,
+                'updated_at' => $profile->updated_at,
+            ];
+            
+            \Log::info('Structured response data', [
+                'response_data' => $responseData,
+                'name_value' => $responseData['name'],
+                'response_structure' => ['user_profile' => $responseData]
+            ]);
+        } else {
+            $responseData = null;
+            \Log::info('No profile found, returning null');
+        }
+        
+        $finalResponse = ['user_profile' => $responseData];
+        \Log::info('Final response structure', ['final_response' => $finalResponse]);
+        
+        return response()->json($finalResponse);
     }
 
     /**
@@ -240,57 +311,189 @@ class UserController extends Controller
      */
     public function updateProfile(Request $request)
     {
-        $user = Auth::user();
-        if (!$user) {
-            return response()->json(['message' => 'User not found'], 404);
+        try {
+            // Debug: Log the incoming request data
+            \Log::info('Profile update request received', [
+                'user_id' => Auth::id(),
+                'request_data' => $request->all(),
+                'has_qualifications' => $request->has('qualifications'),
+                'has_teaching_fsuu' => $request->has('teaching_fsuu'),
+                'has_teaching_outside' => $request->has('teaching_outside'),
+                'qualifications_type' => $request->has('qualifications') ? gettype($request->input('qualifications')) : 'not_present',
+                'teaching_fsuu_type' => $request->has('teaching_fsuu') ? gettype($request->input('teaching_fsuu')) : 'not_present',
+                'teaching_outside_type' => $request->has('teaching_outside') ? gettype($request->input('teaching_outside')) : 'not_present'
+            ]);
+            
+            $user = Auth::user();
+            if (!$user) {
+                return response()->json(['message' => 'User not found'], 404);
+            }
+            
+            $profile = $user->userProfile ?: new UserProfile(['user_id' => $user->id]);
+            
+            // Basic fields
+            if ($request->has('name')) {
+                $profile->name = $request->input('name');
+            }
+            if ($request->has('email')) {
+                $profile->email = $request->input('email');
+            }
+            if ($request->has('phone_number')) {
+                $profile->phone_number = $request->input('phone_number');
+            }
+            if ($request->has('rank_position')) {
+                $profile->rank_position = $request->input('rank_position');
+            }
+            if ($request->has('program_office')) {
+                $profile->program_office = $request->input('program_office');
+            }
+            if ($request->has('place_of_birth')) {
+                $profile->place_of_birth = $request->input('place_of_birth');
+            }
+            if ($request->has('date_of_birth')) {
+                $profile->date_of_birth = $request->input('date_of_birth');
+            }
+            if ($request->has('home_address')) {
+                $profile->home_address = $request->input('home_address');
+            }
+            if ($request->has('telephone')) {
+                $profile->telephone = $request->input('telephone');
+            }
+            if ($request->has('civil_status')) {
+                $profile->civil_status = $request->input('civil_status');
+            }
+            
+            // Undergraduate fields
+            if ($request->has('undergraduate_degree')) {
+                $profile->undergraduate_degree = $request->input('undergraduate_degree');
+            }
+            if ($request->has('undergraduate_major_minor')) {
+                $profile->undergraduate_major_minor = $request->input('undergraduate_major_minor');
+            }
+            if ($request->has('undergraduate_school')) {
+                $profile->undergraduate_school = $request->input('undergraduate_school');
+            }
+            if ($request->has('undergraduate_year_graduated')) {
+                $profile->undergraduate_year_graduated = $request->input('undergraduate_year_graduated');
+            }
+            if ($request->has('undergraduate_awards')) {
+                $profile->undergraduate_awards = $request->input('undergraduate_awards');
+            }
+            if ($request->has('undergraduate_special_order')) {
+                $profile->undergraduate_special_order = $request->input('undergraduate_special_order');
+            }
+            
+            // Graduate fields
+            if ($request->has('graduate_degree')) {
+                $profile->graduate_degree = $request->input('graduate_degree');
+            }
+            if ($request->has('graduate_major_minor')) {
+                $profile->graduate_major_minor = $request->input('graduate_major_minor');
+            }
+            if ($request->has('graduate_school')) {
+                $profile->graduate_school = $request->input('graduate_school');
+            }
+            if ($request->has('graduate_year_graduated')) {
+                $profile->graduate_year_graduated = $request->input('graduate_year_graduated');
+            }
+            if ($request->has('graduate_awards')) {
+                $profile->graduate_awards = $request->input('graduate_awards');
+            }
+            if ($request->has('graduate_special_order')) {
+                $profile->graduate_special_order = $request->input('graduate_special_order');
+            }
+            
+            // Post Graduate fields
+            if ($request->has('post_graduate_degree')) {
+                $profile->post_graduate_degree = $request->input('post_graduate_degree');
+            }
+            if ($request->has('post_graduate_major_minor')) {
+                $profile->post_graduate_major_minor = $request->input('post_graduate_major_minor');
+            }
+            if ($request->has('post_graduate_school')) {
+                $profile->post_graduate_school = $request->input('post_graduate_school');
+            }
+            if ($request->has('post_graduate_year_graduated')) {
+                $profile->post_graduate_year_graduated = $request->input('post_graduate_year_graduated');
+            }
+            if ($request->has('post_graduate_awards')) {
+                $profile->post_graduate_awards = $request->input('post_graduate_awards');
+            }
+            if ($request->has('post_graduate_special_order')) {
+                $profile->post_graduate_special_order = $request->input('post_graduate_special_order');
+            }
+            
+            // Additional fields
+            if ($request->has('additional_notes')) {
+                $profile->additional_notes = $request->input('additional_notes');
+            }
+            
+            // Handle JSON fields
+            if ($request->has('qualifications')) {
+                try {
+                    $qualifications = $request->input('qualifications');
+                    if (is_string($qualifications)) {
+                        $profile->qualifications = json_decode($qualifications, true);
+                    } else {
+                        $profile->qualifications = $qualifications;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing qualifications: ' . $e->getMessage(), ['qualifications' => $request->input('qualifications')]);
+                    $profile->qualifications = null;
+                }
+            }
+            
+            if ($request->has('teaching_fsuu')) {
+                try {
+                    $teachingFsuu = $request->input('teaching_fsuu');
+                    if (is_string($teachingFsuu)) {
+                        $profile->teaching_fsuu = json_decode($teachingFsuu, true);
+                    } else {
+                        $profile->teaching_fsuu = $teachingFsuu;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing teaching_fsuu: ' . $e->getMessage(), ['teaching_fsuu' => $request->input('teaching_fsuu')]);
+                    $profile->teaching_fsuu = null;
+                }
+            }
+            
+            if ($request->has('teaching_outside')) {
+                try {
+                    $teachingOutside = $request->input('teaching_outside');
+                    if (is_string($teachingOutside)) {
+                        $profile->teaching_outside = json_decode($teachingOutside, true);
+                    } else {
+                        $profile->teaching_outside = $teachingOutside;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing teaching_outside: ' . $e->getMessage(), ['teaching_outside' => $request->input('teaching_outside')]);
+                    $profile->teaching_outside = null;
+                }
+            }
+            
+            if ($request->hasFile('profile_picture')) {
+                $file = $request->file('profile_picture');
+                $filename = uniqid('profile_') . '.' . $file->getClientOriginalExtension();
+                $path = $file->storeAs('public/profile_pictures', $filename);
+                $profile->profile_picture = \Storage::url($path);
+            }
+            
+            $profile->save();
+            
+            return response()->json([
+                'message' => 'Profile updated successfully',
+                'user_profile' => $profile
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Error updating profile: ' . $e->getMessage(), [
+                'user_id' => Auth::id(),
+                'request_data' => $request->all(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return response()->json([
+                'message' => 'Error updating profile: ' . $e->getMessage()
+            ], 500);
         }
-        $profile = $user->userProfile ?: new UserProfile(['user_id' => $user->id]);
-        $profile->name = $request->input('name');
-        $profile->email = $request->input('email');
-        $profile->phoneNumber = $request->input('phoneNumber');
-        $profile->rank_position = $request->input('rank_position');
-        $profile->rank = $request->input('rank');
-        $profile->position = $request->input('position');
-        $profile->program_office = $request->input('program_office');
-        $profile->place_of_birth = $request->input('place_of_birth');
-        $profile->date_of_birth = $request->input('date_of_birth');
-        $profile->home_address = $request->input('home_address');
-        $profile->telephone = $request->input('telephone');
-        $profile->civil_status = $request->input('civil_status');
-        // Undergraduate fields
-        $profile->undergraduate_degree = $request->input('undergraduate_degree');
-        $profile->undergraduate_major_minor = $request->input('undergraduate_major_minor');
-        $profile->undergraduate_school = $request->input('undergraduate_school');
-        $profile->undergraduate_year_graduated = $request->input('undergraduate_year_graduated');
-        $profile->undergraduate_awards = $request->input('undergraduate_awards');
-        $profile->undergraduate_special_order = $request->input('undergraduate_special_order');
-        // Graduate fields
-        $profile->graduate_degree = $request->input('graduate_degree');
-        $profile->graduate_major_minor = $request->input('graduate_major_minor');
-        $profile->graduate_school = $request->input('graduate_school');
-        $profile->graduate_year_graduated = $request->input('graduate_year_graduated');
-        $profile->graduate_awards = $request->input('graduate_awards');
-        $profile->graduate_special_order = $request->input('graduate_special_order');
-        // Other Qualifications fields
-        $profile->other_qualification_1_title = $request->input('other_qualification_1_title');
-        $profile->other_qualification_1_school = $request->input('other_qualification_1_school');
-        $profile->other_qualification_1_year = $request->input('other_qualification_1_year');
-        $profile->other_qualification_2_title = $request->input('other_qualification_2_title');
-        $profile->other_qualification_2_school = $request->input('other_qualification_2_school');
-        $profile->other_qualification_2_year = $request->input('other_qualification_2_year');
-        $profile->other_qualification_3_title = $request->input('other_qualification_3_title');
-        $profile->other_qualification_3_school = $request->input('other_qualification_3_school');
-        $profile->other_qualification_3_year = $request->input('other_qualification_3_year');
-        if ($request->hasFile('profile_picture')) {
-            $file = $request->file('profile_picture');
-            $filename = uniqid('profile_') . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('public/profile_pictures', $filename);
-            $profile->profile_picture = \Storage::url($path);
-        }
-        $profile->save();
-        return response()->json([
-            'message' => 'Profile updated successfully',
-            'user_profile' => $profile
-        ]);
     }
 }
