@@ -44,6 +44,7 @@ import { FormControl } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { Direction } from '@angular/cdk/bidi';
 import { DocumentDeleteDialogComponent } from 'src/app/document-delete-dialog/document-delete-dialog.component';
+import { CommonError } from '@core/error-handler/common-error';
 
 @Component({
   selector: 'app-document-list',
@@ -98,11 +99,18 @@ export class DocumentListComponent
   }
 
   ngOnInit(): void {
+    this.documentResource = new DocumentResource();
+    this.documentResource.pageSize = 10;
+    this.documentResource.orderBy = 'createdDate desc';
+    
+    // Initialize dataSource first
     this.dataSource = new DocumentDataSource(this.documentService);
-    this.dataSource.loadDocuments(this.documentResource);
+    
     this.getCategories();
-    this.getResourceParameter();
-    this.getLangDir();
+    this.getDocuments();
+    this.sub$.sink = this.translationService.lanDir$.subscribe(
+      (c: Direction) => (this.direction = c)
+    );
   }
 
   getLangDir() {
@@ -111,67 +119,46 @@ export class DocumentListComponent
     );
   }
 
-  ngAfterViewInit() {
+  ngAfterViewInit(): void {
+    // Load documents after view is initialized
+    this.dataSource.loadDocuments(this.documentResource);
+    this.loading$ = this.dataSource.loading$;
+
+    // Enhanced search with debouncing
+    merge(
+      fromEvent(this.input.nativeElement, 'keyup'),
+      fromEvent(this.metatag.nativeElement, 'keyup')
+    ).pipe(
+      debounceTime(500),
+      distinctUntilChanged(),
+      tap(() => {
+        this.paginator.pageIndex = 0;
+        this.searchDocuments();
+      })
+    ).subscribe();
+
+    // Date filter with debouncing
+    this.createdDate.valueChanges.pipe(
+      debounceTime(500),
+      distinctUntilChanged(),
+      tap(() => {
+        this.paginator.pageIndex = 0;
+        this.searchDocuments();
+      })
+    ).subscribe();
+
+    // Enhanced pagination and sorting
     this.sort.sortChange.subscribe(() => (this.paginator.pageIndex = 0));
 
-    this.sub$.sink = merge(this.sort.sortChange, this.paginator.page)
-      .pipe(
-        tap(() => {
-          this.documentResource.skip =
-            this.paginator.pageIndex * this.paginator.pageSize;
-          this.documentResource.pageSize = this.paginator.pageSize;
-          this.documentResource.orderBy =
-            this.sort.active + ' ' + this.sort.direction;
-          this.dataSource.loadDocuments(this.documentResource);
-          this.selection.clear();
-        })
-      )
-      .subscribe();
-
-    this.sub$.sink = fromEvent(this.input.nativeElement, 'keyup')
-      .pipe(
-        debounceTime(1000),
-        distinctUntilChanged(),
-        tap(() => {
-          this.paginator.pageIndex = 0;
-          this.documentResource.skip = 0;
-          this.documentResource.name = this.input.nativeElement.value;
-          this.dataSource.loadDocuments(this.documentResource);
-          this.selection.clear();
-        })
-      )
-      .subscribe();
-
-    this.sub$.sink = fromEvent(this.metatag.nativeElement, 'keyup')
-      .pipe(
-        debounceTime(1000),
-        distinctUntilChanged(),
-        tap(() => {
-          this.paginator.pageIndex = 0;
-          this.documentResource.skip = 0;
-          this.documentResource.metaTags = this.metatag.nativeElement.value;
-          this.dataSource.loadDocuments(this.documentResource);
-        })
-      )
-      .subscribe();
-    this.sub$.sink = this.createdDate.valueChanges
-      .pipe(
-        debounceTime(1000),
-        distinctUntilChanged(),
-        tap((value: any) => {
-          this.paginator.pageIndex = 0;
-          this.documentResource.skip = 0;
-          if (value) {
-            this.documentResource.createDate = new Date(value).toISOString();
-          } else {
-            this.documentResource.createDate = null;
-          }
-          this.documentResource.skip = 0;
-          this.paginator.pageIndex = 0;
-          this.dataSource.loadDocuments(this.documentResource);
-        })
-      )
-      .subscribe();
+    merge(this.sort.sortChange, this.paginator.page).pipe(
+      tap(() => {
+        this.documentResource.skip = this.paginator.pageIndex * this.paginator.pageSize;
+        this.documentResource.pageSize = this.paginator.pageSize;
+        this.documentResource.orderBy = this.sort.active + ' ' + this.sort.direction;
+        this.dataSource.loadDocuments(this.documentResource);
+        this.selection.clear();
+      })
+    ).subscribe();
   }
 
   /** Whether the number of selected elements matches the total number of rows. */
@@ -187,33 +174,85 @@ export class DocumentListComponent
       : this.dataSource.data.forEach((row) => this.selection.select(row));
   }
 
-  onCategoryChange(filtervalue: string) {
-    if (filtervalue) {
-      this.documentResource.categoryId = filtervalue;
-    } else {
-      this.documentResource.categoryId = '';
-    }
+  // Enhanced search method
+  searchDocuments(): void {
     this.documentResource.skip = 0;
-    this.paginator.pageIndex = 0;
+    this.documentResource.name = this.input.nativeElement.value;
+    this.documentResource.metaTags = this.metatag.nativeElement.value;
+    
+    if (this.createdDate.value) {
+      this.documentResource.createDate = new Date(this.createdDate.value).toISOString();
+    } else {
+      this.documentResource.createDate = null;
+    }
+    
     this.dataSource.loadDocuments(this.documentResource);
+    this.selection.clear();
   }
 
-  onStorageChange(filtervalue: string) {
-    if (filtervalue) {
-      this.documentResource.location = filtervalue;
-    } else {
-      this.documentResource.location = '';
-    }
+  // Enhanced category change handler
+  onCategoryChange(categoryId: string): void {
     this.documentResource.skip = 0;
+    this.documentResource.categoryId = categoryId;
     this.paginator.pageIndex = 0;
     this.dataSource.loadDocuments(this.documentResource);
+    this.selection.clear();
   }
 
+  // Enhanced storage change handler
+  onStorageChange(location: string): void {
+    this.documentResource.skip = 0;
+    this.documentResource.location = location;
+    this.paginator.pageIndex = 0;
+    this.dataSource.loadDocuments(this.documentResource);
+    this.selection.clear();
+  }
+
+  // Get documents with better error handling
+  getDocuments(): void {
+    this.isLoadingResults = true;
+    this.sub$.sink = this.documentService.getDocuments(this.documentResource).subscribe(
+      (result: HttpResponse<DocumentInfo[]> | CommonError) => {
+        this.isLoadingResults = false;
+        if ('headers' in result) {
+          // Handle HttpResponse
+          const paginationParam = JSON.parse(
+            result.headers.get('X-Pagination')
+          ) as ResponseHeader;
+          this.documentResource.totalCount = paginationParam.totalCount;
+          this.documentResource.pageSize = paginationParam.pageSize;
+          this.documentResource.skip = paginationParam.skip;
+          this.documents = [...result.body];
+          
+          // Update dataSource if it exists
+          if (this.dataSource) {
+            this.dataSource.loadDocuments(this.documentResource);
+          }
+        } else {
+          // Handle CommonError
+          this.toastrService.error(result.error?.['message'] || 'Error loading documents');
+        }
+      },
+      (error) => {
+        this.isLoadingResults = false;
+        this.toastrService.error(this.translationService.getValue('ERROR_LOADING_DOCUMENTS'));
+        console.error('Error loading documents:', error);
+      }
+    );
+  }
+
+  // Get categories with better error handling
   getCategories(): void {
-    this.categoryService.getAllCategoriesForDropDown().subscribe((c) => {
-      this.categories = [...c];
-      this.setDeafLevel();
-    });
+    this.sub$.sink = this.categoryService.getAllCategoriesForDropDown().subscribe(
+      (result: Category[]) => {
+        this.categories = result;
+        this.allCategories = result;
+      },
+      (error) => {
+        this.toastrService.error(this.translationService.getValue('ERROR_LOADING_CATEGORIES'));
+        console.error('Error loading categories:', error);
+      }
+    );
   }
 
   setDeafLevel(parent?: Category, parentId?: string) {
@@ -290,25 +329,6 @@ export class DocumentListComponent
           });
       }
     });
-  }
-
-  getDocuments(): void {
-    this.isLoadingResults = true;
-
-    this.sub$.sink = this.documentService
-      .getDocuments(this.documentResource)
-      .subscribe(
-        (resp: HttpResponse<DocumentInfo[]>) => {
-          const paginationParam = JSON.parse(
-            resp.headers.get('X-Pagination')
-          ) as ResponseHeader;
-          this.documentResource.pageSize = paginationParam.pageSize;
-          this.documentResource.skip = paginationParam.skip;
-          this.documents = [...resp.body];
-          this.isLoadingResults = false;
-        },
-        () => (this.isLoadingResults = false)
-      );
   }
 
   editDocument(documentInfo: DocumentInfo) {

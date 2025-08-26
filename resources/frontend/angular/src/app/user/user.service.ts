@@ -32,6 +32,24 @@ export class UserService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
+  sendVerification(user: any): Observable<any | CommonError> {
+    const url = `auth/send-verification`;
+    return this.httpClient.post<any>(url, user)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  verifyEmail(userId: string, verificationCode: string): Observable<any | CommonError> {
+    const url = `auth/verify-email`;
+    return this.httpClient.post<any>(url, { userId, verificationCode })
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  resendVerification(email: string): Observable<any | CommonError> {
+    const url = `auth/resend-verification`;
+    return this.httpClient.post<any>(url, { email })
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
   deleteUser(id: string): Observable<void | CommonError> {
     const url = `user/${id}`;
     return this.httpClient.delete<void>(url)

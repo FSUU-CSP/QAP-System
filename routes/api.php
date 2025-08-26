@@ -27,6 +27,7 @@ use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\UserNotificationController;
 use App\Http\Controllers\DepartmentsController;
 use App\Http\Controllers\TermsAndConditionsController;
+use App\Http\Controllers\EmailVerificationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -43,6 +44,13 @@ Route::controller(AuthController::class)->group(function () {
     Route::post('auth/login', 'login');
     Route::post('auth/logout', 'logout');
     Route::post('auth/register', 'register');
+});
+
+// Email verification routes (no authentication required)
+Route::controller(EmailVerificationController::class)->group(function () {
+    Route::post('auth/send-verification', 'sendVerification');
+    Route::post('auth/verify-email', 'verifyEmail');
+    Route::post('auth/resend-verification', 'resendVerification');
 });
 
 Route::get('document/{id}/officeviewer', [DocumentController::class, 'officeviewer']);

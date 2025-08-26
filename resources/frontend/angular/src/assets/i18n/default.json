@@ -331,5 +331,16 @@
   "DELETE_DOCUMENT_WARNING": "By deleting the document, it will no longer be accessible in the future, and the following data will be deleted from the system:",
   "ARCHIVED_DATE": "Archived Date",
   "ARCHIVED_BY": "Archived By",
-  "IS_RTL": "Is RTL"
+  "IS_RTL": "Is RTL",
+  "EMAIL_VERIFICATION": "Email Verification",
+  "VERIFICATION_CODE_SENT": "Verification code sent to",
+  "VERIFICATION_CODE": "Verification Code",
+  "VERIFICATION_CODE_REQUIRED": "Verification code is required",
+  "VERIFICATION_CODE_6_DIGITS": "Verification code must be 6 digits",
+  "VERIFY_EMAIL": "Verify Email",
+  "VERIFYING": "Verifying...",
+  "DIDNT_RECEIVE_CODE": "Didn't receive the code?",
+  "RESEND_CODE": "Resend Code",
+  "SENDING": "Sending...",
+  "BACK_TO_REGISTRATION": "Back to Registration"
 }

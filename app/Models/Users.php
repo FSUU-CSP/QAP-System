@@ -20,7 +20,8 @@ class Users extends Authenticatable implements JWTSubject
     public $timestamps = false;
 
     protected $fillable = [
-        'firstName', 'lastName', 'userName', 'email', 'emailConfirmed', 'phoneNumberConfirmed', 'twoFactorEnabled',
+        'firstName', 'lastName', 'userName', 'email', 'emailConfirmed', 'verification_code', 'verification_expires_at', 
+        'email_verified_at', 'status', 'rejection_reason', 'phoneNumberConfirmed', 'twoFactorEnabled',
         'lockoutEnabled', 'accessFailedCount', 'password', 'isDeleted', 'phoneNumber', 'departmentId'
     ];
 

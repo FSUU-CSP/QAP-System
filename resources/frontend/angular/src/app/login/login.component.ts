@@ -16,6 +16,7 @@ import { UserService } from '../user/user.service';
 import { MatDialog } from '@angular/material/dialog';
 import { TermsModalComponent } from './terms-modal/terms-modal.component';
 import { Department } from '@core/domain-classes/department';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-login',
@@ -33,6 +34,16 @@ export class LoginComponent extends BaseComponent implements OnInit {
   logoImage = '';
   bannerImage = '';
   departments: Department[] = [];
+  
+  // Email verification properties
+  showVerificationStep = false;
+  isVerifying = false;
+  isResending = false;
+  verificationEmail = '';
+  verificationUserId = '';
+  verificationFormGroup: UntypedFormGroup;
+  countdown = 120;
+  countdownInterval: any;
 
   constructor(
     private fb: UntypedFormBuilder,
@@ -40,7 +51,8 @@ export class LoginComponent extends BaseComponent implements OnInit {
     private securityService: SecurityService,
     private toastr: ToastrService,
     private userService: UserService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private translateService: TranslateService
   ) {
     super();
     this.companyProfileSubscription();
@@ -49,6 +61,7 @@ export class LoginComponent extends BaseComponent implements OnInit {
   ngOnInit(): void {
     this.createFormGroup();
     this.createRegisterFormGroup();
+    this.createVerificationFormGroup();
     this.loadDepartments();
     navigator.geolocation.getCurrentPosition((position) => {
       this.lat = position.coords.latitude;
@@ -135,6 +148,24 @@ export class LoginComponent extends BaseComponent implements OnInit {
       departmentId: ['', [Validators.required]],
       agreeToTerms: [false, [Validators.requiredTrue]],
     }, { validators: this.passwordMatchValidator });
+    
+    // Debug: Log form state after creation
+    console.log('Register form created, initial state:', {
+      pristine: this.registerFormGroup.pristine,
+      untouched: this.registerFormGroup.untouched,
+      valid: this.registerFormGroup.valid,
+      errors: this.registerFormGroup.errors
+    });
+    
+    // Ensure form is marked as pristine and untouched
+    this.registerFormGroup.markAsPristine();
+    this.registerFormGroup.markAsUntouched();
+  }
+
+  createVerificationFormGroup(): void {
+    this.verificationFormGroup = this.fb.group({
+      verificationCode: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],
+    });
   }
 
   passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
@@ -149,6 +180,17 @@ export class LoginComponent extends BaseComponent implements OnInit {
 
   toggleMode(): void {
     this.isRegisterMode = !this.isRegisterMode;
+    
+    // Reset form validation states when switching modes
+    if (this.isRegisterMode) {
+      this.registerFormGroup.reset();
+      this.registerFormGroup.markAsUntouched();
+      this.registerFormGroup.markAsPristine();
+    } else {
+      this.loginFormGroup.reset();
+      this.loginFormGroup.markAsUntouched();
+      this.loginFormGroup.markAsPristine();
+    }
   }
 
   togglePasswordVisibility(): void {
@@ -184,12 +226,82 @@ export class LoginComponent extends BaseComponent implements OnInit {
         departmentId: this.registerFormGroup.get('departmentId').value,
       };
 
-      this.sub$.sink = this.userService.register(userData).subscribe(
+      console.log('Submitting registration for:', userData.email);
+
+      this.sub$.sink = this.userService.sendVerification(userData).subscribe(
         (response: any) => {
           this.isLoading = false;
-          this.toastr.success('Registration successful! Please login with your credentials.');
-          this.isRegisterMode = false;
-          this.registerFormGroup.reset();
+          if (response.status === 'success') {
+            console.log('Registration successful, showing verification step');
+            console.log('Full response:', response);
+            console.log('Response userId:', response.userId);
+            console.log('Response userId type:', typeof response.userId);
+            console.log('Response userId constructor:', response.userId?.constructor?.name);
+            console.log('Response userId keys:', Object.keys(response.userId || {}));
+            console.log('Response userId toString():', response.userId?.toString?.());
+            console.log('Response userId JSON:', JSON.stringify(response.userId));
+            
+            this.verificationEmail = userData.email;
+            
+            // Handle different possible formats of userId - more robust approach
+            let userIdString = '';
+            
+            if (response.userId) {
+              if (typeof response.userId === 'string') {
+                userIdString = response.userId;
+              } else if (typeof response.userId === 'object') {
+                // Check if it's a LazyUuid object
+                if (response.userId.uuid) {
+                  userIdString = response.userId.uuid;
+                } else if (response.userId.toString && response.userId.toString() !== '[object Object]') {
+                  userIdString = response.userId.toString();
+                } else if (response.userId.id) {
+                  userIdString = response.userId.id;
+                } else if (response.userId.value) {
+                  userIdString = response.userId.value;
+                } else {
+                  // Try to get the first value that looks like a UUID
+                  const keys = Object.keys(response.userId);
+                  for (const key of keys) {
+                    const value = response.userId[key];
+                    if (typeof value === 'string' && value.length > 20 && value.includes('-')) {
+                      userIdString = value;
+                      break;
+                    }
+                  }
+                  // If still no UUID found, try the first string value
+                  if (!userIdString) {
+                    for (const key of keys) {
+                      const value = response.userId[key];
+                      if (typeof value === 'string' && value !== '[object Object]') {
+                        userIdString = value;
+                        break;
+                      }
+                    }
+                  }
+                }
+              } else {
+                userIdString = String(response.userId);
+              }
+            }
+            
+            // Validate that we got a proper UUID
+            if (!userIdString || userIdString === '[object Object]' || userIdString.length < 20) {
+              console.error('Failed to extract valid userId from response:', response.userId);
+              this.toastr.error('Failed to process user ID. Please try again.');
+              return;
+            }
+            
+            this.verificationUserId = userIdString;
+            console.log('Final verification userId:', this.verificationUserId, 'Type:', typeof this.verificationUserId);
+            console.log('Verification userId length:', this.verificationUserId.length);
+            
+            this.showVerificationStep = true;
+            this.startCountdown();
+            this.toastr.success(response.message);
+          } else {
+            this.toastr.error(response.message || 'Failed to send verification email');
+          }
         },
         (err: CommonError) => {
           this.isLoading = false;
@@ -205,5 +317,106 @@ export class LoginComponent extends BaseComponent implements OnInit {
     } else {
       this.registerFormGroup.markAllAsTouched();
     }
+  }
+
+  onVerificationSubmit(): void {
+    if (this.verificationFormGroup.valid) {
+      this.isVerifying = true;
+      
+      // Debug: Log the stored userId before creating verification data
+      console.log('=== VERIFICATION SUBMISSION DEBUG ===');
+      console.log('Stored verificationUserId:', this.verificationUserId);
+      console.log('Stored verificationUserId type:', typeof this.verificationUserId);
+      console.log('Stored verificationUserId length:', this.verificationUserId?.length);
+      
+      const verificationData = {
+        userId: this.verificationUserId,
+        verificationCode: this.verificationFormGroup.get('verificationCode').value
+      };
+      
+      // Debug: Log the data being sent
+      console.log('Verification data object:', verificationData);
+      console.log('userId value:', verificationData.userId);
+      console.log('userId type:', typeof verificationData.userId);
+      console.log('userId length:', verificationData.userId?.length);
+      console.log('verificationCode value:', verificationData.verificationCode);
+      console.log('verificationCode type:', typeof verificationData.verificationCode);
+      console.log('=== END DEBUG ===');
+
+      this.sub$.sink = this.userService.verifyEmail(verificationData.userId, verificationData.verificationCode).subscribe(
+        (response: any) => {
+          this.isVerifying = false;
+          if (response.status === 'success') {
+            this.toastr.success(response.message);
+            this.showVerificationStep = false;
+            this.isRegisterMode = false;
+            this.registerFormGroup.reset();
+            this.verificationFormGroup.reset();
+            this.verificationEmail = '';
+            this.verificationUserId = '';
+            this.stopCountdown();
+          } else {
+            this.toastr.error(response.message || 'Verification failed');
+          }
+        },
+        (err: CommonError) => {
+          this.isVerifying = false;
+          this.toastr.error(err.error?.['message'] || 'Verification failed');
+        }
+      );
+    } else {
+      this.verificationFormGroup.markAllAsTouched();
+    }
+  }
+
+  resendVerificationCode(): void {
+    this.isResending = true;
+    this.sub$.sink = this.userService.resendVerification(this.verificationEmail).subscribe(
+      (response: any) => {
+        this.isResending = false;
+        if (response.status === 'success') {
+          this.toastr.success(response.message);
+          this.startCountdown(); // Restart countdown for new code
+        } else {
+          this.toastr.error(response.message || 'Failed to resend verification code');
+        }
+      },
+      (err: CommonError) => {
+        this.isResending = false;
+        this.toastr.error(err.error?.['message'] || 'Failed to resend verification code');
+      }
+    );
+  }
+
+  backToRegistration(): void {
+    this.showVerificationStep = false;
+    this.verificationFormGroup.reset();
+    this.verificationEmail = '';
+    this.verificationUserId = '';
+    this.stopCountdown();
+  }
+
+  startCountdown(): void {
+    this.countdown = 120;
+    this.countdownInterval = setInterval(() => {
+      this.countdown--;
+      if (this.countdown <= 0) {
+        this.stopCountdown();
+        this.toastr.warning('Verification code has expired. Please request a new one.');
+      }
+    }, 1000);
+  }
+
+  stopCountdown(): void {
+    if (this.countdownInterval) {
+      clearInterval(this.countdownInterval);
+      this.countdownInterval = null;
+    }
+  }
+
+  getCountdownDisplay(): string {
+    const minutes = Math.floor(this.countdown / 60);
+    const seconds = this.countdown % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   }
 }
