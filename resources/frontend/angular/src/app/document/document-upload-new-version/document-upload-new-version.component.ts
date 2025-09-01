@@ -31,6 +31,12 @@ export class DocumentUploadNewVersionComponent
   progress = 0;
   fileInfo: FileInfo;
   fileData: any;
+  
+  // PDF Conversion properties
+  isConverting = false;
+  conversionMessage = '';
+  willBeConverted = false;
+  supportedFormats = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'txt', 'rtf'];
   constructor(
     private fb: UntypedFormBuilder,
     @Inject(MAT_DIALOG_DATA) public data: DocumentInfo,
@@ -57,11 +63,17 @@ export class DocumentUploadNewVersionComponent
 
   upload(files) {
     if (files.length === 0) return;
-    this.extension = files[0].name.split('.').pop();
+    this.extension = files[0].name.split('.').pop().toLowerCase();
     this.cd.markForCheck();
     this.fileData = files[0];
     this.fileUploadValidation(files[0].name);
     this.isFileUpload = true;
+    
+    // Check if file will be converted to PDF
+    this.willBeConverted = this.supportedFormats.includes(this.extension);
+    if (this.willBeConverted) {
+      this.conversionMessage = `This ${this.extension.toUpperCase()} file will be automatically converted to PDF format.`;
+    }
   }
 
   fileUploadValidation(fileName: string) {
@@ -78,6 +90,21 @@ export class DocumentUploadNewVersionComponent
       return;
     }
 
+    // Show conversion progress if file will be converted
+    if (this.willBeConverted) {
+      this.isConverting = true;
+      this.showProgress = true;
+      this.progress = 0;
+      
+      // Simulate progress for conversion
+      const progressInterval = setInterval(() => {
+        this.progress += 10;
+        if (this.progress >= 90) {
+          clearInterval(progressInterval);
+        }
+      }, 200);
+    }
+
     const documentversion: DocumentVersion = {
       documentId: this.data.id,
       url: this.fileData.fileName,
@@ -85,14 +112,43 @@ export class DocumentUploadNewVersionComponent
       extension: this.extension,
       location: this.data.location,
     };
+    
     this.sub$.sink = this.documentService
       .saveNewVersionDocument(documentversion)
-      .subscribe(() => {
-        this.toastrService.success(
-          this.translationService.getValue('DOCUMENT_SAVE_SUCCESSFULLY')
-        );
-        this.dialogRef.close(true);
-      });
+      .subscribe(
+        (response: any) => {
+          this.isConverting = false;
+          this.showProgress = false;
+          this.progress = 100;
+          
+          // Show success message with conversion info
+          let successMessage = this.translationService.getValue('DOCUMENT_SAVE_SUCCESSFULLY');
+          
+          if (response.conversion_info && response.conversion_info.converted) {
+            successMessage += ` ${response.conversion_info.message}`;
+            this.toastrService.success(successMessage, 'Document Uploaded & Converted', {
+              timeOut: 5000,
+              extendedTimeOut: 2000
+            });
+          } else {
+            this.toastrService.success(successMessage);
+          }
+          
+          this.dialogRef.close(true);
+        },
+        (error) => {
+          this.isConverting = false;
+          this.showProgress = false;
+          this.progress = 0;
+          
+          let errorMessage = 'Error uploading document';
+          if (error.error && error.error.message) {
+            errorMessage = error.error.message;
+          }
+          
+          this.toastrService.error(errorMessage);
+        }
+      );
   }
 
   closeDialog() {

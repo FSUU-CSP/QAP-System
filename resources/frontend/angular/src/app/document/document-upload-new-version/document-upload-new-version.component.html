@@ -9,13 +9,38 @@
   <form [formGroup]="documentForm">
     <div class="col-md-12">
       <label>{{'DOCUMENT_UPLOAD' | translate}}</label>
-      <input class="form-control" #file (change)="upload(file.files)" type="file">
+      <input class="form-control" #file (change)="upload(file.files)" type="file" accept=".pdf,.jpg,.jpeg,.png,.gif,.bmp,.webp,.txt,.rtf">
       <div class="text-danger" *ngIf="documentForm.get('url').touched  && documentForm.get('url').errors?.['required']">
         {{'DOCUMENT_IS_REQUIRED' | translate}}
       </div>
     </div>
-    <div class="col-md-12">
-      <mat-progress-bar *ngIf="showProgress" mode="determinate" [value]="progress"></mat-progress-bar>
+    
+    <!-- PDF Conversion Notice -->
+    <div class="col-md-12" *ngIf="willBeConverted && isFileUpload">
+      <div class="alert alert-info d-flex align-items-center">
+        <i class="fas fa-info-circle me-2"></i>
+        <div>
+          <strong>PDF Conversion Notice:</strong>
+          <p class="mb-0">{{conversionMessage}}</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Conversion Progress -->
+    <div class="col-md-12" *ngIf="isConverting">
+      <div class="conversion-progress">
+        <div class="d-flex align-items-center mb-2">
+          <i class="fas fa-cog fa-spin me-2 text-primary"></i>
+          <span class="text-primary">Converting to PDF...</span>
+        </div>
+        <mat-progress-bar mode="determinate" [value]="progress" color="primary"></mat-progress-bar>
+        <small class="text-muted mt-1 d-block">{{progress}}% complete</small>
+      </div>
+    </div>
+    
+    <!-- Regular Progress Bar -->
+    <div class="col-md-12" *ngIf="showProgress && !isConverting">
+      <mat-progress-bar mode="determinate" [value]="progress"></mat-progress-bar>
     </div>
     <div class="m-t-10 col-md-12 m-b-2">
       <button [disabled]="!isFileUpload" class="btn btn-success btn-sm m-r-10" (click)="SaveDocument()"

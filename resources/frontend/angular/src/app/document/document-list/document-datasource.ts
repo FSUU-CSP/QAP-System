@@ -51,15 +51,27 @@ export class DocumentDataSource implements DataSource<DocumentInfo> {
         finalize(() => this.loadingSubject.next(false))
       )
       .subscribe((resp: HttpResponse<DocumentInfo[]>) => {
-        const paginationParam = new ResponseHeader();
-        paginationParam.pageSize = parseInt(resp.headers.get('pageSize'));
-        paginationParam.totalCount = parseInt(resp.headers.get('totalCount'));
-        paginationParam.skip = parseInt(resp.headers.get('skip'));
-        this.responseHeaderSubject.next({ ...paginationParam });
-        this._data = [...resp.body];
-        this._data.forEach((doc) => (doc.location = doc.location ?? 'local'));
-        this._count = this._data.length;
-        this.documentsSubject.next(this._data);
+        if (resp && resp.headers) {
+          const paginationParam = new ResponseHeader();
+          paginationParam.pageSize = parseInt(resp.headers.get('pageSize') || '10');
+          paginationParam.totalCount = parseInt(resp.headers.get('totalCount') || '0');
+          paginationParam.skip = parseInt(resp.headers.get('skip') || '0');
+          this.responseHeaderSubject.next({ ...paginationParam });
+          this._data = [...(resp.body || [])];
+          this._data.forEach((doc) => (doc.location = doc.location ?? 'local'));
+          this._count = this._data.length;
+          this.documentsSubject.next(this._data);
+        } else {
+          // Handle null response
+          this._data = [];
+          this._count = 0;
+          this.documentsSubject.next([]);
+          const paginationParam = new ResponseHeader();
+          paginationParam.pageSize = 10;
+          paginationParam.totalCount = 0;
+          paginationParam.skip = 0;
+          this.responseHeaderSubject.next({ ...paginationParam });
+        }
       });
   }
 }

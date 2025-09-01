@@ -4,15 +4,20 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Repositories\Contracts\DocumentVersionsRepositoryInterface;
+use App\Services\SimpleDocumentConversionService;
 use Ramsey\Uuid\Uuid;
 
 class DocumentVersionController extends Controller
 {
     private $documentVersionRepository;
+    private $conversionService;
 
-    public function __construct(DocumentVersionsRepositoryInterface $documentVersionRepository)
-    {
+    public function __construct(
+        DocumentVersionsRepositoryInterface $documentVersionRepository,
+        SimpleDocumentConversionService $conversionService
+    ) {
         $this->documentVersionRepository = $documentVersionRepository;
+        $this->conversionService = $conversionService;
     }
 
     public function index($id)
@@ -24,22 +29,86 @@ class DocumentVersionController extends Controller
     {
         try {
             $location = $request->location ?? 'local';
-            $path = $request->file('uploadFile')->storeAs(
-                'documents',
-                Uuid::uuid4() . '.' . $request->file('uploadFile')->getClientOriginalExtension(),
-                $location
-            );
+            $uploadedFile = $request->file('uploadFile');
+            $originalExtension = $uploadedFile->getClientOriginalExtension();
+            $originalName = $uploadedFile->getClientOriginalName();
+            
+            // Check if conversion is needed
+            $shouldConvert = $this->shouldConvertToPdf($originalExtension);
+            
+            if ($shouldConvert) {
+                // Convert to PDF
+                $conversionResult = $this->conversionService->convertToPdf($uploadedFile, 'documents');
+                
+                if (!$conversionResult['success']) {
+                    return response()->json([
+                        'message' => 'File conversion failed: ' . $conversionResult['error'],
+                        'supported_formats' => $conversionResult['supported_formats'] ?? null
+                    ], 400);
+                }
+                
+                $path = $conversionResult['file_path'];
+                $conversionMessage = $conversionResult['message'];
+                
+                // Log conversion
+                \Log::info("Document converted to PDF: {$originalName} -> {$path}");
+                
+            } else {
+                // Store original file
+                $path = $uploadedFile->storeAs(
+                    'documents',
+                    Uuid::uuid4() . '.' . $originalExtension,
+                    $location
+                );
+                $conversionMessage = null;
+            }
+            
             if ($path == null || $path == '') {
                 return response()->json([
                     'message' => 'Error in storing document in ' . $location,
                 ], 409);
             }
+            
+            // Save document version with conversion info
+            $result = $this->documentVersionRepository->saveNewDocumentVersion($request, $path);
+            
+            // Add conversion information to response
+            if ($shouldConvert && $conversionResult['converted']) {
+                $result['conversion_info'] = [
+                    'converted' => true,
+                    'original_format' => $originalExtension,
+                    'conversion_type' => $conversionResult['conversion_type'],
+                    'message' => $conversionMessage
+                ];
+            }
+            
+            return response()->json($result, 201);
+            
         } catch (\Throwable $th) {
+            \Log::error("Document version upload error: " . $th->getMessage());
             return response()->json([
-                'message' => 'Error in storing document in ' . $location,
+                'message' => 'Error in processing document: ' . $th->getMessage(),
             ], 409);
         }
-        return response()->json($this->documentVersionRepository->saveNewDocumentVersion($request, $path), 201);
+    }
+    
+    /**
+     * Check if file should be converted to PDF
+     */
+    private function shouldConvertToPdf(string $extension): bool
+    {
+        $supportedFormats = $this->conversionService->getSupportedFormats()['all'];
+        return in_array(strtolower($extension), $supportedFormats);
+    }
+    
+    /**
+     * Get supported conversion formats
+     */
+    public function getSupportedFormats()
+    {
+        return response()->json([
+            'supported_formats' => $this->conversionService->getSupportedFormats()
+        ]);
     }
 
     public function restoreDocumentVersion($id, $versionId)

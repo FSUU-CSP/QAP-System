@@ -1,0 +1,9 @@
+{
+  "require": {
+    "spatie/pdf-to-image": "^3.0",
+    "intervention/image": "^2.7",
+    "phpoffice/phpspreadsheet": "^1.29",
+    "phpoffice/phpword": "^1.0",
+    "dompdf/dompdf": "^2.0"
+  }
+}

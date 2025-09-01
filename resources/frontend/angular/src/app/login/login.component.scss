@@ -190,6 +190,81 @@
     }
 }
 
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
+    user-select: none;
+    
+    input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+        cursor: pointer;
+        height: 0;
+        width: 0;
+    }
+    
+    .checkmark {
+        height: 20px;
+        width: 20px;
+        background-color: #fff;
+        border: 2px solid #ced4da;
+        border-radius: 4px;
+        margin-right: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        
+        .material-icons {
+            color: #fff;
+            font-size: 16px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+    }
+    
+    &:hover input ~ .checkmark {
+        border-color: #6675df;
+    }
+    
+    input:checked ~ .checkmark {
+        background-color: #6675df;
+        border-color: #6675df;
+        
+        .material-icons {
+            opacity: 1;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        font-size: 13px;
+        
+        .checkmark {
+            height: 18px;
+            width: 18px;
+            
+            .material-icons {
+                font-size: 14px;
+            }
+        }
+    }
+    
+    @media (max-width: 480px) {
+        font-size: 12px;
+        
+        .checkmark {
+            height: 16px;
+            width: 16px;
+            
+            .material-icons {
+                font-size: 12px;
+            }
+        }
+    }
+}
+
 .form-control {
     &.ng-pristine.ng-untouched {
         border-color: #ced4da !important;

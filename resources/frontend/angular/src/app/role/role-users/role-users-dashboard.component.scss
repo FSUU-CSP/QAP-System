@@ -1,0 +1,516 @@
+// Dashboard View Styles
+.role-dashboard {
+  .stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+    
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 16px;
+      
+      i {
+        font-size: 24px;
+        color: white;
+      }
+    }
+    
+    .stat-content {
+      h3 {
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0;
+        color: #2c3e50;
+      }
+      
+      p {
+        margin: 0;
+        color: #6c757d;
+        font-size: 14px;
+        font-weight: 500;
+      }
+    }
+  }
+  
+  .role-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    overflow: hidden;
+    
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+    
+    &.selected {
+      border: 2px solid #007bff;
+      box-shadow: 0 4px 16px rgba(0, 123, 255, 0.2);
+    }
+    
+    .role-card-header {
+      padding: 20px;
+      border-bottom: 1px solid #f1f3f4;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      
+      .role-info {
+        flex: 1;
+        
+        .role-name {
+          font-size: 18px;
+          font-weight: 600;
+          margin: 0 0 4px 0;
+          color: #2c3e50;
+        }
+        
+        .role-description {
+          font-size: 14px;
+          color: #6c757d;
+          line-height: 1.4;
+        }
+      }
+      
+      .role-actions {
+        .btn {
+          padding: 6px 12px;
+          border-radius: 8px;
+        }
+      }
+    }
+    
+    .role-card-body {
+      padding: 20px;
+      
+      .user-count {
+        display: flex;
+        align-items: baseline;
+        margin-bottom: 16px;
+        
+        .count {
+          font-size: 28px;
+          font-weight: 700;
+          color: #007bff;
+          margin-right: 8px;
+        }
+        
+        .label {
+          font-size: 14px;
+          color: #6c757d;
+        }
+      }
+      
+      .user-preview {
+        display: flex;
+        align-items: center;
+        
+        .user-avatar {
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          background: #e9ecef;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-right: 8px;
+          border: 2px solid white;
+          
+          &.more {
+            background: #6c757d;
+            color: white;
+          }
+          
+          .avatar-text {
+            font-size: 12px;
+            font-weight: 600;
+          }
+        }
+      }
+    }
+    
+    .role-card-footer {
+      padding: 16px 20px;
+      background: #f8f9fa;
+      border-top: 1px solid #e9ecef;
+      
+      .btn {
+        width: 100%;
+        border-radius: 8px;
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+// User-Centric View Styles
+.user-roles-view {
+  .search-box {
+    .form-control {
+      border-radius: 8px;
+      border: 1px solid #e9ecef;
+      padding: 12px 16px;
+      
+      &:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+      }
+    }
+  }
+  
+  .user-roles-table {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    
+    .table {
+      margin: 0;
+      
+      thead {
+        background: #f8f9fa;
+        
+        th {
+          border: none;
+          padding: 16px;
+          font-weight: 600;
+          color: #495057;
+          font-size: 14px;
+        }
+      }
+      
+      tbody {
+        tr {
+          transition: background-color 0.2s ease;
+          
+          &:hover {
+            background-color: #f8f9fa;
+          }
+          
+          td {
+            border: none;
+            padding: 16px;
+            vertical-align: middle;
+          }
+        }
+      }
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+      
+      .user-avatar-large {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #007bff;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        font-weight: 600;
+        font-size: 16px;
+      }
+      
+      .user-details {
+        strong {
+          display: block;
+          color: #2c3e50;
+          font-size: 16px;
+        }
+        
+        small {
+          color: #6c757d;
+          font-size: 13px;
+        }
+      }
+    }
+    
+    .role-badges {
+      .badge {
+        margin-right: 6px;
+        margin-bottom: 4px;
+        padding: 6px 12px;
+        border-radius: 16px;
+        font-size: 12px;
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+// Enhanced Role Management View
+.role-management-view {
+  .role-stats {
+    display: flex;
+    gap: 24px;
+    
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      
+      .stat-label {
+        font-size: 12px;
+        color: #6c757d;
+        margin-bottom: 4px;
+      }
+      
+      .stat-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: #007bff;
+      }
+    }
+  }
+  
+  .card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    
+    .card-header {
+      background: #f8f9fa;
+      border-bottom: 1px solid #e9ecef;
+      border-radius: 12px 12px 0 0 !important;
+      padding: 16px 20px;
+      
+      h5 {
+        color: #2c3e50;
+        font-weight: 600;
+        
+        i {
+          margin-right: 8px;
+        }
+      }
+      
+      .badge {
+        font-size: 11px;
+        padding: 4px 8px;
+        border-radius: 12px;
+      }
+    }
+    
+    .user-search-box {
+      background: #f8f9fa;
+      border-bottom: 1px solid #e9ecef;
+      
+      .form-control {
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        
+        &:focus {
+          border-color: #007bff;
+          box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+      }
+    }
+    
+    .user-list {
+      min-height: 300px;
+      max-height: 500px;
+      overflow-y: auto;
+      
+      .user-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        border-bottom: 1px solid #f1f3f4;
+        transition: background-color 0.2s ease;
+        cursor: move;
+        
+        &:hover {
+          background-color: #f8f9fa;
+        }
+        
+        &:last-child {
+          border-bottom: none;
+        }
+        
+        .user-avatar-small {
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          background: #e9ecef;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-right: 12px;
+          font-weight: 600;
+          font-size: 14px;
+          color: #495057;
+        }
+        
+        .user-info {
+          flex: 1;
+          
+          .user-name {
+            font-weight: 500;
+            color: #2c3e50;
+            font-size: 14px;
+          }
+          
+          .user-username {
+            font-size: 12px;
+            color: #6c757d;
+          }
+        }
+        
+        .user-actions {
+          .btn {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+          }
+        }
+      }
+      
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #6c757d;
+        
+        i {
+          font-size: 48px;
+          margin-bottom: 16px;
+          opacity: 0.5;
+        }
+        
+        p {
+          margin: 0;
+          font-size: 14px;
+        }
+      }
+    }
+  }
+}
+
+// View Mode Toggle
+.btn-group {
+  .btn {
+    border-radius: 8px;
+    
+    &.active {
+      background-color: #007bff;
+      border-color: #007bff;
+      color: white;
+    }
+  }
+}
+
+// Drag and Drop Enhancements
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  background: white;
+  border: 1px solid #e9ecef;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+  background: #f8f9fa;
+  border: 2px dashed #dee2e6;
+  border-radius: 8px;
+}
+
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.cdk-drop-list-dragging .user-item:not(.cdk-drag-placeholder) {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .role-dashboard {
+    .stat-card {
+      margin-bottom: 16px;
+      
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+        margin-right: 12px;
+        
+        i {
+          font-size: 20px;
+        }
+      }
+      
+      .stat-content h3 {
+        font-size: 24px;
+      }
+    }
+    
+    .role-card {
+      margin-bottom: 16px;
+    }
+  }
+  
+  .user-roles-view {
+    .user-info {
+      .user-avatar-large {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+      }
+    }
+  }
+  
+  .role-management-view {
+    .role-stats {
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+}
+
+// Animation Classes
+.fade-in {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

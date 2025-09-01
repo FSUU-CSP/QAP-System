@@ -214,29 +214,51 @@ export class DocumentListComponent
     this.sub$.sink = this.documentService.getDocuments(this.documentResource).subscribe(
       (result: HttpResponse<DocumentInfo[]> | CommonError) => {
         this.isLoadingResults = false;
-        if ('headers' in result) {
+        if (result && 'headers' in result && result.headers) {
           // Handle HttpResponse
-          const paginationParam = JSON.parse(
-            result.headers.get('X-Pagination')
-          ) as ResponseHeader;
-          this.documentResource.totalCount = paginationParam.totalCount;
-          this.documentResource.pageSize = paginationParam.pageSize;
-          this.documentResource.skip = paginationParam.skip;
-          this.documents = [...result.body];
-          
-          // Update dataSource if it exists
-          if (this.dataSource) {
-            this.dataSource.loadDocuments(this.documentResource);
+          try {
+            const paginationHeader = result.headers.get('X-Pagination');
+            if (paginationHeader) {
+              const paginationParam = JSON.parse(paginationHeader) as ResponseHeader;
+              this.documentResource.totalCount = paginationParam.totalCount || 0;
+              this.documentResource.pageSize = paginationParam.pageSize || 10;
+              this.documentResource.skip = paginationParam.skip || 0;
+            } else {
+              // Fallback if X-Pagination header is missing
+              this.documentResource.totalCount = parseInt(result.headers.get('totalCount') || '0');
+              this.documentResource.pageSize = parseInt(result.headers.get('pageSize') || '10');
+              this.documentResource.skip = parseInt(result.headers.get('skip') || '0');
+            }
+            this.documents = [...(result.body || [])];
+            
+            // Update dataSource if it exists
+            if (this.dataSource) {
+              this.dataSource.loadDocuments(this.documentResource);
+            }
+          } catch (parseError) {
+            console.error('Error parsing pagination header:', parseError);
+            this.documentResource.totalCount = 0;
+            this.documentResource.pageSize = 10;
+            this.documentResource.skip = 0;
+            this.documents = [...(result.body || [])];
           }
         } else {
-          // Handle CommonError
-          this.toastrService.error(result.error?.['message'] || 'Error loading documents');
+          // Handle CommonError or null response
+          if (result && 'error' in result) {
+            this.toastrService.error(result.error?.['message'] || 'Error loading documents');
+          } else {
+            this.toastrService.error('No response received from server');
+          }
+          this.documentResource.totalCount = 0;
+          this.documents = [];
         }
       },
       (error) => {
         this.isLoadingResults = false;
         this.toastrService.error(this.translationService.getValue('ERROR_LOADING_DOCUMENTS'));
         console.error('Error loading documents:', error);
+        this.documentResource.totalCount = 0;
+        this.documents = [];
       }
     );
   }
