@@ -1196,10 +1196,10 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 new Paragraph({
                   spacing: { after: 100 },
                   children: [
-                    new TextRun({ text: "Rank Position", size: 22 }),
+                    new TextRun({ text: "Rank", size: 22 }),
                     new TextRun({ text: "\t\t" }),
                     new TextRun({
-                      text: formValue.rank_position || "________________________________",
+                      text: formValue.rank_position || "",
                       underline: formValue.rank_position ? {} : { type: "single" },
                     }),
                   ],
@@ -1293,7 +1293,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           ],
         }),
 
-        // Home Address row
+         // Home Address row
         new TableRow({
           children: [
             new TableCell({
@@ -1303,6 +1303,27 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                   children: [
                     new TextRun({ text: "Home Address", size: 22 }),
                     new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: formValue.home_address || "________________________________",
+                      underline: formValue.home_address ? {} : { type: "single" },
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+         // Home Address row
+         new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  spacing: { after: 200 },
+                  children: [
+                    new TextRun({ text: "", size: 22 }),
+                    new TextRun({ text: "\t\t\t\t\t" }),
                     new TextRun({
                       text: formValue.home_address || "________________________________",
                       underline: formValue.home_address ? {} : { type: "single" },
