@@ -62,6 +62,12 @@ export class UserService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
+  getUserPermissions(id: string): Observable<User | CommonError> {
+    const url = `user/${id}/permissions`;
+    return this.httpClient.get<User>(url)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
   updateUserClaim(userClaims: UserClaim[], userId: string): Observable<User | CommonError> {
     const url = `userClaim/${userId}`;
     return this.httpClient.put<User>(url, { userClaims })

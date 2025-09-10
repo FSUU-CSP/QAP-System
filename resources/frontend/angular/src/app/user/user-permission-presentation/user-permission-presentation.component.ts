@@ -115,4 +115,34 @@ export class UserPermissionPresentationComponent extends BaseComponent {
       this.user.userClaims = [];
     }
   }
+
+  /**
+   * Check if all permissions are selected
+   */
+  isAllSelected(): boolean {
+    if (!this.user || !this.user.userClaims || !this.pages) {
+      return false;
+    }
+    
+    const totalActions = this.pages.reduce((total, page) => total + (page.pageActions?.length || 0), 0);
+    const selectedActions = this.user.userClaims.length;
+    
+    return totalActions > 0 && selectedActions === totalActions;
+  }
+
+  /**
+   * Check if a specific page is fully selected
+   */
+  isPageSelected(page: Page): boolean {
+    if (!this.user || !this.user.userClaims || !page.pageActions) {
+      return false;
+    }
+    
+    const pageActionIds = page.pageActions.map(action => action.id);
+    const selectedPageActions = this.user.userClaims.filter(claim => 
+      pageActionIds.includes(claim.actionId)
+    );
+    
+    return pageActionIds.length > 0 && selectedPageActions.length === pageActionIds.length;
+  }
 }

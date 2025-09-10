@@ -57,6 +57,15 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            // Enforce private bucket/object access and at-rest encryption
+            'visibility' => 'private',
+            'options' => [
+                'ACL' => 'private',
+                // Server-side encryption with S3-managed keys (AES256). Use aws:kms if you manage CMKs.
+                'ServerSideEncryption' => env('AWS_SSE_ALGORITHM', 'AES256'),
+                // Optionally set a KMS key id when using aws:kms
+                'SSEKMSKeyId' => env('AWS_SSE_KMS_KEY_ID'),
+            ],
             'throw' => false,
         ],
 

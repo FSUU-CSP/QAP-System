@@ -108,6 +108,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::middleware('hasToken:USER_VIEW_USERS')->group(function () {
         Route::get('/user/{id}/profile', [UserController::class, 'getUserProfile']);
+        Route::get('/user/{id}/permissions', [UserController::class, 'getUserPermissions']);
     });
 
     Route::middleware('hasToken:USER_EDIT_USER')->group(function () {

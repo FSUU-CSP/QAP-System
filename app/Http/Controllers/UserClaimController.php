@@ -31,13 +31,9 @@ class UserClaimController extends Controller
 
     public function update(Request $request, $id)
     {
-        if (count($request['userClaims']) == 0) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Please Select at least one Permission',
-            ], 500);
-        }
-        return  response()->json($this->userclaimRepository->updateUserClaim($id, $request['userClaims']), 200);
+        // Allow users to have no permissions (empty userClaims array)
+        $userClaims = $request['userClaims'] ?? [];
+        return response()->json($this->userclaimRepository->updateUserClaim($id, $userClaims), 200);
     }
 
     public function destroy($id)

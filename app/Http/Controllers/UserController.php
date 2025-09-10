@@ -60,7 +60,7 @@ class UserController extends Controller
      */
     public function edit($id)
     {
-        return response()->json($this->userRepository->with('department')->find($id));
+        return response()->json($this->userRepository->findUser($id));
     }
 
     /**
@@ -303,6 +303,26 @@ class UserController extends Controller
         } catch (\Exception $e) {
             \Log::error('Error in getUserProfile: ' . $e->getMessage());
             return response()->json(['message' => 'Error retrieving user profile'], 500);
+        }
+    }
+
+    /**
+     * Get user permissions for permission management interface
+     */
+    public function getUserPermissions($id)
+    {
+        try {
+            $user = Users::with('userClaims')->find($id);
+            if (!$user) {
+                return response()->json(['message' => 'User not found'], 404);
+            }
+       
+            // Return the user object directly (not wrapped in another object)
+            // The userClaims relationship will be included automatically
+            return response()->json($user);
+        } catch (\Exception $e) {
+            \Log::error('Error in getUserPermissions: ' . $e->getMessage());
+            return response()->json(['message' => 'Error retrieving user permissions'], 500);
         }
     }
 

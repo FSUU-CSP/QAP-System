@@ -15,6 +15,10 @@ export class UserDetailResolverService implements Resolve<User> {
         route: ActivatedRouteSnapshot,
         state: RouterStateSnapshot    ): Observable<User> {
         const id = route.paramMap.get('id');
+        // Use getUserPermissions for permission management routes
+        if (state.url.includes('/permission/')) {
+            return this.userService.getUserPermissions(id) as Observable<User>;
+        }
         return this.userService.getUser(id) as Observable<User>;
     }
 }

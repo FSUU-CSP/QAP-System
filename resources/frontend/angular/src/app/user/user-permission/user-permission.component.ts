@@ -42,6 +42,7 @@ export class UserPermissionComponent extends BaseComponent implements OnInit {
 
   ngOnInit(): void {
     this.sub$.sink = this.activeRoute.data.subscribe((data: { user: User }) => {
+      console.log('User data from resolver:', data.user);
       this.user = data.user;
     });
 
@@ -60,6 +61,15 @@ export class UserPermissionComponent extends BaseComponent implements OnInit {
   }
 
   manageUserClaimAction(user: User): void {
+    console.log('Saving user claims:', user);
+    console.log('User ID:', user.id);
+    console.log('User Claims:', user.userClaims);
+    
+    if (!user.id) {
+      this.toastrService.error('User ID is missing');
+      return;
+    }
+    
     this.sub$.sink = this.userService
       .updateUserClaim(user.userClaims, user.id)
       .subscribe(
@@ -72,6 +82,7 @@ export class UserPermissionComponent extends BaseComponent implements OnInit {
           this.router.navigate(['/users']);
         },
         (err: CommonError) => {
+          console.error('Error saving user claims:', err);
           this.toastrService.error(err.error['message']);
         }
       );

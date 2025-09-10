@@ -89,6 +89,12 @@ class SimpleDocumentConversionService
     private function convertImageToPdf(UploadedFile $file, string $fileName, string $storagePath): array
     {
         try {
+            // Check if GD extension is available
+            if (!extension_loaded('gd')) {
+                // Fallback: Convert to text-based representation
+                return $this->convertImageToTextPdf($file, $fileName, $storagePath);
+            }
+            
             // Get file content and convert to base64
             $fileContent = file_get_contents($file->getRealPath());
             $base64Content = base64_encode($fileContent);
@@ -111,9 +117,45 @@ class SimpleDocumentConversionService
             ];
 
         } catch (\Exception $e) {
+            // If image conversion fails, try text-based fallback
+            if (strpos($e->getMessage(), 'GD extension') !== false) {
+                return $this->convertImageToTextPdf($file, $fileName, $storagePath);
+            }
+            
             return [
                 'success' => false,
                 'error' => 'Image conversion failed: ' . $e->getMessage()
+            ];
+        }
+    }
+    
+    /**
+     * Convert image to text-based PDF (fallback when GD is not available)
+     */
+    private function convertImageToTextPdf(UploadedFile $file, string $fileName, string $storagePath): array
+    {
+        try {
+            $originalName = $file->getClientOriginalName();
+            $fileSize = $file->getSize();
+            $mimeType = $file->getMimeType();
+            
+            // Create a text representation of the image
+            $html = $this->createImageTextHtml($fileName, $originalName, $fileSize, $mimeType);
+            $pdfPath = $this->generatePdfFromHtml($html, $fileName, $storagePath);
+
+            return [
+                'success' => true,
+                'file_path' => $pdfPath,
+                'original_name' => $originalName,
+                'converted' => true,
+                'conversion_type' => 'image_to_text_pdf',
+                'message' => 'Image converted to text-based PDF (GD extension not available)'
+            ];
+
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'error' => 'Image to text conversion failed: ' . $e->getMessage()
             ];
         }
     }
@@ -211,6 +253,119 @@ class SimpleDocumentConversionService
         </body>
         </html>
         ";
+    }
+    
+    /**
+     * Create HTML for image text representation (fallback when GD is not available)
+     */
+    private function createImageTextHtml(string $fileName, string $originalName, int $fileSize, string $mimeType): string
+    {
+        $fileSizeFormatted = $this->formatFileSize($fileSize);
+        $uploadDate = date('Y-m-d H:i:s');
+        
+        return "
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset='UTF-8'>
+            <title>{$fileName}</title>
+            <style>
+                body { 
+                    font-family: Arial, sans-serif; 
+                    margin: 20px; 
+                    line-height: 1.6;
+                    color: #333;
+                }
+                .header {
+                    margin-bottom: 30px;
+                    color: #333;
+                    font-size: 24px;
+                    border-bottom: 3px solid #007bff;
+                    padding-bottom: 10px;
+                }
+                .image-info {
+                    background: #f8f9fa;
+                    padding: 20px;
+                    border-radius: 8px;
+                    border: 1px solid #dee2e6;
+                    margin-bottom: 20px;
+                }
+                .info-row {
+                    display: flex;
+                    margin-bottom: 10px;
+                    padding: 5px 0;
+                }
+                .info-label {
+                    font-weight: bold;
+                    width: 150px;
+                    color: #495057;
+                }
+                .info-value {
+                    color: #212529;
+                }
+                .notice {
+                    background: #fff3cd;
+                    border: 1px solid #ffeaa7;
+                    color: #856404;
+                    padding: 15px;
+                    border-radius: 5px;
+                    margin-top: 20px;
+                }
+                .icon {
+                    font-size: 48px;
+                    color: #6c757d;
+                    margin: 20px 0;
+                }
+            </style>
+        </head>
+        <body>
+            <div class='header'>📄 Document: {$fileName}</div>
+            
+            <div class='icon'>🖼️</div>
+            
+            <div class='image-info'>
+                <div class='info-row'>
+                    <div class='info-label'>Original Name:</div>
+                    <div class='info-value'>{$originalName}</div>
+                </div>
+                <div class='info-row'>
+                    <div class='info-label'>File Type:</div>
+                    <div class='info-value'>{$mimeType}</div>
+                </div>
+                <div class='info-row'>
+                    <div class='info-label'>File Size:</div>
+                    <div class='info-value'>{$fileSizeFormatted}</div>
+                </div>
+                <div class='info-row'>
+                    <div class='info-label'>Upload Date:</div>
+                    <div class='info-value'>{$uploadDate}</div>
+                </div>
+            </div>
+            
+            <div class='notice'>
+                <strong>📋 Image Information</strong><br>
+                This image file has been converted to a text-based PDF representation. 
+                The original image data is preserved in the system, but due to server configuration 
+                limitations, the visual image cannot be displayed in this PDF. 
+                <br><br>
+                <strong>To view the original image:</strong> Please download the file from the document management system.
+            </div>
+        </body>
+        </html>
+        ";
+    }
+    
+    /**
+     * Format file size in human readable format
+     */
+    private function formatFileSize(int $bytes): string
+    {
+        $units = ['B', 'KB', 'MB', 'GB'];
+        $bytes = max($bytes, 0);
+        $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
+        $pow = min($pow, count($units) - 1);
+        $bytes /= pow(1024, $pow);
+        return round($bytes, 2) . ' ' . $units[$pow];
     }
 
     /**

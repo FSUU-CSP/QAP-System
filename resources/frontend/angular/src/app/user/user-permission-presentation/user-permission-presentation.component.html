@@ -19,7 +19,7 @@
             <div class="row margin-2">
               <div class="col-sm-12">
                 <h4 class="widget-title">{{'PERMISSION' | translate}}</h4>
-                <mat-checkbox color="primary" (change)="selecetAll($event)">
+                <mat-checkbox color="primary" [checked]="isAllSelected()" (change)="selecetAll($event)">
                   {{'SELECT_ALL' | translate}}
                 </mat-checkbox>
               </div>
@@ -28,7 +28,7 @@
               <div class="col-sm-12">
                 <div fxLayout="row wrap" *ngFor='let page of pages; let i=index'>
                   <div fxFlex="100" fxFlex.sm="100">
-                    <mat-checkbox color="primary" (change)="onPageSelect($event,page)">
+                    <mat-checkbox color="primary" [checked]="isPageSelected(page)" (change)="onPageSelect($event,page)">
                       <b> {{page.name.replaceAll(' ', '_').toUpperCase() | translate}}</b>
                     </mat-checkbox>
                   </div>

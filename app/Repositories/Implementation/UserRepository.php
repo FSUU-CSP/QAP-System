@@ -67,7 +67,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
 
     public function findUser($id)
     {
-        $model = $this->model->with('userRoles')->with('userClaims')->findOrFail($id);
+        $model = $this->model->with('department')->with('userRoles')->with('userClaims')->findOrFail($id);
         $this->resetModel();
         return $this->parseResult($model);
     }

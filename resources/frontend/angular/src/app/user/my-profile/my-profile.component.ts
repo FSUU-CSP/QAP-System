@@ -31,6 +31,8 @@ import {
   TableCell,
   WidthType,
   AlignmentType,
+  VerticalAlign,
+  TabStopType,
   Media,
   BorderStyle,
   Header,
@@ -812,9 +814,9 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 children: [
                   new TextRun({ text: 'PERSONAL DATA', bold: true, font: 'Calibri', size: 22, color: '000000' }),
                 ],
-                spacing: { before: 0, after: 0 },
+                spacing: { before: 0, after: 400 },
               }),
-              ...this.createPersonalDataTable(formValue),
+              this.createPersonalDataTable(formValue),
               
               // Academic Degrees Section (numbered)
               new Paragraph({
@@ -1127,142 +1129,251 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
 
 
-  // Create personal data with exact layout matching the image
-  private createPersonalDataTable(formValue: any): (Paragraph | Table)[] {
-    const paragraphs: Paragraph[] = [];
-    
-    // Add a blank paragraph before the section
-    paragraphs.push(new Paragraph({ text: '', spacing: { before: 0, after: 200 } }));
-    
-         // Create the layout with left side fields and right side photo box
-     const leftFields = [
-       { label: 'Name', value: formValue.name || '' },
-       { label: 'Rank Position', value: formValue.rank_position || '' },
-       { label: 'Program/Office', value: formValue.program_office || '' },
-       { label: 'Place of Birth', value: formValue.place_of_birth || '' },
-       { label: 'Date of Birth', value: formValue.date_of_birth || '' },
-       { label: 'Home Address', value: formValue.home_address || '' },
-       { label: 'Telephone #', value: formValue.telephone || '' },
-       { label: 'Email Address', value: formValue.email || '' }
-     ];
-    
-    // Create table for the layout
-    const rows: TableRow[] = [];
-    
-    // First 6 rows: left field + photo box (photo spans 6 rows)
-    for (let i = 0; i < 6; i++) {
-      const leftCell = new TableCell({
-        children: [
-          new Paragraph({
-            children: [
-              new TextRun({ text: leftFields[i].label + ': ', bold: true, font: 'Calibri', size: 22, color: '000000' }),
-              new TextRun({ text: leftFields[i].value || '_'.repeat(28), font: 'Calibri', size: 22, color: '000000' })
-            ],
-            spacing: { before: 40, after: 40 },
-          })
-        ],
-        width: { size: 70, type: WidthType.PERCENTAGE }
-      });
-      
-      const photoCell = new TableCell({
-        children: [
-          new Paragraph({ 
-            text: 'Photo', 
-            alignment: AlignmentType.CENTER,
-            spacing: { before: 200, after: 0 }
-          }),
-          new Paragraph({ 
-            text: '2" x 2"', 
-            alignment: AlignmentType.CENTER,
-            spacing: { before: 0, after: 200 }
-          })
-        ],
-        width: { size: 30, type: WidthType.PERCENTAGE },
-        margins: { top: 200, bottom: 200, left: 200, right: 200 },
-        rowSpan: 6
-      });
-      
-      if (i === 0) {
-        rows.push(new TableRow({ children: [leftCell, photoCell] }));
-      } else {
-        rows.push(new TableRow({ children: [leftCell] }));
-      }
-    }
-    
-    // Row 7: Telephone # (left) + Cellphone # (right)
-    const telephoneCell = new TableCell({
-      children: [
-        new Paragraph({
-          children: [
-            new TextRun({ text: leftFields[6].label + ': ', bold: true, font: 'Calibri', size: 22, color: '000000' }),
-            new TextRun({ text: leftFields[6].value || '_'.repeat(22), font: 'Calibri', size: 22, color: '000000' })
-          ],
-          spacing: { before: 40, after: 40 },
-        })
-      ],
-      width: { size: 70, type: WidthType.PERCENTAGE }
-    });
-    
-    const cellphoneCell = new TableCell({
-      children: [
-        new Paragraph({
-          children: [
-            new TextRun({ text: 'Cellphone #: ', bold: true, font: 'Calibri', size: 22, color: '000000' }),
-            new TextRun({ text: formValue.phone_number || '_'.repeat(22), font: 'Calibri', size: 22, color: '000000' })
-          ],
-          spacing: { before: 40, after: 40 },
-        })
-      ],
-      width: { size: 30, type: WidthType.PERCENTAGE }
-    });
-    
-    rows.push(new TableRow({ children: [telephoneCell, cellphoneCell] }));
-    
-    // Row 8: Email Address (left) + Civil Status (right)
-    const emailCell = new TableCell({
-      children: [
-        new Paragraph({
-          children: [
-            new TextRun({ text: leftFields[7].label + ': ', bold: true, font: 'Calibri', size: 22, color: '000000' }),
-            new TextRun({ text: leftFields[7].value || '_'.repeat(22), font: 'Calibri', size: 22, color: '000000' })
-          ],
-          spacing: { before: 40, after: 40 },
-        })
-      ],
-      width: { size: 70, type: WidthType.PERCENTAGE }
-    });
-    
-    const civilStatusCell = new TableCell({
-      children: [
-        new Paragraph({
-          children: [
-            new TextRun({ text: 'Civil Status: ', bold: true, font: 'Calibri', size: 22, color: '000000' }),
-            new TextRun({ text: formValue.civil_status || '_'.repeat(22), font: 'Calibri', size: 22, color: '000000' })
-          ],
-          spacing: { before: 40, after: 40 },
-        })
-      ],
-      width: { size: 30, type: WidthType.PERCENTAGE }
-    });
-    
-    rows.push(new TableRow({ children: [emailCell, civilStatusCell] }));
-    
-    // Create the table with the exact layout
-    const table = new Table({
-      width: { size: 100, type: WidthType.PERCENTAGE },
-      rows,
-      margins: { top: 200, bottom: 200 },
-      borders: {
-        top: { style: BorderStyle.NONE, size: 0 },
-        bottom: { style: BorderStyle.NONE, size: 0 },
-        left: { style: BorderStyle.NONE, size: 0 },
-        right: { style: BorderStyle.NONE, size: 0 },
-        insideHorizontal: { style: BorderStyle.NONE, size: 0 },
-        insideVertical: { style: BorderStyle.NONE, size: 0 },
+  // Create personal data form using clean table structure with tabs and underlines
+  private createPersonalDataTable(formValue: any): Table {
+    return new Table({
+      width: {
+        size: 100,
+        type: WidthType.PERCENTAGE,
       },
+      margins: { left: 360 }, // Indent to align with "A. " from numbering
+      borders: {
+        top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        insideHorizontal: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        insideVertical: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+      },
+      rows: [
+        // Name row
+        new TableRow({
+          children: [
+            new TableCell({
+              width: { size: 70, type: WidthType.PERCENTAGE },
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Name", size: 22 }),
+                    new TextRun({ text: "\t\t\t\t" }),
+                    new TextRun({
+                      text: formValue.name || "________________________________",
+                      underline: formValue.name ? {} : { type: "single" },
+                    }),
+                  ],
+                }),
+              ],
+            }),
+            new TableCell({
+              width: { size: 30, type: WidthType.PERCENTAGE },
+              rowSpan: 7,
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [new TextRun({ text: "Photo", size: 22 })],
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [new TextRun({ text: '2" x 2"', size: 22 })],
+                }),
+              ],
+              borders: {
+                top: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+                bottom: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+                left: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+                right: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+              },
+            }),
+          ],
+        }),
+
+        // Rank Position row
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Rank Position", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: formValue.rank_position || "________________________________",
+                      underline: formValue.rank_position ? {} : { type: "single" },
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Position row
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Position", size: 22 }),
+                    new TextRun({ text: "\t\t\t" }),
+                    new TextRun({
+                      text: formValue.position || "________________________________",
+                      underline: formValue.position ? {} : { type: "single" },
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Program/Office row
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Program/Office", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: formValue.program_office || "________________________________",
+                      underline: formValue.program_office ? {} : { type: "single" },
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Place of Birth row
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Place of Birth", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: formValue.place_of_birth || "________________________________",
+                      underline: formValue.place_of_birth ? {} : { type: "single" },
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Date of Birth row
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Date of Birth", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: formValue.date_of_birth || "________________________________",
+                      underline: formValue.date_of_birth ? {} : { type: "single" },
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Home Address row
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  spacing: { after: 200 },
+                  children: [
+                    new TextRun({ text: "Home Address", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: formValue.home_address || "________________________________",
+                      underline: formValue.home_address ? {} : { type: "single" },
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+        
+
+        // Telephone and Cellphone row
+        new TableRow({
+          children: [
+            new TableCell({
+              columnSpan: 2,
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Telephone #", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: formValue.telephone || "________________________",
+                      underline: formValue.telephone ? {} : { type: "single" },
+                    }),
+                    new TextRun({ text: "\t\t\t" }),
+                    new TextRun({ text: "Cellphone #", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: formValue.phone_number || "________________________",
+                      underline: formValue.phone_number ? {} : { type: "single" },
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Email and Civil Status row
+        new TableRow({
+          children: [
+            new TableCell({
+              columnSpan: 2,
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Email Address", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: formValue.email || "________________________",
+                      underline: formValue.email ? {} : { type: "single" },
+                    }),
+                    new TextRun({ text: "\t\t\t" }),
+                    new TextRun({ text: "Civil Status", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: formValue.civil_status || "________________________",
+                      underline: formValue.civil_status ? {} : { type: "single" },
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+      ],
     });
-    
-    return [paragraphs[0], table];
   }
 
   // Create degree section with Roman numerals and blank lines
