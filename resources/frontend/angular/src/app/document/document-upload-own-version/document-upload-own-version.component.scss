@@ -1,0 +1,85 @@
+.row {
+    margin-right: 0px !important;
+    margin-left: 0px !important;
+}
+
+// PDF Conversion Styles
+.conversion-progress {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 12px 0;
+    
+    .fa-cog {
+        animation: spin 1s linear infinite;
+    }
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.alert-info {
+    background-color: #d1ecf1;
+    border-color: #bee5eb;
+    color: #0c5460;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    
+    .fas {
+        color: #0c5460;
+    }
+}
+
+// File upload enhancements
+input[type="file"] {
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    padding: 12px;
+    transition: border-color 0.3s ease;
+    
+    &:hover {
+        border-color: #007bff;
+    }
+    
+    &:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+}
+
+// Progress bar enhancements
+mat-progress-bar {
+    height: 8px;
+    border-radius: 4px;
+    margin: 8px 0;
+}
+
+// Button enhancements
+.btn {
+    border-radius: 6px;
+    font-weight: 500;
+    
+    &.btn-success {
+        background-color: #28a745;
+        border-color: #28a745;
+        
+        &:hover {
+            background-color: #218838;
+            border-color: #1e7e34;
+        }
+    }
+    
+    &.btn-danger {
+        background-color: #dc3545;
+        border-color: #dc3545;
+        
+        &:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+    }
+}

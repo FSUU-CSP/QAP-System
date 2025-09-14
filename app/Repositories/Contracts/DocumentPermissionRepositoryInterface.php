@@ -12,5 +12,5 @@ interface DocumentPermissionRepositoryInterface extends BaseRepositoryInterface
      public function multipleDocumentsToUsersAndRoles($request);
      public function deleteDocumentUserPermission($id);
      public function deleteDocumentRolePermission($id);
-     public function getIsDownloadFlag($id, $isPermission);
+    public function getIsDownloadFlag($id, $isPermission);
 }

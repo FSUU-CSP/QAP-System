@@ -4,6 +4,7 @@ namespace App\Repositories\Implementation;
 
 use App\Models\Documents;
 use App\Models\DocumentVersions;
+use App\Models\UserRoles;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Implementation\BaseRepository;
@@ -56,22 +57,45 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
             return $this->model();
         }
 
-        $documentsVersions = DocumentVersions::select(['documentVersions.id', 'documentVersions.url', 'documentVersions.modifiedDate',  DB::raw("CONCAT(users.firstName,' ', users.lastName) as createdByUser")])
-            ->leftJoin('users', 'documentVersions.createdBy', '=', 'users.id')
-            ->where('documentVersions.documentId', $id)
-            ->orderBy('documentVersions.modifiedDate', 'desc')
-            ->get();
+        // Get current user ID and check their role
+        $userId = Auth::parseToken()->getPayload()->get('userId');
+        $userRoles = \App\Models\UserRoles::where('userId', $userId)->with('role')->get();
+        
+        // Check if user is Super Admin (and Admin/Dean when those roles are added)
+        $isAdmin = $userRoles->contains(function ($userRole) {
+            return $userRole->role && 
+                   ($userRole->role->name === 'Super Admin' || $userRole->role->name === 'Admin' || $userRole->role->name === 'Dean');
+        });
 
+        // Build query for document versions
+        $query = DocumentVersions::select(['documentVersions.id', 'documentVersions.url', 'documentVersions.modifiedDate', 'documentVersions.createdBy', DB::raw("CONCAT(users.firstName,' ', users.lastName) as createdByUser")])
+            ->leftJoin('users', 'documentVersions.createdBy', '=', 'users.id')
+            ->where('documentVersions.documentId', $id);
+
+        // If user is not admin, only show their own versions
+        if (!$isAdmin) {
+            $query->where('documentVersions.createdBy', $userId);
+        }
+
+        $documentsVersions = $query->orderBy('documentVersions.modifiedDate', 'desc')->get();
 
         $data = $model->modifiedDate->format("Y-m-d H:i:s e");
 
-        $results = $documentsVersions->push([
-            'isCurrentVersion' => true,
-            'id' => $model->id,
-            'url' => $model->url,
-            'modifiedDate' => $data,
-            'createdByUser' =>  $model->users->firstName  . ' ' . $model->users->lastName
-        ]);
+        // Only include current version if user has permission to see it
+        // (either they created it or they're an admin)
+        $includeCurrentVersion = $isAdmin || $model->createdBy === $userId;
+        
+        if ($includeCurrentVersion) {
+            $results = $documentsVersions->push([
+                'isCurrentVersion' => true,
+                'id' => $model->id,
+                'url' => $model->url,
+                'modifiedDate' => $data,
+                'createdByUser' =>  $model->users->firstName  . ' ' . $model->users->lastName
+            ]);
+        } else {
+            $results = $documentsVersions;
+        }
 
         $array = collect($results)->sortByDesc('modifiedDate')->values();
 
@@ -157,6 +181,40 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
             $documentModel->save();
 
             $result = $this->parseResult($newVersion);
+
+            DB::commit();
+            return $result;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'message' => 'Error in saving data.',
+            ], 409);
+        }
+    }
+
+    public function saveOwnDocumentVersion($request, $path)
+    {
+        try {
+            DB::beginTransaction();
+            $documentModel = Documents::findOrFail($request->documentId);
+            if ($documentModel == null) {
+                throw new RepositoryException('Document Not Found.');
+            }
+
+            // Create a new version entry for the user's own version
+            $model = DocumentVersions::create([
+                'url' => $path,
+                'documentId' => $documentModel->id,
+                'createdBy' => Auth::parseToken()->getPayload()->get('userId'),
+                'modifiedBy' => Auth::parseToken()->getPayload()->get('userId'),
+                'location' => $request->location ?? 'local',
+            ]);
+
+            $model->createdDate = Carbon::now();
+            $model->modifiedDate = Carbon::now();
+            $model->save();
+
+            $result = $this->parseResult($model);
 
             DB::commit();
             return $result;

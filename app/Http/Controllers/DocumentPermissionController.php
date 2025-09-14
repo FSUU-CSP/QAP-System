@@ -53,4 +53,5 @@ class DocumentPermissionController extends Controller
     {
         return response()->json($this->documentPermissionRepository->getIsDownloadFlag($id, $isPermission));
     }
+
 }

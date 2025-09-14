@@ -236,6 +236,7 @@
   "COMMENT_IS_REQUIRED": "Comment is Required",
   "ADD_COMMENT": "Add Comment",
   "UPLOAD_NEW_VERSION_FILE": "Upload New Version file",
+  "UPLOAD_OWN_VERSION": "Upload Own Version",
   "VERSION_HISTORY": "Version History",
   "ADDED_BY ": "Added By",
   "CURRENT_VERSION": "Current Version",

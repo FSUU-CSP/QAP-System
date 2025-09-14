@@ -122,12 +122,24 @@ export class DocumentService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
+  saveOwnVersionDocument(document): Observable<DocumentInfo | CommonError> {
+    const url = `documentversion/own`;
+    const formData = new FormData();
+    formData.append('uploadFile', document.fileData);
+    formData.append('documentId', document.documentId);
+    formData.append('location', document.location);
+    return this.httpClient
+      .post<DocumentInfo>(url, formData)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
   getDocumentVersion(id: string) {
     const url = `documentversion/${id}`;
     return this.httpClient
       .get<DocumentVersion[]>(url)
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
+
 
   restoreDocumentVersion(id: string, versionId: string) {
     const url = `documentversion/${id}/restore/${versionId}`;

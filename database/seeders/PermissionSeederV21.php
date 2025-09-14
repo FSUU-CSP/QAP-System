@@ -18,9 +18,9 @@ class PermissionSeederV21 extends Seeder
      */
     public function run()
     {
-        $action = Actions::where([['name', '=', 'Edit Document'], ['pageId', '=', 'fc97dc8f-b4da-46b1-a179-ab206d8b7efd']])->first();
+        $uploadOwnVersionAction = Actions::where([['name', '=', 'Upload Own Version'], ['pageId', '=', 'fc97dc8f-b4da-46b1-a179-ab206d8b7efd']])->first();
 
-        if ($action == null) {
+        if ($uploadOwnVersionAction == null) {
 
             $user = Users::first();
 
@@ -57,9 +57,19 @@ class PermissionSeederV21 extends Seeder
                         'isDeleted' => 0
                     ],
                     [
+                        'id' => 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+                        'name' => 'Upload Own Version',
+                        'order' => 5,
+                        'pageId' => 'fc97dc8f-b4da-46b1-a179-ab206d8b7efd',
+                        'code' => 'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
+                        'createdBy' => $user->id,
+                        'modifiedBy' => $user->id,
+                        'isDeleted' => 0
+                    ],
+                    [
                         'id' => 'c04a1094-f289-4de7-b788-9f21ee3fe32a',
                         'name' => 'Send Email',
-                        'order' => 5,
+                        'order' => 6,
                         'pageId' => 'fc97dc8f-b4da-46b1-a179-ab206d8b7efd',
                         'code' => 'ASSIGNED_DOCUMENTS_SEND_EMAIL',
                         'createdBy' => $user->id,
@@ -69,7 +79,7 @@ class PermissionSeederV21 extends Seeder
                     [
                         'id' => '92596605-e49a-4ab6-8a39-60116eba8abe',
                         'name' => 'Delete Document',
-                        'order' => 6,
+                        'order' => 7,
                         'pageId' => 'fc97dc8f-b4da-46b1-a179-ab206d8b7efd',
                         'code' => 'ASSIGNED_DOCUMENTS_DELETE_DOCUMENT',
                         'createdBy' => $user->id,
@@ -94,6 +104,11 @@ class PermissionSeederV21 extends Seeder
                     'actionId' => '391c1739-1045-4dd4-9705-4a960479f0a0',
                     'roleId' => 'f8b6ace9-a625-4397-bdf8-f34060dbd8e4',
                     'claimType' => 'ASSIGNED_DOCUMENTS_UPLOAD_NEW_VERSION'
+                ], [
+                    'id' => Str::uuid(36),
+                    'actionId' => 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+                    'roleId' => 'f8b6ace9-a625-4397-bdf8-f34060dbd8e4',
+                    'claimType' => 'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION'
                 ], [
                     'id' => Str::uuid(36),
                     'actionId' => 'c04a1094-f289-4de7-b788-9f21ee3fe32a',

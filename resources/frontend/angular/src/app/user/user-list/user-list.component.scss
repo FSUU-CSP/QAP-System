@@ -1,0 +1,108 @@
+// Search and Filter Section Styling
+.margin-2 {
+  margin: 20px 0;
+}
+
+.form-label {
+  font-weight: normal;
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.42857;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.form-control {
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.42857;
+  color: #414244;
+  transition: all 0.3s ease;
+  
+  &:focus {
+    border-color: #1f91f3;
+    box-shadow: 0 0 0 2px rgba(31, 145, 243, 0.1);
+    outline: none;
+  }
+  
+  &::placeholder {
+    color: #aaa;
+  }
+}
+
+// ng-select styling
+::ng-deep .ng-select {
+  .ng-select-container {
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    min-height: 38px;
+    
+    &:hover {
+      border-color: #9ca3af;
+    }
+    
+    &.ng-select-focused {
+      border-color: #1f91f3;
+      box-shadow: 0 0 0 2px rgba(31, 145, 243, 0.1);
+    }
+  }
+  
+  .ng-placeholder {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.42857;
+  }
+  
+  .ng-value {
+    color: #414244;
+    font-size: 13px;
+    line-height: 1.42857;
+  }
+  
+  .ng-arrow-wrapper {
+    color: #6b7280;
+  }
+}
+
+// Table styling improvements
+.table-responsive {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+// Loading state
+.loading-shade {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  backdrop-filter: blur(4px);
+}
+
+// Card styling
+.card {
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e5e7eb;
+}
+
+// Button styling
+.btn-outline-success {
+  border-color: #333;
+  color: #333;
+  background-color: white;
+  
+  &:hover {
+    background-color: #333;
+    border-color: #333;
+    color: white;
+  }
+}

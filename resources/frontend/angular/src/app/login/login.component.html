@@ -19,8 +19,10 @@
                       <img *ngIf="!logoImage" src="assets/images/fsuu-logo.png" alt="FSUU Logo">
                     </a>
                   </div>
-                  <p class="text-muted" *ngIf="!isRegisterMode">{{'LOGIN_TO_CONTINUE' | translate}}</p>
-                  <p class="text-muted" *ngIf="isRegisterMode">{{'SIGN_UP' | translate}}</p>
+                  <h2 class="auth-title" *ngIf="!isRegisterMode">{{'LOGIN_TO_CONTINUE' | translate}}</h2>
+                  <h2 class="auth-title" *ngIf="isRegisterMode">{{'SIGN_UP' | translate}}</h2>
+                  <p class="auth-subtitle" *ngIf="!isRegisterMode">Welcome back! Please sign in to your account</p>
+                  <p class="auth-subtitle" *ngIf="isRegisterMode">Create your account to get started</p>
                 </div>
                 <div class="p-2 mt-5">
                   <!-- Login Form -->

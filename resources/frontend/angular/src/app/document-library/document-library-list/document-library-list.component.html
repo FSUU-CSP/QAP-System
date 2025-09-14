@@ -91,10 +91,19 @@
                             <mat-icon>share</mat-icon>
                             {{'SHARE'| translate}}
                           </button>
+                          <button mat-menu-item class="btn btn-light btn-sm" (click)="downloadDocument(document)" type="button">
+                            <mat-icon>download</mat-icon>
+                            {{'DOWNLOAD' | translate}}
+                          </button>
                           <button *hasClaim="'ASSIGNED_DOCUMENTS_UPLOAD_NEW_VERSION'" mat-menu-item
                             class="btn btn-light btn-sm" (click)="uploadNewVersion(document)" type="button">
                             <mat-icon>upload</mat-icon>
                             {{'UPLOAD_NEW_VERSION_FILE' | translate}}
+                          </button>
+                          <!-- Non-admin upload own version (adds to version history) - Always visible -->
+                          <button mat-menu-item class="btn btn-light btn-sm" (click)="uploadOwnVersion(document)" type="button">
+                            <mat-icon>upload_file</mat-icon>
+                            {{'UPLOAD_OWN_VERSION' | translate}}
                           </button>
                           <button mat-menu-item (click)="onVersionHistoryClick(document)">
                             <mat-icon> history</mat-icon>

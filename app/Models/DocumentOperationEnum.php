@@ -12,4 +12,5 @@ enum DocumentOperationEnum:string
     case Remove_Permission = "Remove_Permission";
     case Send_Email = "Send_Email";
     case Download = "Download";
+    case Upload_Own_Version = "Upload_Own_Version";
 }

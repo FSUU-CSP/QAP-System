@@ -59,6 +59,10 @@ export class DocumentDataSource implements DataSource<DocumentInfo> {
           this.responseHeaderSubject.next({ ...paginationParam });
           this._data = [...(resp.body || [])];
           this._data.forEach((doc) => (doc.location = doc.location ?? 'local'));
+          
+          // Check upload own version permissions for each document
+          // No permission check needed - upload own version is always available
+          
           this._count = this._data.length;
           this.documentsSubject.next(this._data);
         } else {
@@ -74,4 +78,5 @@ export class DocumentDataSource implements DataSource<DocumentInfo> {
         }
       });
   }
+
 }

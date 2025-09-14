@@ -4,6 +4,7 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
+  Injector,
   OnInit,
   ViewChild,
 } from '@angular/core';
@@ -24,6 +25,7 @@ import { CategoryService } from '@core/services/category.service';
 import { ClonerService } from '@core/services/clone.service';
 import { CommonService } from '@core/services/common.service';
 import { TranslationService } from '@core/services/translation.service';
+import { SecurityService } from '@core/security/security.service';
 import { BasePreviewComponent } from '@shared/base-preview/base-preview.component';
 import { OverlayPanel } from '@shared/overlay-panel/overlay-panel.service';
 import { ToastrService } from 'ngx-toastr';
@@ -36,6 +38,7 @@ import { DocumentPermissionListComponent } from '../document-permission/document
 import { DocumentPermissionMultipleComponent } from '../document-permission/document-permission-multiple/document-permission-multiple.component';
 import { DocumentReminderComponent } from '../document-reminder/document-reminder.component';
 import { DocumentUploadNewVersionComponent } from '../document-upload-new-version/document-upload-new-version.component';
+import { DocumentUploadOwnVersionComponent } from '../document-upload-own-version/document-upload-own-version.component';
 import { DocumentVersionHistoryComponent } from '../document-version-history/document-version-history.component';
 import { DocumentService } from '../document.service';
 import { SendEmailComponent } from '../send-email/send-email.component';
@@ -91,7 +94,8 @@ export class DocumentListComponent
     public clonerService: ClonerService,
     private translationService: TranslationService,
     private commonService: CommonService,
-    private toastrService: ToastrService  ) {
+    private toastrService: ToastrService,
+    private injector: Injector  ) {
     super();
     this.documentResource = new DocumentResource();
     this.documentResource.pageSize = 10;
@@ -268,7 +272,10 @@ export class DocumentListComponent
     this.sub$.sink = this.categoryService.getAllCategoriesForDropDown().subscribe(
       (result: Category[]) => {
         this.categories = result;
-        this.allCategories = result;
+        this.allCategories = []; // Clear the array before building hierarchy
+        this.setDeafLevel();
+        // Sort categories by index to ensure proper order
+        this.allCategories.sort((a, b) => a.index - b.index);
       },
       (error) => {
         this.toastrService.error(this.translationService.getValue('ERROR_LOADING_CATEGORIES'));
@@ -416,6 +423,20 @@ export class DocumentListComponent
     });
   }
 
+  uploadOwnVersion(document: Document) {
+    const dialogRef = this.dialog.open(DocumentUploadOwnVersionComponent, {
+      width: '800px',
+      maxHeight: '70vh',
+      data: Object.assign({}, document),
+    });
+
+    this.sub$.sink = dialogRef.afterClosed().subscribe((result: boolean) => {
+      if (result) {
+        this.dataSource.loadDocuments(this.documentResource);
+      }
+    });
+  }
+
   downloadDocument(documentInfo: DocumentInfo) {
     this.sub$.sink = this.commonService
       .downloadDocument(documentInfo.id, false)
@@ -515,4 +536,5 @@ export class DocumentListComponent
         });
       });
   }
+
 }

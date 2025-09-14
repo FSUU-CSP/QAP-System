@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { CommonDialogService } from '@core/common-dialog/common-dialog.service';
 import { User } from '@core/domain-classes/user';
+import { Department } from '@core/domain-classes/department';
 import { CommonError } from '@core/error-handler/common-error';
 import { CommonService } from '@core/services/common.service';
 import { TranslationService } from '@core/services/translation.service';
@@ -18,6 +19,10 @@ import { UserService } from '../user.service';
 })
 export class UserListComponent extends BaseComponent implements OnInit {
   users: User[] = [];
+  filteredUsers: User[] = [];
+  departments: Department[] = [];
+  searchName: string = '';
+  selectedDepartmentId: string = '';
   displayedColumns: string[] = [
     'action',
     'email',
@@ -41,6 +46,7 @@ export class UserListComponent extends BaseComponent implements OnInit {
 
   ngOnInit(): void {
     this.getUsers();
+    this.getDepartments();
   }
 
   deleteUser(user: User) {
@@ -69,6 +75,8 @@ export class UserListComponent extends BaseComponent implements OnInit {
       (data: User[]) => {
         this.isLoadingResults = false;
         this.users = data;
+        this.filteredUsers = [...this.users];
+        this.applyFilters();
       },
       (err: CommonError) => {
         err.messages.forEach((msg) => {
@@ -77,6 +85,54 @@ export class UserListComponent extends BaseComponent implements OnInit {
         });
       }
     );
+  }
+
+  getDepartments(): void {
+    this.sub$.sink = this.userService.getPublicDepartments().subscribe(
+      (result: Department[] | CommonError) => {
+        if (Array.isArray(result)) {
+          this.departments = result.filter(dept => dept.isActive);
+        } else {
+          console.error('Error loading departments:', result);
+        }
+      },
+      (err: CommonError) => {
+        console.error('Error loading departments:', err);
+      }
+    );
+  }
+
+  onSearchChange(): void {
+    this.applyFilters();
+  }
+
+  onDepartmentChange(departmentId: string): void {
+    this.selectedDepartmentId = departmentId;
+    this.applyFilters();
+  }
+
+  applyFilters(): void {
+    let filtered = [...this.users];
+
+    // Filter by name (first name or last name)
+    if (this.searchName && this.searchName.trim()) {
+      const searchTerm = this.searchName.toLowerCase().trim();
+      filtered = filtered.filter(user => 
+        (user.firstName && user.firstName.toLowerCase().includes(searchTerm)) ||
+        (user.lastName && user.lastName.toLowerCase().includes(searchTerm)) ||
+        (user.firstName && user.lastName && 
+         `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchTerm))
+      );
+    }
+
+    // Filter by department
+    if (this.selectedDepartmentId && this.selectedDepartmentId !== '') {
+      filtered = filtered.filter(user => 
+        user.departmentId === this.selectedDepartmentId
+      );
+    }
+
+    this.filteredUsers = filtered;
   }
 
   resetPassword(user: User): void {

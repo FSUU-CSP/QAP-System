@@ -42,6 +42,7 @@ class Documents extends Model
         return $this->belongsTo(FacultyFolders::class, 'folderId', 'id');
     }
 
+
     public function assignedToUser()
     {
         return $this->belongsTo(Users::class, 'assignedToUserId', 'id');

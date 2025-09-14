@@ -123,7 +123,8 @@
                     <mat-icon>download</mat-icon>
                     {{'DOWNLOAD' | translate}}
                   </button>
-                  <button mat-menu-item class="btn btn-light btn-sm" (click)="uploadNewVersion(document)"
+                  <!-- Admin upload new version (replaces original) -->
+                  <button *hasClaim="'ALL_DOCUMENTS_EDIT_DOCUMENT'" mat-menu-item class="btn btn-light btn-sm" (click)="uploadNewVersion(document)"
                     type="button">
                     <mat-icon>upload</mat-icon>
                     {{'UPLOAD_NEW_VERSION_FILE' | translate}}

@@ -3,6 +3,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\FolderController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PagesController;
 use App\Http\Controllers\ActionsController;
@@ -151,6 +152,19 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/category/{id}/subcategories', [CategoryController::class, 'subcategories']);
     });
 
+    // Folder routes
+    Route::get('/folder/dropdown', [FolderController::class, 'getAllFoldersForDropdown']);
+    Route::middleware('hasToken:DOCUMENT_CATEGORY_MANAGE_DOCUMENT_CATEGORY')->group(function () {
+        Route::get('folder', [FolderController::class, 'index']);
+        Route::post('/folder', [FolderController::class, 'create']);
+        Route::put('/folder/{id}', [FolderController::class, 'update']);
+        Route::delete('/folder/{id}', [FolderController::class, 'destroy']);
+        Route::get('/folder/tree', [FolderController::class, 'getFolderTree']);
+        Route::get('/folder/{id}/contents', [FolderController::class, 'getFolderContents']);
+        Route::post('/folder/{id}/move', [FolderController::class, 'moveFolder']);
+        Route::get('/folder/search', [FolderController::class, 'search']);
+    });
+
     Route::get('/pages', [PagesController::class, 'index']);
     Route::post('/pages', [PagesController::class, 'create']);
     Route::put('/pages/{id}', [PagesController::class, 'update']);
@@ -270,6 +284,9 @@ Route::middleware(['auth'])->group(function () {
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS,ASSIGNED_DOCUMENTS_UPLOAD_NEW_VERSION']], function () {
         Route::post('/documentversion', [DocumentVersionController::class, 'saveNewVersionDocument']);
     });
+
+    // Route for uploading own version (non-admin users with permission)
+    Route::post('/documentversion/own', [DocumentVersionController::class, 'saveOwnVersionDocument']);
 
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS,ASSIGNED_DOCUMENTS_UPLOAD_NEW_VERSION']], function () {
         Route::post('/documentversion/{id}/restore/{versionId}', [DocumentVersionController::class, 'restoreDocumentVersion']);

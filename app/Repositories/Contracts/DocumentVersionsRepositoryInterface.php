@@ -8,5 +8,6 @@ interface DocumentVersionsRepositoryInterface extends BaseRepositoryInterface
 {
     public function getDocumentversion($id);
     public function saveNewDocumentVersion($request, $path);
+    public function saveOwnDocumentVersion($request, $path);
     public function restoreDocumentVersion($id, $versionId);
 }

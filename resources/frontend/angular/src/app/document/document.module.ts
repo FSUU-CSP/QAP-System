@@ -14,6 +14,7 @@ import { DocumentReminderComponent } from './document-reminder/document-reminder
 import { MatIconModule } from '@angular/material/icon';
 import { DocumentCommentComponent } from './document-comment/document-comment.component';
 import { DocumentUploadNewVersionComponent } from './document-upload-new-version/document-upload-new-version.component';
+import { DocumentUploadOwnVersionComponent } from './document-upload-own-version/document-upload-own-version.component';
 import { DocumentVersionHistoryComponent } from './document-version-history/document-version-history.component';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -45,6 +46,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
     DocumentReminderComponent,
     DocumentCommentComponent,
     DocumentUploadNewVersionComponent,
+    DocumentUploadOwnVersionComponent,
     DocumentVersionHistoryComponent,
   ],
   imports: [

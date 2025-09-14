@@ -1,4 +1,4 @@
-import { HttpResponse } from '@angular/common/http';
+import { HttpEventType, HttpResponse } from '@angular/common/http';
 import {
   AfterViewInit,
   Component,
@@ -40,6 +40,7 @@ import { DocumentEditComponent } from 'src/app/document/document-edit/document-e
 import { DocumentCategory } from '@core/domain-classes/document-category';
 import { DocumentPermissionListComponent } from 'src/app/document/document-permission/document-permission-list/document-permission-list.component';
 import { DocumentUploadNewVersionComponent } from 'src/app/document/document-upload-new-version/document-upload-new-version.component';
+import { DocumentUploadOwnVersionComponent } from 'src/app/document/document-upload-own-version/document-upload-own-version.component';
 import { SendEmailComponent } from 'src/app/document/send-email/send-email.component';
 import { CommonDialogService } from '@core/common-dialog/common-dialog.service';
 import { Direction } from '@angular/cdk/bidi';
@@ -181,7 +182,10 @@ export class DocumentLibraryListComponent
   getCategories(): void {
     this.categoryService.getAllCategoriesForDropDown().subscribe((c) => {
       this.categories = c;
+      this.allCategories = []; // Clear the array before building hierarchy
       this.setDeafLevel();
+      // Sort categories by index to ensure proper order
+      this.allCategories.sort((a, b) => a.index - b.index);
     });
   }
 
@@ -430,5 +434,55 @@ export class DocumentLibraryListComponent
           });
       }
     });
+  }
+
+  uploadOwnVersion(document: DocumentInfo) {
+    const dialogRef = this.dialog.open(DocumentUploadOwnVersionComponent, {
+      width: '800px',
+      maxHeight: '70vh',
+      data: Object.assign({}, document),
+    });
+
+    this.sub$.sink = dialogRef.afterClosed().subscribe((result: boolean) => {
+      if (result) {
+        this.dataSource.loadDocuments(this.documentResource);
+      }
+    });
+  }
+
+  downloadDocument(documentInfo: DocumentInfo) {
+    this.sub$.sink = this.commonService
+      .downloadDocument(documentInfo.id, false)
+      .subscribe(
+        (event) => {
+          if (event.type === HttpEventType.Response) {
+            this.addDocumentTrail(
+              documentInfo.id,
+              DocumentOperation.Download.toString()
+            );
+            this.downloadFile(event, documentInfo);
+          }
+        },
+        () => {
+          this.toastrService.error(
+            this.translationService.getValue('ERROR_WHILE_DOWNLOADING_DOCUMENT')
+          );
+        }
+      );
+  }
+
+
+  private downloadFile(data: HttpResponse<Blob>, documentInfo: DocumentInfo) {
+    const downloadedFile = new Blob([data.body], { type: data.body.type });
+    const urls = documentInfo.name.split('.');
+    const extension = documentInfo.url.split('.');
+    const a = document.createElement('a');
+    a.setAttribute('style', 'display:none;');
+    document.body.appendChild(a);
+    a.download = `${urls[0]}.${extension[1]}`;
+    a.href = URL.createObjectURL(downloadedFile);
+    a.target = '_blank';
+    a.click();
+    document.body.removeChild(a);
   }
 }
