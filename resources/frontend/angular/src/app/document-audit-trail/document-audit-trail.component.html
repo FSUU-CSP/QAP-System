@@ -25,7 +25,8 @@
                 <ng-select placeholder="{{'CATEGORY' | translate}}" (change)="onCategoryChange($event)">
                   <ng-option *ngFor="let category of allCategories" [value]="category.id">
                     <div class="country-item"
-                      [ngStyle]="this.direction === 'rtl'? {'margin-right.px': category.deafLevel* 20} : {'margin-left.px': category.deafLevel* 20}">
+                      [ngStyle]="this.direction === 'rtl'? {'margin-right.px': category.deafLevel* 20} : {'margin-left.px': category.deafLevel* 20}"
+                      [title]="category.name">
                       <div *ngIf="!category.parentId">
                         <b> {{category.name}}</b>
                       </div>

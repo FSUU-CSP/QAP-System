@@ -48,6 +48,7 @@
     "ngx-mask": "^14.2.4",
     "ngx-scrollbar": "^11.0.0",
     "ngx-toastr": "^16.2.0",
+    "pdfjs-dist": "^5.4.149",
     "rxjs": "~7.8.0",
     "subsink": "^1.0.2",
     "tslib": "^2.3.0",

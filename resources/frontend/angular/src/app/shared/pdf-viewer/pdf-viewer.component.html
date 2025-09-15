@@ -1,8 +1,25 @@
-<ngx-extended-pdf-viewer [src]="documentUrl" [showToolbar]="true" [showSidebarButton]="true"
-  [showFindButton]="true" height="91vh" [showPagingButtons]="true" [showZoomButtons]="true" [showPresentationModeButton]="true"
-  [showOpenFileButton]="false" [showPrintButton]="false" [showDownloadButton]="false" [showBookmarkButton]="false"
-  [showSecondaryToolbarButton]="true" [showRotateButton]="true" [showHandToolButton]="true" [showScrollingButton]="true"
-  [showSpreadButton]="false" [showPropertiesButton]="false" [useBrowserLocale]="true">
+<ngx-extended-pdf-viewer 
+  [src]="documentUrl" 
+  [showToolbar]="!showFirstPageOnly" 
+  [showSidebarButton]="!showFirstPageOnly"
+  [showFindButton]="!showFirstPageOnly" 
+  [height]="showFirstPageOnly ? '200px' : '91vh'" 
+  [showPagingButtons]="!showFirstPageOnly" 
+  [showZoomButtons]="!showFirstPageOnly" 
+  [showPresentationModeButton]="!showFirstPageOnly"
+  [showOpenFileButton]="false" 
+  [showPrintButton]="false" 
+  [showDownloadButton]="false" 
+  [showBookmarkButton]="false"
+  [showSecondaryToolbarButton]="!showFirstPageOnly" 
+  [showRotateButton]="!showFirstPageOnly" 
+  [showHandToolButton]="!showFirstPageOnly" 
+  [showScrollingButton]="!showFirstPageOnly"
+  [showSpreadButton]="false" 
+  [showPropertiesButton]="false" 
+  [useBrowserLocale]="true"
+  [page]="showFirstPageOnly ? 1 : undefined"
+  [zoom]="showFirstPageOnly ? 'page-width' : 'auto'">
 </ngx-extended-pdf-viewer>
 
 <ng-template #customCheckboxZoomToolbar>

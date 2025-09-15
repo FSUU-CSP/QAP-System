@@ -11,7 +11,7 @@
 <ng-container [ngSwitch]="type">
   <app-image-preview [document]="currentDoc" *ngSwitchCase="'image'"></app-image-preview>
   <app-office-viewer [document]="currentDoc" *ngSwitchCase="'office'"></app-office-viewer>
-  <app-pdf-viewer [document]="currentDoc" *ngSwitchCase="'pdf'"></app-pdf-viewer>
+  <app-pdf-viewer [document]="currentDoc" [showFirstPageOnly]="showFirstPageOnly" *ngSwitchCase="'pdf'"></app-pdf-viewer>
   <app-text-preview [document]="currentDoc" *ngSwitchCase="'text'"></app-text-preview>
   <app-audio-preview [document]="currentDoc" *ngSwitchCase="'audio'"></app-audio-preview>
   <app-video-preview [document]="currentDoc" *ngSwitchCase="'video'"></app-video-preview>

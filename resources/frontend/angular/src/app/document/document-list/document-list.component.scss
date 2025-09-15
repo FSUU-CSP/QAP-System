@@ -35,6 +35,34 @@
       border-color: #6675df;
       box-shadow: 0 0 0 0.2rem rgba(102, 117, 223, 0.25);
     }
+    
+    // Hover tooltip for full text display - using Angular Material tooltips
+    .ng-select {
+      .ng-dropdown-panel {
+        max-width: 300px !important;
+        width: 300px !important;
+      }
+      
+      .ng-dropdown-panel-items {
+        .ng-option {
+          .country-item {
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            white-space: nowrap !important;
+            max-width: 100% !important;
+            cursor: pointer !important;
+            
+            div {
+              overflow: hidden !important;
+              text-overflow: ellipsis !important;
+              white-space: nowrap !important;
+              max-width: 100% !important;
+            }
+          }
+        }
+      }
+    }
+    
   }
   
   .action-buttons {
@@ -161,5 +189,52 @@
       overflow-x: auto;
       .mat-table { min-width: 800px; }
     }
+  }
+}
+
+// Hover preview styles
+::ng-deep .hover-preview-overlay {
+  .file-preview-toolbar {
+    display: none; // Hide toolbar in hover preview
+  }
+  
+  .mat-spinner {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  
+  .loading-shade {
+    background: rgba(255, 255, 255, 0.8);
+  }
+}
+
+// Document Hover Preview Styles
+.document-hover-preview {
+  position: fixed;
+  z-index: 1000;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  max-width: 320px;
+  padding: 16px;
+
+  .preview-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0 0 8px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .preview-description {
+    font-size: 12px;
+    color: #6b7280;
+    line-height: 1.5;
+    margin: 0;
+    word-wrap: break-word;
   }
 }

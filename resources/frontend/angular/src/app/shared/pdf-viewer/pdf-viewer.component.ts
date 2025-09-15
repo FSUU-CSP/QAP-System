@@ -16,6 +16,7 @@ import { BaseComponent } from 'src/app/base.component';
 })
 export class PdfViewerComponent extends BaseComponent implements OnChanges {
   @Input() document: DocumentView;
+  @Input() showFirstPageOnly: boolean = false;
   loadingTime = 2000;
   constructor(private commonService: CommonService) {
     super();

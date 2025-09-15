@@ -280,6 +280,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/document/{id}/isDownloadFlag/isPermission/{isPermission}', [DocumentPermissionController::class, 'getIsDownloadFlag']);
 
     Route::get('/documentversion/{documentId}', [DocumentVersionController::class, 'index']);
+    
+
 
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS,ASSIGNED_DOCUMENTS_UPLOAD_NEW_VERSION']], function () {
         Route::post('/documentversion', [DocumentVersionController::class, 'saveNewVersionDocument']);

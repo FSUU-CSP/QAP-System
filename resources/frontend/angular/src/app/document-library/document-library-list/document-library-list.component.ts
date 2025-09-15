@@ -77,6 +77,12 @@ export class DocumentLibraryListComponent
   @ViewChild('metatag') metatag: ElementRef;
   selection = new SelectionModel<DocumentInfo>(true, []);
   direction: Direction;
+  
+  // Hover preview properties
+  private hoverPreviewRef: any = null;
+  private hoverTimeout: any = null;
+  hoveredDocument: DocumentInfo | null = null;
+  mousePosition = { x: 0, y: 0 };
 
   constructor(
     private documentLibraryService: DocumentLibraryService,
@@ -299,29 +305,89 @@ export class DocumentLibraryListComponent
     });
   }
 
-  addDocumentTrail(id: string, operation: string) {
-    const objDocumentAuditTrail: DocumentAuditTrail = {
-      documentId: id,
-      operationName: operation,
-    };
-    this.sub$.sink = this.commonService
-      .addDocumentAuditTrail(objDocumentAuditTrail)
-      // eslint-disable-next-line @typescript-eslint/no-empty-function
-      .subscribe(() => {});
+  onDocumentHover(document: DocumentInfo, event: MouseEvent) {
+    // Clear any existing timeout
+    if (this.hoverTimeout) {
+      clearTimeout(this.hoverTimeout);
+    }
+
+    // Set a delay before showing preview (300ms)
+    this.hoverTimeout = setTimeout(() => {
+      this.showHoverPreview(document, event);
+    }, 300);
   }
 
-  addComment(document: DocumentInfo) {
-    const dialogRef = this.dialog.open(DocumentCommentComponent, {
-      width: '800px',
-      maxHeight: '70vh',
-      data: Object.assign({}, document),
-    });
+  onDocumentHoverMove(event: MouseEvent) {
+    this.mousePosition = { x: event.clientX, y: event.clientY };
+  }
 
-    this.sub$.sink = dialogRef.afterClosed().subscribe((result: string) => {
-      if (result === 'loaded') {
-        this.dataSource.loadDocuments(this.documentResource);
-      }
-    });
+  onDocumentHoverLeave() {
+    // Clear timeout if mouse leaves before delay
+    if (this.hoverTimeout) {
+      clearTimeout(this.hoverTimeout);
+      this.hoverTimeout = null;
+    }
+
+    // Close preview after a short delay to allow moving to preview
+    setTimeout(() => {
+      this.hoveredDocument = null;
+    }, 200);
+  }
+
+  private showHoverPreview(document: DocumentInfo, event: MouseEvent) {
+    this.hoveredDocument = document;
+    this.mousePosition = { x: event.clientX, y: event.clientY };
+  }
+
+  getDocumentDescription(document: DocumentInfo): string {
+    // Use the document's description if available
+    if (document.description && document.description.trim() !== '') {
+      return document.description;
+    }
+
+    // If no description, fall back to generic description based on name
+    return this.getGenericDescription(document);
+  }
+
+
+  private getGenericDescription(document: DocumentInfo): string {
+    // Generate descriptions based on document name patterns
+    const name = document.name?.toLowerCase() || '';
+    
+    if (name.includes('prelim') || name.includes('exam') || name.includes('test')) {
+      return 'This document contains examination materials and test questions. It includes multiple choice questions covering fundamental concepts and may contain answer keys, grading rubrics, and assessment criteria.';
+    }
+    
+    if (name.includes('degree') || name.includes('certificate') || name.includes('diploma')) {
+      return 'Official degree certification document. This certificate validates the completion of academic program requirements and confirms the conferral of the degree. Contains official signatures, seals, and institutional verification.';
+    }
+    
+    if (name.includes('tor') || name.includes('transcript') || name.includes('record')) {
+      return 'Complete academic transcript containing detailed record of all courses taken, grades received, and academic standing throughout the program. Includes major subjects, credit hours, GPA calculations, and graduation requirements.';
+    }
+    
+    if (name.includes('research') || name.includes('thesis') || name.includes('dissertation')) {
+      return 'Research document containing original academic work, methodology, findings, and conclusions. Includes literature review, data analysis, research methodology, and scholarly contributions to the field of study.';
+    }
+    
+    if (name.includes('proposal') || name.includes('project')) {
+      return 'Project proposal or planning document outlining objectives, methodology, timeline, and expected outcomes. Contains detailed specifications, resource requirements, and implementation strategies for academic or professional projects.';
+    }
+    
+    if (name.includes('report') || name.includes('analysis')) {
+      return 'Analytical report containing data analysis, findings, and recommendations. Includes charts, graphs, statistical analysis, and comprehensive evaluation of research data or project outcomes.';
+    }
+    
+    if (name.includes('manual') || name.includes('guide') || name.includes('handbook')) {
+      return 'Instructional manual or guide providing step-by-step procedures, guidelines, and best practices. Contains detailed instructions, troubleshooting tips, and reference materials for users.';
+    }
+    
+    if (name.includes('policy') || name.includes('procedure') || name.includes('regulation')) {
+      return 'Official policy document outlining institutional rules, procedures, and guidelines. Contains regulatory information, compliance requirements, and standard operating procedures for organizational governance.';
+    }
+    
+    // Default description for unknown document types
+    return 'Document containing important information and data. This file may include text, images, charts, or other content relevant to academic, administrative, or professional purposes.';
   }
 
   editDocument(documentInfo: DocumentInfo) {
@@ -341,27 +407,45 @@ export class DocumentLibraryListComponent
     });
   }
 
-  onVersionHistoryClick(document: DocumentInfo): void {
-    const documentInfo = this.clonerService.deepClone<DocumentInfo>(document);
-    this.sub$.sink = this.documentService
-      .getDocumentVersion(document.id)
-      .subscribe((documentVersions: DocumentVersion[]) => {
-        documentInfo.documentVersions = documentVersions;
-        this.dialog.open(DocumentVersionHistoryComponent, {
-          width: '800px',
-          maxHeight: '70vh',
-          panelClass: 'full-width-dialog',
-          data: Object.assign({}, documentInfo),
-        });
-      });
-  }
-
   manageDocumentPermission(documentInfo: DocumentInfo) {
     this.dialog.open(DocumentPermissionListComponent, {
       data: documentInfo,
       width: '80vw',
       height: '80vh',
     });
+  }
+
+  downloadDocument(documentInfo: DocumentInfo) {
+    this.sub$.sink = this.commonService
+      .downloadDocument(documentInfo.id, false)
+      .subscribe(
+        (event) => {
+          if (event.type === HttpEventType.Response) {
+            this.addDocumentTrail(
+              documentInfo.id,
+              DocumentOperation.Download.toString()
+            );
+            this.downloadFile(event, documentInfo);
+          }
+        },
+        () => {
+          this.toastrService.error(
+            this.translationService.getValue('ERROR_WHILE_DOWNLOADING_DOCUMENT')
+          );
+        }
+      );
+  }
+
+  private downloadFile(data: HttpResponse<Blob>, documentInfo: DocumentInfo) {
+    const downloadedFile = new Blob([data.body], { type: data.body.type });
+    const a = document.createElement('a');
+    a.setAttribute('style', 'display:none');
+    document.body.appendChild(a);
+    a.download = documentInfo.name;
+    a.href = URL.createObjectURL(downloadedFile);
+    a.target = '_blank';
+    a.click();
+    document.body.removeChild(a);
   }
 
   uploadNewVersion(document: DocumentInfo) {
@@ -373,6 +457,48 @@ export class DocumentLibraryListComponent
 
     this.sub$.sink = dialogRef.afterClosed().subscribe((result: boolean) => {
       if (result) {
+        this.dataSource.loadDocuments(this.documentResource);
+      }
+    });
+  }
+
+  uploadOwnVersion(document: DocumentInfo) {
+    const dialogRef = this.dialog.open(DocumentUploadOwnVersionComponent, {
+      width: '800px',
+      maxHeight: '70vh',
+      data: Object.assign({}, document),
+    });
+
+    this.sub$.sink = dialogRef.afterClosed().subscribe((result: boolean) => {
+      if (result) {
+        this.dataSource.loadDocuments(this.documentResource);
+      }
+    });
+  }
+
+  onVersionHistoryClick(document: DocumentInfo) {
+    const dialogRef = this.dialog.open(DocumentVersionHistoryComponent, {
+      width: '80vw',
+      height: '80vh',
+      data: document,
+    });
+
+    this.sub$.sink = dialogRef.afterClosed().subscribe((result: boolean) => {
+      if (result) {
+        this.dataSource.loadDocuments(this.documentResource);
+      }
+    });
+  }
+
+  addComment(document: DocumentInfo) {
+    const dialogRef = this.dialog.open(DocumentCommentComponent, {
+      width: '800px',
+      maxHeight: '70vh',
+      data: Object.assign({}, document),
+    });
+
+    this.sub$.sink = dialogRef.afterClosed().subscribe((result: string) => {
+      if (result === 'loaded') {
         this.dataSource.loadDocuments(this.documentResource);
       }
     });
@@ -436,53 +562,13 @@ export class DocumentLibraryListComponent
     });
   }
 
-  uploadOwnVersion(document: DocumentInfo) {
-    const dialogRef = this.dialog.open(DocumentUploadOwnVersionComponent, {
-      width: '800px',
-      maxHeight: '70vh',
-      data: Object.assign({}, document),
-    });
-
-    this.sub$.sink = dialogRef.afterClosed().subscribe((result: boolean) => {
-      if (result) {
-        this.dataSource.loadDocuments(this.documentResource);
-      }
-    });
-  }
-
-  downloadDocument(documentInfo: DocumentInfo) {
+  addDocumentTrail(id: string, operation: string) {
+    const objDocumentAuditTrail: DocumentAuditTrail = {
+      documentId: id,
+      operationName: operation,
+    };
     this.sub$.sink = this.commonService
-      .downloadDocument(documentInfo.id, false)
-      .subscribe(
-        (event) => {
-          if (event.type === HttpEventType.Response) {
-            this.addDocumentTrail(
-              documentInfo.id,
-              DocumentOperation.Download.toString()
-            );
-            this.downloadFile(event, documentInfo);
-          }
-        },
-        () => {
-          this.toastrService.error(
-            this.translationService.getValue('ERROR_WHILE_DOWNLOADING_DOCUMENT')
-          );
-        }
-      );
-  }
-
-
-  private downloadFile(data: HttpResponse<Blob>, documentInfo: DocumentInfo) {
-    const downloadedFile = new Blob([data.body], { type: data.body.type });
-    const urls = documentInfo.name.split('.');
-    const extension = documentInfo.url.split('.');
-    const a = document.createElement('a');
-    a.setAttribute('style', 'display:none;');
-    document.body.appendChild(a);
-    a.download = `${urls[0]}.${extension[1]}`;
-    a.href = URL.createObjectURL(downloadedFile);
-    a.target = '_blank';
-    a.click();
-    document.body.removeChild(a);
+      .addDocumentAuditTrail(objDocumentAuditTrail)
+      .subscribe();
   }
 }

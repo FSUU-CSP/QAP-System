@@ -25,6 +25,7 @@ export class BasePreviewComponent extends BaseComponent implements OnInit {
   isLoading = false;
   isDownloadFlag = false;
   direction: Direction;
+  showFirstPageOnly = false;
 
   constructor(
     public overlay: OverlayPanel,
@@ -57,6 +58,7 @@ export class BasePreviewComponent extends BaseComponent implements OnInit {
 
   onDocumentView(document: DocumentView) {
     this.currentDoc = this.clonerService.deepClone<DocumentView>(document);
+    this.showFirstPageOnly = (document as any).showFirstPageOnly || false;
     const allowExtesions = environment.allowExtesions;
     const allowTypeExtenstion = allowExtesions.find((c) =>
       c.extentions.find(
