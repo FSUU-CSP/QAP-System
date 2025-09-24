@@ -1,5 +1,5 @@
 import { HttpEventType, HttpResponse } from '@angular/common/http';
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { CommonDialogService } from '@core/common-dialog/common-dialog.service';
 import { DocumentAuditTrail } from '@core/domain-classes/document-audit-trail';
@@ -20,7 +20,7 @@ import { DocumentService } from '../document.service';
   templateUrl: './document-version-history.component.html',
   styleUrls: ['./document-version-history.component.scss'],
 })
-export class DocumentVersionHistoryComponent extends BaseComponent {
+export class DocumentVersionHistoryComponent extends BaseComponent implements OnInit {
   documentVersions: DocumentVersion[] = [];
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: DocumentInfo,
@@ -35,8 +35,26 @@ export class DocumentVersionHistoryComponent extends BaseComponent {
     super();
   }
 
+  ngOnInit(): void {
+    this.loadDocumentVersions();
+  }
+
   closeDialog() {
     this.dialogRef.close();
+  }
+
+  private loadDocumentVersions(): void {
+    console.log('Loading document versions for document ID:', this.data.id);
+    this.sub$.sink = this.commonService.getDocumentVersions(this.data.id).subscribe(
+      (versions: DocumentVersion[]) => {
+        console.log('Received document versions:', versions);
+        this.documentVersions = versions;
+      },
+      (error) => {
+        console.error('Error loading document versions:', error);
+        this.toastrService.error('Failed to load document versions');
+      }
+    );
   }
 
   onDocumentView(document: DocumentInfo) {

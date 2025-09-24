@@ -21,7 +21,7 @@ class Documents extends Model
     public $incrementing = false;
 
     protected $fillable = [
-        'categoryId', 'folderId', 'assignedToUserId', 'documentType', 'fileSize', 'mimeType', 'isTaskDocument',
+        'categoryId', 'assignedToUserId', 'documentType', 'fileSize', 'mimeType', 'isTaskDocument',
         'name', 'description', 'url', 'createdBy', 'modifiedBy', 'isDeleted', 'location', 'isPermanentDelete'
     ];
 
@@ -37,10 +37,7 @@ class Documents extends Model
         return $this->belongsTo(Categories::class, 'categoryId', 'id');
     }
 
-    public function folder()
-    {
-        return $this->belongsTo(FacultyFolders::class, 'folderId', 'id');
-    }
+    // folder relationship removed (FacultyFolders not used)
 
 
     public function assignedToUser()

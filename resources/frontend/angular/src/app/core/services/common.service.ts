@@ -18,6 +18,7 @@ import {
 } from '@core/domain-classes/reminder-frequency';
 import { ReminderResourceParameter } from '@core/domain-classes/reminder-resource-parameter';
 import { Reminder } from '@core/domain-classes/reminder';
+import { DocumentVersion } from '@core/domain-classes/documentVersion';
 
 @Injectable({ providedIn: 'root' })
 export class CommonService {
@@ -149,5 +150,10 @@ export class CommonService {
   deleteReminderCurrentUser(reminderId: string): Observable<boolean> {
     const url = `reminder/currentuser/${reminderId}`;
     return this.httpClient.delete<boolean>(url);
+  }
+
+  getDocumentVersions(documentId: string): Observable<DocumentVersion[]> {
+    const url = `documentversion/${documentId}`;
+    return this.httpClient.get<DocumentVersion[]>(url);
   }
 }

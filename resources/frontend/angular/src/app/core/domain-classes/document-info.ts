@@ -2,7 +2,7 @@ import { DocumentRolePermission } from './document-role-permission';
 import { DocumentUserPermission } from './document-user-permission';
 import { DocumentMetaData } from './documentMetaData';
 import { DocumentVersion } from './documentVersion';
-import { FacultyFolder } from './faculty-folder';
+// import { FacultyFolder } from './faculty-folder'; // Removed - not used
 import { User } from './user';
 
 export interface DocumentInfo {
@@ -14,7 +14,7 @@ export interface DocumentInfo {
   createdBy?: string;
   categoryId?: string;
   categoryName?: string;
-  folderId?: string;
+  // folderId?: string; // Removed - not used
   assignedToUserId?: string;
   documentType?: 'file' | 'folder';
   fileSize?: string;
@@ -35,7 +35,7 @@ export interface DocumentInfo {
   deletedBy?: string;
   
   // Related objects
-  folder?: FacultyFolder;
+  // folder?: FacultyFolder; // Removed - not used
   assignedToUser?: User;
   
   // Computed properties

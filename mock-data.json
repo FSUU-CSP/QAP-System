@@ -1,0 +1,138 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "email": "admin@example.com",
+      "firstName": "Admin",
+      "lastName": "User",
+      "departmentId": 1,
+      "department": {
+        "id": 1,
+        "name": "IT Department"
+      },
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "email": "user@example.com",
+      "firstName": "Regular",
+      "lastName": "User",
+      "departmentId": 2,
+      "department": {
+        "id": 2,
+        "name": "HR Department"
+      },
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  ],
+  "documents": [
+    {
+      "id": 1,
+      "title": "Sample Document",
+      "description": "A sample document for testing",
+      "categoryId": 1,
+      "folderId": 1,
+      "filePath": "/documents/sample.pdf",
+      "created_at": "2024-01-15T10:30:00Z",
+      "updated_at": "2024-01-15T10:30:00Z"
+    },
+    {
+      "id": 2,
+      "title": "Test Document",
+      "description": "Another test document",
+      "categoryId": 2,
+      "folderId": 1,
+      "filePath": "/documents/test.docx",
+      "created_at": "2024-01-16T14:20:00Z",
+      "updated_at": "2024-01-16T14:20:00Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "General",
+      "description": "General documents",
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "name": "Technical",
+      "description": "Technical documentation",
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  ],
+  "departments": [
+    {
+      "id": 1,
+      "name": "IT Department",
+      "description": "Information Technology",
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "name": "HR Department",
+      "description": "Human Resources",
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": 3,
+      "name": "Finance",
+      "description": "Finance Department",
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  ],
+  "folders": [
+    {
+      "id": 1,
+      "name": "Root Folder",
+      "description": "Main folder",
+      "parentId": null,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "name": "Documents",
+      "description": "Documents folder",
+      "parentId": 1,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  ],
+  "roles": [
+    {
+      "id": 1,
+      "name": "Admin",
+      "description": "Administrator role",
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "name": "User",
+      "description": "Regular user role",
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  ],
+  "auth": {
+    "login": {
+      "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE2NDI0MjQwMDAsImV4cCI6MTY0MjQyNzYwMCwibmJmIjoxNjQyNDI0MDAwLCJqdGkiOiJhYmNkZWYxMjM0NTY3ODkiLCJzdWIiOiIxIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyJ9.example_signature",
+      "token_type": "bearer",
+      "expires_in": 3600,
+      "user": {
+        "id": 1,
+        "email": "admin@example.com",
+        "firstName": "Admin",
+        "lastName": "User"
+      }
+    }
+  }
+}

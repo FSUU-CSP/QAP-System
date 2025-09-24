@@ -3,7 +3,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\FolderController;
+// use App\Http\Controllers\FolderController; // Not used
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PagesController;
 use App\Http\Controllers\ActionsController;
@@ -152,18 +152,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/category/{id}/subcategories', [CategoryController::class, 'subcategories']);
     });
 
-    // Folder routes
-    Route::get('/folder/dropdown', [FolderController::class, 'getAllFoldersForDropdown']);
-    Route::middleware('hasToken:DOCUMENT_CATEGORY_MANAGE_DOCUMENT_CATEGORY')->group(function () {
-        Route::get('folder', [FolderController::class, 'index']);
-        Route::post('/folder', [FolderController::class, 'create']);
-        Route::put('/folder/{id}', [FolderController::class, 'update']);
-        Route::delete('/folder/{id}', [FolderController::class, 'destroy']);
-        Route::get('/folder/tree', [FolderController::class, 'getFolderTree']);
-        Route::get('/folder/{id}/contents', [FolderController::class, 'getFolderContents']);
-        Route::post('/folder/{id}/move', [FolderController::class, 'moveFolder']);
-        Route::get('/folder/search', [FolderController::class, 'search']);
-    });
+    // Folder routes - Removed (not used in this system)
 
     Route::get('/pages', [PagesController::class, 'index']);
     Route::post('/pages', [PagesController::class, 'create']);

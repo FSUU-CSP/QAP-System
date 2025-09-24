@@ -1,0 +1,17 @@
+{
+  "/api/auth/login": "/auth/login",
+  "/api/auth/register": "/auth/register",
+  "/api/auth/logout": "/auth/logout",
+  "/api/user": "/users",
+  "/api/user/:id": "/users/:id",
+  "/api/documents": "/documents",
+  "/api/document/:id": "/documents/:id",
+  "/api/category": "/categories",
+  "/api/category/:id": "/categories/:id",
+  "/api/departments": "/departments",
+  "/api/departments/:id": "/departments/:id",
+  "/api/folder": "/folders",
+  "/api/folder/:id": "/folders/:id",
+  "/api/role": "/roles",
+  "/api/role/:id": "/roles/:id"
+}

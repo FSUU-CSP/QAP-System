@@ -1,0 +1,24 @@
+{
+  "name": "laravel-api-mock-server",
+  "version": "1.0.0",
+  "description": "Mock server for Laravel API testing",
+  "main": "mock-data.json",
+  "scripts": {
+    "mock-server": "json-server --watch mock-data.json --port 3000 --routes routes.json",
+    "mock-server-delay": "json-server --watch mock-data.json --port 3000 --routes routes.json --delay 1000",
+    "mock-server-cors": "json-server --watch mock-data.json --port 3000 --routes routes.json --middlewares cors.js"
+  },
+  "dependencies": {
+    "json-server": "^0.17.4"
+  },
+  "devDependencies": {},
+  "keywords": [
+    "mock",
+    "api",
+    "testing",
+    "json-server",
+    "laravel"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}
