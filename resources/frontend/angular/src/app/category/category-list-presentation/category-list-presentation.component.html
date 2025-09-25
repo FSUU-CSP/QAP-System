@@ -25,7 +25,23 @@
     <div class="row">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="card">
-          <div class="body table-responsive">
+          <div class="body">
+            <div class="row margin-2">
+              <div class="col-md-6">
+                <label class="form-label">Search</label>
+                <input class="form-control" placeholder="Search by name or description" (input)="search$.next($any($event.target).value)">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Sort</label>
+                <select class="form-control" (change)="sort$.next($any($event.target).value)">
+                  <option value="name-asc">Name (A–Z)</option>
+                  <option value="name-desc">Name (Z–A)</option>
+                  <option value="created-desc">Newest first</option>
+                  <option value="created-asc">Oldest first</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
             <table mat-table [dataSource]="categories" multiTemplateDataRows class="w-100">
               <ng-container matColumnDef="subcategory">
                 <th style="width:10%" mat-header-cell *matHeaderCellDef> </th>
@@ -122,6 +138,7 @@
               <tr mat-row *matRowDef="let row; columns: columnsToDisplay;"></tr>
               <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
             </table>
+            </div>
           </div>
         </div>
       </div>

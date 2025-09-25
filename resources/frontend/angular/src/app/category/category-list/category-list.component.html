@@ -1,2 +1,2 @@
-<app-category-list-presentation [categories]="categories$ | async" (addEditCategoryHandler)="manageCategory()"
+<app-category-list-presentation [categories]="filtered$ | async" [search$]="search$" [sort$]="sort$" (addEditCategoryHandler)="manageCategory()"
   (deleteCategoryHandler)="deleteCategory($event)"></app-category-list-presentation>

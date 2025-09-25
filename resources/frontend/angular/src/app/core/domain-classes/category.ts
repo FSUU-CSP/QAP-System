@@ -5,4 +5,6 @@ export interface Category {
   parentId?: string;
   deafLevel?: number;
   index?: number;
+  createdDate?: string;
+  modifiedDate?: string;
 }

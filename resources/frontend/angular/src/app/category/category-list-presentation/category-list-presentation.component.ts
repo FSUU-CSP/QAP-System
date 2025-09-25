@@ -44,6 +44,9 @@ export class CategoryListPresentationComponent extends BaseComponent {
     new EventEmitter<Category>();
   @Output() deleteCategoryHandler: EventEmitter<string> =
     new EventEmitter<string>();
+  // search/sort control (fed from container via template bindings)
+  @Input() search$: any;
+  @Input() sort$: any;
   columnsToDisplay: string[] = ['subcategory', 'action', 'name'];
   subCategoryColumnToDisplay: string[] = ['action', 'name'];
   subCategories: Category[] = [];

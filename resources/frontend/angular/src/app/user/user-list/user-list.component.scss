@@ -72,20 +72,8 @@
   overflow: hidden;
 }
 
-// Loading state
-.loading-shade {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  backdrop-filter: blur(4px);
-}
+// Loading state (use the same lightweight overlay as other modules)
+// Intentionally left blank to inherit the global .loading-shade styles from styles.scss
 
 // Card styling
 .card {
