@@ -15,6 +15,7 @@ import { CommonError } from '@core/error-handler/common-error';
 import { UserService } from '../user/user.service';
 import { MatDialog } from '@angular/material/dialog';
 import { TermsModalComponent } from './terms-modal/terms-modal.component';
+import { ForgotPasswordDialogComponent } from './forgot-password-dialog/forgot-password-dialog.component';
 import { Department } from '@core/domain-classes/department';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -211,6 +212,16 @@ export class LoginComponent extends BaseComponent implements OnInit {
         this.registerFormGroup.patchValue({ agreeToTerms: true });
       }
     });
+  }
+
+  openForgotPasswordModal(): void {
+    const dialogRef = this.dialog.open(ForgotPasswordDialogComponent, {
+      width: '420px',
+      maxWidth: '90vw',
+      disableClose: true,
+      data: {}
+    });
+    dialogRef.afterClosed().subscribe();
   }
 
   onRegisterSubmit(): void {

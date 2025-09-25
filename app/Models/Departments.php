@@ -63,10 +63,7 @@ class Departments extends Model
         });
     }
 
-    public function facultyFolders()
-    {
-        return $this->hasMany(FacultyFolders::class, 'departmentId');
-    }
+    // removed: facultyFolders relationship (FacultyFolders no longer used)
 
     public function users()
     {

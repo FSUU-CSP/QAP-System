@@ -1,6 +1,6 @@
 import { DocumentInfo } from './document-info';
 import { User } from './user';
-import { FacultyFolder } from './faculty-folder';
+// removed: FacultyFolder
 
 export interface TaskAssignment {
   id?: string;
@@ -9,7 +9,7 @@ export interface TaskAssignment {
   documentId?: string;
   assignedToUserId?: string;
   assignedByUserId?: string;
-  folderId?: string;
+  // folderId removed
   status?: 'pending' | 'in_progress' | 'completed' | 'overdue';
   dueDate?: Date;
   completedDate?: Date;
@@ -26,7 +26,7 @@ export interface TaskAssignment {
   document?: DocumentInfo;
   assignedToUser?: User;
   assignedByUser?: User;
-  folder?: FacultyFolder;
+  // folder removed
   createdByUser?: User;
   modifiedByUser?: User;
   

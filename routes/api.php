@@ -29,6 +29,7 @@ use App\Http\Controllers\UserNotificationController;
 use App\Http\Controllers\DepartmentsController;
 use App\Http\Controllers\TermsAndConditionsController;
 use App\Http\Controllers\EmailVerificationController;
+use App\Http\Controllers\PasswordResetController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,6 +46,12 @@ Route::controller(AuthController::class)->group(function () {
     Route::post('auth/login', 'login');
     Route::post('auth/logout', 'logout');
     Route::post('auth/register', 'register');
+});
+
+// Password reset (public)
+Route::controller(PasswordResetController::class)->group(function () {
+    Route::post('auth/forgot-password', 'forgot');
+    Route::post('auth/reset-password', 'reset');
 });
 
 // Email verification routes (no authentication required)

@@ -80,10 +80,7 @@ class Users extends Authenticatable implements JWTSubject
         return $this->hasMany(DocumentAuditTrails::class, 'createdBy', 'id');
     }
 
-    public function assignedFolders()
-    {
-        return $this->hasMany(FacultyFolders::class, 'assignedUserId');
-    }
+    // removed: assignedFolders relationship (FacultyFolders no longer used)
 
     public function assignedTasks()
     {

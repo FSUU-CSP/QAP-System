@@ -1,7 +1,7 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AngularController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -18,8 +18,13 @@ use App\Http\Controllers\AngularController;
 //     return view('angular');
 // });
 
+// Password reset bridge page - opened from email, broadcasts token to app and closes
+Route::get('/password-reset-bridge', function () {
+    return view('password-reset-bridge');
+});
+
 Route::any('/{any}', [AngularController::class, 'index'])
-    ->where('any', '^(?!api|assets|install|update).*$');
+    ->where('any', '^(?!api|assets|install|update|password-reset-bridge).*$');
     // ->where('any', '^(?!update).*$');
 // Route::get('/category', [CategoryController::class, 'index']);
 // Route::get('/category',function(){

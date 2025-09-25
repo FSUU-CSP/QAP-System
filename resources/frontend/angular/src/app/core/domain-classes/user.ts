@@ -20,7 +20,6 @@ export interface User {
   userRoles?: UserRole[];
   userClaims?: UserClaim[];
   roleIds?: string[];
-  assignedFolders?: FacultyFolder[];
   assignedTasks?: TaskAssignment[];
 }
 
@@ -47,27 +46,6 @@ export interface Department {
   users?: User[];
 }
 
-export interface FacultyFolder {
-  id: string;
-  name: string;
-  description?: string;
-  departmentId: string;
-  department?: Department;
-  parentFolderId?: string;
-  parentFolder?: FacultyFolder;
-  folderType: 'department' | 'faculty' | 'individual';
-  assignedUserId?: string;
-  assignedUser?: User;
-  path: string;
-  isActive: boolean;
-  createdBy?: string;
-  createdByUser?: User;
-  modifiedBy?: string;
-  modifiedByUser?: User;
-  createdDate?: Date;
-  modifiedDate?: Date;
-  childFolders?: FacultyFolder[];
-}
 
 export interface TaskAssignment {
   id: string;

@@ -19,6 +19,11 @@ const routes: Routes = [
           import('./login/login.module').then((m) => m.LoginModule),
       },
       {
+        path: 'forgot-password',
+        loadChildren: () =>
+          import('./password-reset/password-reset.module').then((m) => m.PasswordResetModule),
+      },
+      {
         path: '',
         component: LayoutComponent,
         children: [

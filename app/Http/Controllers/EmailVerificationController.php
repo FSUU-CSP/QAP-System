@@ -243,7 +243,7 @@ class EmailVerificationController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'Email verified successfully! Your account is now pending admin approval.',
+                'message' => 'Account verified successfully!',
                 'user' => [
                     'id' => $user->id,
                     'firstName' => $user->firstName,

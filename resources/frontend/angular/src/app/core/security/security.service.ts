@@ -68,6 +68,18 @@ export class SecurityService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
+  forgotPassword(email: string): Observable<void | CommonError> {
+    return this.http
+      .post<void>('auth/forgot-password', { email })
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  resetPassword(data: { email: string; token: string; password: string; password_confirmation: string }): Observable<void | CommonError> {
+    return this.http
+      .post<void>('auth/reset-password', data)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
   refreshToken() {
     const currentDate: Date = new Date();
     currentDate.setMinutes(

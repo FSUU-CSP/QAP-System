@@ -24,7 +24,7 @@ class TaskAssignments extends Model
 
     protected $fillable = [
         'title', 'description', 'documentId', 'assignedToUserId', 'assignedByUserId',
-        'folderId', 'status', 'dueDate', 'completedDate', 'notes', 'isActive',
+        'status', 'dueDate', 'completedDate', 'notes', 'isActive',
         'createdBy', 'modifiedBy', 'isDeleted'
     ];
 
@@ -82,10 +82,7 @@ class TaskAssignments extends Model
         return $this->belongsTo(Users::class, 'assignedByUserId');
     }
 
-    public function folder()
-    {
-        return $this->belongsTo(FacultyFolders::class, 'folderId');
-    }
+    // removed: folder relation (FacultyFolders no longer used)
 
     public function createdByUser()
     {
