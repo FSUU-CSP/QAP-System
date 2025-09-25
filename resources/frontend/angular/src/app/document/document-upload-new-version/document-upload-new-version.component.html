@@ -10,19 +10,11 @@
     <div class="col-md-12">
       <label>{{'DOCUMENT_UPLOAD' | translate}}</label>
       <input class="form-control" #file (change)="upload(file.files)" type="file" accept=".pdf,.jpg,.jpeg,.png,.gif,.bmp,.webp,.txt,.rtf">
+      <div class="form-text text-muted">
+        Non‑PDF files (JPG, PNG, GIF, BMP, WEBP, TXT, RTF) will be converted to PDF automatically.
+      </div>
       <div class="text-danger" *ngIf="documentForm.get('url').touched  && documentForm.get('url').errors?.['required']">
         {{'DOCUMENT_IS_REQUIRED' | translate}}
-      </div>
-    </div>
-    
-    <!-- PDF Conversion Notice -->
-    <div class="col-md-12" *ngIf="willBeConverted && isFileUpload">
-      <div class="alert alert-info d-flex align-items-center">
-        <i class="fas fa-info-circle me-2"></i>
-        <div>
-          <strong>PDF Conversion Notice:</strong>
-          <p class="mb-0">{{conversionMessage}}</p>
-        </div>
       </div>
     </div>
     

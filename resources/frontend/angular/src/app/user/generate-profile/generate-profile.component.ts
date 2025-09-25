@@ -85,7 +85,8 @@ export class GenerateProfileComponent extends BaseComponent implements OnInit {
         },
         credentialProfile: this.userProfile ? {
           name: this.userProfile.name,
-          rank_position: this.userProfile.rank_position,
+          rank: this.userProfile.rank,
+          position: this.userProfile.position,
           program_office: this.userProfile.program_office,
           civil_status: this.userProfile.civil_status,
           place_of_birth: this.userProfile.place_of_birth,

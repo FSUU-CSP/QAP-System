@@ -4,7 +4,8 @@ export interface UserProfile {
   name?: string;
   email?: string;
   phone_number?: string;
-  rank_position?: string;
+  rank?: string;
+  position?: string;
   program_office?: string;
   place_of_birth?: string;
   date_of_birth?: string;

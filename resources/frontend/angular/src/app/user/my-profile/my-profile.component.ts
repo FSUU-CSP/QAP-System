@@ -98,7 +98,8 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       name: [''],
       email: [''],
       phone_number: [''],
-      rank_position: [''],
+      rank: [''],
+      position: [''],
       program_office: [''],
       place_of_birth: [''],
       date_of_birth: [''],
@@ -227,7 +228,8 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             name: profileData.name || '',
             email: profileData.email || '',
             phone_number: profileData.phone_number || profileData.phoneNumber || '',
-            rank_position: profileData.rank_position || profileData.rankPosition || '',
+            rank: profileData.rank || profileData.rank_position || '',
+            position: profileData.position || '',
             program_office: profileData.program_office || profileData.programOffice || '',
             place_of_birth: profileData.place_of_birth || profileData.placeOfBirth || '',
             date_of_birth: profileData.date_of_birth || profileData.dateOfBirth || '',
@@ -367,7 +369,8 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     formData.append('name', formValue.name || '');
     formData.append('email', formValue.email || '');
     formData.append('phone_number', formValue.phone_number || '');
-    formData.append('rank_position', formValue.rank_position || '');
+    formData.append('rank', formValue.rank || '');
+    formData.append('position', formValue.position || '');
     formData.append('program_office', formValue.program_office || '');
     formData.append('place_of_birth', formValue.place_of_birth || '');
     formData.append('date_of_birth', formValue.date_of_birth || '');
@@ -447,8 +450,9 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       
       const formValue = this.extendedUserForm.value;
              const personalData = [
-         ['Name', formValue.name || ''],
-         ['Rank Position', formValue.rank_position || ''],
+        ['Name', formValue.name || ''],
+        ['Rank', formValue.rank || ''],
+        ['Position', formValue.position || ''],
          ['Program/Office', formValue.program_office || ''],
         ['Place of Birth', formValue.place_of_birth || ''],
         ['Date of Birth', formValue.date_of_birth || ''],
@@ -493,14 +497,21 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         specialOrder: formValue.graduate_special_order,
       });
 
-      // Post Graduate
-      y = this.addDegreeSectionToPDF(doc, y, 'c. Post Graduate Studies', {
-        degree: formValue.post_graduate_degree,
-        majorMinor: formValue.post_graduate_major_minor,
-        school: formValue.post_graduate_school,
-        yearGraduated: formValue.post_graduate_year_graduated,
-        awards: formValue.post_graduate_awards,
-        specialOrder: formValue.post_graduate_special_order,
+      // Add Post Graduate Studies (PDF)
+      doc.setFontSize(12);
+      doc.text('c. Post Graduate Studies', 48, y);
+      y += 16;
+      const pgLines: [string, string][] = [
+        ['i. Degree', formValue.post_graduate_degree],
+        ['ii. Major/minor', formValue.post_graduate_major_minor],
+        ['iii. School Attended', formValue.post_graduate_school],
+        ['iv. Year Graduated', formValue.post_graduate_year_graduated],
+      ];
+      pgLines.forEach(([label, value]) => {
+        const chunk = doc.splitTextToSize(`${label}: ${value || ''}`, 500);
+        doc.text(chunk, 48, y);
+        y += chunk.length * 14;
+        if (y > 770) { doc.addPage(); y = 48; }
       });
 
       // Other Qualifications
@@ -739,6 +750,9 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       // Create header with logo
       const header = await this.createHeaderWithLogo();
       
+      // Prebuild async blocks
+      const personalDataTable = await this.createPersonalDataTable(formValue);
+
       // Create document with logo in header
       const doc = new DocxDocument({
         styles: {
@@ -816,16 +830,23 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 ],
                 spacing: { before: 0, after: 400 },
               }),
-              this.createPersonalDataTable(formValue),
+              personalDataTable,
               
               // Academic Degrees Section (numbered)
+              new Paragraph({
+                text: '',
+                 alignment: AlignmentType.CENTER,
+                 spacing: { before: 0, after: 0 },
+               }),
+               
               new Paragraph({
                 numbering: { reference: 'alphaTop', level: 0 },
                 style: 'Normal',
                 children: [
                   new TextRun({ text: 'ACADEMIC DEGREES', bold: true, font: 'Calibri', size: 22, color: '000000' }),
                 ],
-                spacing: { before: 0, after: 0 },
+                spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+                alignment: AlignmentType.JUSTIFIED,
               }),
               ...this.createDegreeSection('a. Undergraduate', {
                 degree: formValue.undergraduate_degree,
@@ -843,19 +864,17 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 awards: formValue.graduate_awards,
                 specialOrder: formValue.graduate_special_order,
               }),
-              ...this.createDegreeSection('c. Post Graduate Studies', {
+              // Post Graduate Studies (short - 4 lines)
+              ...this.createPostGraduateSection('c. Post Graduate Studies', {
                 degree: formValue.post_graduate_degree,
                 majorMinor: formValue.post_graduate_major_minor,
                 school: formValue.post_graduate_school,
                 yearGraduated: formValue.post_graduate_year_graduated,
-                awards: formValue.post_graduate_awards,
-                specialOrder: formValue.post_graduate_special_order,
               }),
 
-              // Other Qualifications Section
+              // Other Qualifications Section (re-lettered back to 'd.')
               new Paragraph({ 
-                text: 'd. Other Qualifications (Proficiency, Vocational, Technical, etc.)', 
-                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun({ text: 'd. Other Qualifications (Proficiency, Vocational, Technical, etc.)', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               this.createTableFromArray(
@@ -875,8 +894,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
               
               // Teaching Experience FSUU
               new Paragraph({ 
-                text: '1. TEACHING EXPERIENCE (FSUU)', 
-                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun({ text: '1. TEACHING EXPERIENCE (FSUU)', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               this.createTableFromArray(
@@ -886,8 +904,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
               
               // Teaching Experience Outside FSUU
               new Paragraph({ 
-                text: '2. TEACHING EXPERIENCE (OUTSIDE FSUU)', 
-                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun({ text: '2. TEACHING EXPERIENCE (OUTSIDE FSUU)', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               this.createTableFromArray(
@@ -897,8 +914,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
               // Professional Experience Section
               new Paragraph({ 
-                text: '3. PROFESSIONAL EXPERIENCE (OTHER THAN TEACHING)', 
-                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun({ text: '3. PROFESSIONAL EXPERIENCE (OTHER THAN TEACHING)', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               this.createTableFromArray(
@@ -932,8 +948,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
               
               // Seminars and Training
               new Paragraph({ 
-                text: 'SEMINARS AND TRAINING ATTENDED (2017 - 2021)', 
-                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun({ text: 'SEMINARS AND TRAINING ATTENDED (2017 - 2021)', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               this.createTableFromArray(
@@ -943,8 +958,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
               // Honors and Awards
               new Paragraph({ 
-                text: 'HONORS AND AWARDS', 
-                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun({ text: 'HONORS AND AWARDS', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               this.createTableFromArray(
@@ -954,8 +968,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
               // Professional Organizations
               new Paragraph({ 
-                text: 'MEMBERSHIP IN PROFESSIONAL ORGANIZATIONS', 
-                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun({ text: 'MEMBERSHIP IN PROFESSIONAL ORGANIZATIONS', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               this.createTableFromArray(
@@ -965,8 +978,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
               // Scholarship Activities
               new Paragraph({ 
-                text: 'SCHOLARSHIP ACTIVITIES AND CREATIVE EFFORTS (2017 - 2021)', 
-                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun({ text: 'SCHOLARSHIP ACTIVITIES AND CREATIVE EFFORTS (2017 - 2021)', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               this.createTableFromArray(
@@ -976,8 +988,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
               // Paper Presentations
               new Paragraph({ 
-                text: 'PAPER PRESENTATIONS (2017 - 2021)', 
-                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun({ text: 'PAPER PRESENTATIONS (2017 - 2021)', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               this.createTableFromArray(
@@ -987,8 +998,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
               // Publications
               new Paragraph({ 
-                text: 'LIST OF PUBLICATIONS (2017 - 2021)', 
-                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun({ text: 'LIST OF PUBLICATIONS (2017 - 2021)', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               this.createTableFromArray(
@@ -998,18 +1008,13 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
               // Community Involvement Section (numbered)
               new Paragraph({
-                numbering: { reference: 'alphaTop', level: 0 },
-                style: 'Normal',
-                children: [
-                  new TextRun({ text: 'INVOLVEMENT IN COMMUNITY, BUSINESS AND INDUSTRY (2017 - 2021)', bold: true, font: 'Calibri', size: 22, color: '000000' }),
-                ],
+                children: [new TextRun({ text: 'INVOLVEMENT IN COMMUNITY, BUSINESS AND INDUSTRY (2017 - 2021)', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               
               // On Campus
               new Paragraph({ 
-                text: '1. ON CAMPUS', 
-                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun({ text: '1. ON CAMPUS', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               this.createTableFromArray(
@@ -1019,8 +1024,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
               // Off Campus
               new Paragraph({ 
-                text: '2. OFF CAMPUS', 
-                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun({ text: '2. OFF CAMPUS', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               this.createTableFromArray(
@@ -1030,8 +1034,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
               // Subjects Taught Section
               new Paragraph({ 
-                text: 'SUBJECTS/ UNITS TAUGHT', 
-                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun({ text: 'SUBJECTS/ UNITS TAUGHT', font: 'Calibri', size: 22 })],
                 spacing: { before: 0, after: 0 },
               }),
               new Paragraph({ 
@@ -1130,7 +1133,54 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
 
   // Create personal data form using clean table structure with tabs and underlines
-  private createPersonalDataTable(formValue: any): Table {
+  private async createPersonalDataTable(formValue: any): Promise<Table> {
+    // Attempt to resolve a 2x2in (192x192px) profile picture
+    const photoParagraphs: Paragraph[] = [];
+    try {
+      let blob: Blob | null = null;
+      if (this.selectedProfilePicture) {
+        blob = this.selectedProfilePicture;
+      } else {
+        const urlCandidate = (typeof this.profilePictureUrl === 'string' && this.profilePictureUrl)
+          ? this.profilePictureUrl as string
+          : (formValue.profile_picture || '');
+        if (urlCandidate) {
+          const response = await fetch(urlCandidate, { cache: 'no-cache' });
+          if (response.ok) {
+            blob = await response.blob();
+          }
+        }
+      }
+
+      if (blob) {
+        const buffer = await blob.arrayBuffer();
+        const mime = (blob as any).type || '';
+        const imgType: 'jpg' | 'png' | 'gif' | 'bmp' | 'svg' =
+          mime.includes('png') ? 'png' :
+          (mime.includes('jpeg') || mime.includes('jpg')) ? 'jpg' :
+          mime.includes('gif') ? 'gif' :
+          mime.includes('bmp') ? 'bmp' : 'png';
+        const imageRun = new ImageRun({
+          data: new Uint8Array(buffer),
+          transformation: { width: 192, height: 192 },
+          type: imgType,
+        });
+        photoParagraphs.push(new Paragraph({
+          children: [imageRun],
+          alignment: AlignmentType.CENTER,
+        }));
+      }
+    } catch (_) {
+      // Fallback to placeholder if loading fails
+    }
+
+    if (photoParagraphs.length === 0) {
+      photoParagraphs.push(
+        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Photo", size: 22 })] }),
+        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: '2" x 2"', size: 22 })] })
+      );
+    }
+
     return new Table({
       width: {
         size: 100,
@@ -1168,16 +1218,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             new TableCell({
               width: { size: 30, type: WidthType.PERCENTAGE },
               rowSpan: 7,
-              children: [
-                new Paragraph({
-                  alignment: AlignmentType.CENTER,
-                  children: [new TextRun({ text: "Photo", size: 22 })],
-                }),
-                new Paragraph({
-                  alignment: AlignmentType.CENTER,
-                  children: [new TextRun({ text: '2" x 2"', size: 22 })],
-                }),
-              ],
+              children: photoParagraphs,
               borders: {
                 top: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
                 bottom: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
@@ -1188,7 +1229,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           ],
         }),
 
-        // Rank Position row
+        // Rank row
         new TableRow({
           children: [
             new TableCell({
@@ -1197,10 +1238,10 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                   spacing: { after: 100 },
                   children: [
                     new TextRun({ text: "Rank", size: 22 }),
-                    new TextRun({ text: "\t\t" }),
+                    new TextRun({ text: "\t\t\t\t" }),
                     new TextRun({
-                      text: formValue.rank_position || "",
-                      underline: formValue.rank_position ? {} : { type: "single" },
+                      text: formValue.rank || "________________________________",
+                      underline: formValue.rank ? {} : { type: "single" },
                     }),
                   ],
                 }),
@@ -1401,115 +1442,190 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   private createDegreeSection(title: string, degree: any) {
     return [
       new Paragraph({ 
-        children: [new TextRun({ 
-          text: title, 
-          font: 'Calibri',
-          size: 22, // 11pt
-          bold: true,
-        })],
-        spacing: { before: 0, after: 0 },
+        children: [
+          new TextRun({ 
+            text: title, 
+            font: 'Calibri',
+            size: 22, // 11pt
+            bold: false,
+          }),
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.5) },
       }),
       new Paragraph({ 
         children: [
           new TextRun({ 
             text: 'i. Degree: ', 
-            bold: true,
+            bold: false,
             font: 'Calibri',
             size: 22, // 11pt
           }),
+          new TextRun({ text: "\t\t\t\t" }),
           new TextRun({ 
-            text: degree.degree || '_________________',
+            text: degree.degree || '_____________________________',
             font: 'Calibri',
             size: 22, // 11pt
           })
         ],
-        spacing: { before: 0, after: 0 },
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
         alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
       }),
       new Paragraph({ 
         children: [
           new TextRun({ 
             text: 'ii. Major/minor: ', 
-            bold: true,
+            bold: false,
             font: 'Calibri',
             size: 22, // 11pt
           }),
+          new TextRun({ text: "\t\t\t" }),
           new TextRun({ 
-            text: degree.majorMinor || '_________________',
+            text: degree.majorMinor || '_____________________________',
             font: 'Calibri',
             size: 22, // 11pt
           })
         ],
-        spacing: { before: 0, after: 0 },
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
         alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
       }),
       new Paragraph({ 
         children: [
           new TextRun({ 
             text: 'iii. School Attended: ', 
-            bold: true,
+            bold: false,
             font: 'Calibri',
             size: 22, // 11pt
           }),
+          new TextRun({ text: "\t\t" }),
           new TextRun({ 
-            text: degree.school || '_________________',
+            text: degree.school || '_____________________________',
             font: 'Calibri',
             size: 22, // 11pt
           })
         ],
-        spacing: { before: 0, after: 0 },
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
         alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
       }),
       new Paragraph({ 
         children: [
           new TextRun({ 
             text: 'iv. Year Graduated: ', 
-            bold: true,
+            bold: false,
             font: 'Calibri',
             size: 22, // 11pt
           }),
+          new TextRun({ text: "\t\t" }),
           new TextRun({ 
-            text: degree.yearGraduated || '_________________',
+            text: degree.yearGraduated || '_____________________________',
             font: 'Calibri',
             size: 22, // 11pt
           })
         ],
-        spacing: { before: 0, after: 0 },
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
         alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
       }),
       new Paragraph({ 
         children: [
           new TextRun({ 
             text: 'v. Awards Received: ', 
-            bold: true,
+            bold: false,
             font: 'Calibri',
             size: 22, // 11pt
           }),
+          new TextRun({ text: "\t\t" }),
           new TextRun({ 
-            text: degree.awards || '_________________',
+            text: degree.awards || '_____________________________',
             font: 'Calibri',
             size: 22, // 11pt
           })
         ],
-        spacing: { before: 0, after: 0 },
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
         alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
       }),
       new Paragraph({ 
         children: [
           new TextRun({ 
             text: 'vi. Special Order no: ', 
-            bold: true,
+            bold: false,
             font: 'Calibri',
             size: 22, // 11pt
           }),
+          new TextRun({ text: "\t\t" }),
           new TextRun({ 
-            text: degree.specialOrder || '_________________',
+            text: degree.specialOrder || '_____________________________',
             font: 'Calibri',
             size: 22, // 11pt
           })
         ],
-        spacing: { before: 0, after: 0 },
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
         alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+    ];
+  }
+
+  // Create short post graduate section (degree, major/minor, school, year only)
+  private createPostGraduateSection(title: string, degree: any) {
+    return [
+      new Paragraph({ 
+        children: [
+          new TextRun({ 
+            text: title, 
+            font: 'Calibri',
+            size: 22, // 11pt
+            bold: false,
+          }),
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.5) },
+      }),
+      new Paragraph({ 
+        children: [
+          new TextRun({ text: 'i. Degree :', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t\t\t" }),
+          new TextRun({ text: degree.degree || '_____________________________', font: 'Calibri', size: 22 })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+      new Paragraph({ 
+        children: [
+          new TextRun({ text: 'ii. Major/minor:', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t\t" }),
+          new TextRun({ text: degree.majorMinor || '_____________________________', font: 'Calibri', size: 22 })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+      new Paragraph({ 
+        children: [
+          new TextRun({ text: 'iii. School Attended:', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t" }),
+          new TextRun({ text: degree.school || '_____________________________', font: 'Calibri', size: 22 })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+      new Paragraph({ 
+        children: [
+          new TextRun({ text: 'iv. Year Graduated:', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t" }),
+          new TextRun({ text: degree.yearGraduated || '_____________________________', font: 'Calibri', size: 22 })
+        ],
+        spacing: { before: 0, after: 0, line: 360 },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
       }),
     ];
   }

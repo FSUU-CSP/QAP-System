@@ -76,14 +76,18 @@ class DocumentController extends Controller
                 $file_contents = Storage::disk($location)->get($fileupload);
                 $fileType = Storage::mimeType($fileupload);
 
-                $fileExtension = explode('.', $file->url);
+                // Derive safe download filename and extension
+                $baseName = pathinfo($file->name, PATHINFO_FILENAME) ?: 'document';
+                $extFromPath = pathinfo($fileupload, PATHINFO_EXTENSION);
+                $downloadExt = $fileType === 'application/pdf' ? 'pdf' : ($extFromPath ?: 'bin');
+                $downloadFileName = $baseName . '.' . $downloadExt;
 
                 return response($file_contents)
                     ->header('Cache-Control', 'no-cache private')
                     ->header('Content-Description', 'File Transfer')
                     ->header('Content-Type', $fileType)
                     ->header('Content-length', strlen($file_contents))
-                    ->header('Content-Disposition', 'attachment; filename=' . $file->name . '.' . $fileExtension[1])
+                    ->header('Content-Disposition', 'attachment; filename=' . $downloadFileName)
                     ->header('Content-Transfer-Encoding', 'binary');
             }
         } catch (\Throwable $th) {

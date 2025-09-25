@@ -234,7 +234,10 @@ class UserController extends Controller
                 'name' => $profile->name,
                 'email' => $profile->email,
                 'phone_number' => $profile->phone_number,
-                'rank_position' => $profile->rank_position,
+                // Backward compatibility: expose both rank and position; keep rank_position for old clients
+                'rank' => $profile->rank,
+                'position' => $profile->position,
+                'rank_position' => $profile->rank ?? $profile->position,
                 'program_office' => $profile->program_office,
                 'place_of_birth' => $profile->place_of_birth,
                 'date_of_birth' => $profile->date_of_birth,
@@ -361,8 +364,16 @@ class UserController extends Controller
             if ($request->has('phone_number')) {
                 $profile->phone_number = $request->input('phone_number');
             }
+            // Accept new fields and maintain backward compatibility with rank_position
+            if ($request->has('rank')) {
+                $profile->rank = $request->input('rank');
+            }
+            if ($request->has('position')) {
+                $profile->position = $request->input('position');
+            }
             if ($request->has('rank_position')) {
-                $profile->rank_position = $request->input('rank_position');
+                // If client still sends combined, put it into position by default
+                $profile->position = $request->input('rank_position');
             }
             if ($request->has('program_office')) {
                 $profile->program_office = $request->input('program_office');
