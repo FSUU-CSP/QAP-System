@@ -135,6 +135,7 @@ class UserController extends Controller
     {
         $departments = Departments::where('isActive', true)
             ->where('isDeleted', false)
+            ->withCount('users')
             ->get();
 
         return response()->json($departments);

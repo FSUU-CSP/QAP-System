@@ -10,6 +10,8 @@ use App\Models\Documents;
 use App\Models\DocumentUserPermissions;
 use App\Models\UserNotifications;
 use App\Models\UserRoles;
+use App\Models\UserClaims;
+use App\Models\Actions;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -251,6 +253,9 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                     'documentId' => $result->id,
                     'userId' => $rolePermission['userId']
                 ]);
+
+                // Ensure assigned users can view dashboard immediately
+                $this->upsertDashboardClaimForUser($rolePermission['userId']);
             }
 
             $userId = Auth::parseToken()->getPayload()->get('userId');
@@ -273,6 +278,35 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             return response()->json([
                 'message' => 'Error in saving data.',
             ], 409);
+        }
+    }
+
+    /**
+     * Upsert the DASHBOARD_VIEW_DASHBOARD claim for a user.
+     */
+    private function upsertDashboardClaimForUser($userId)
+    {
+        try {
+            $existing = UserClaims::where('userId', $userId)
+                ->where('claimType', 'DASHBOARD_VIEW_DASHBOARD')
+                ->first();
+            if ($existing) {
+                return;
+            }
+
+            // Try to set a valid actionId for this claim if present
+            $actionId = Actions::where('code', 'DASHBOARD_VIEW_DASHBOARD')->value('id');
+            if (!$actionId) {
+                return; // Cannot create user claim without a valid action
+            }
+
+            UserClaims::create([
+                'userId' => $userId,
+                'actionId' => $actionId,
+                'claimType' => 'DASHBOARD_VIEW_DASHBOARD',
+            ]);
+        } catch (\Throwable $t) {
+            // Non-fatal: do not break document save if claim upsert fails
         }
     }
 

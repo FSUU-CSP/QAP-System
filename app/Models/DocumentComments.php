@@ -21,7 +21,7 @@ class DocumentComments extends Model
     const UPDATED_AT = 'modifiedDate';
 
     protected $fillable = [
-        'documentId', 'comment', 'createdBy',
+        'documentId', 'versionId', 'comment', 'createdBy',
         'modifiedBy', 'isDeleted'
     ];
 

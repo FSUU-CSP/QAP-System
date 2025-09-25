@@ -16,6 +16,7 @@ class DocumentCommentController extends Controller
 
     public function index($id)
     {
+        // Allows optional versionId filter via query string
         return response()->json($this->documentCommentRepository->getDocumentComment($id));
     }
 
@@ -26,6 +27,11 @@ class DocumentCommentController extends Controller
 
     public function saveDocumentComment(Request $request)
     {
-        return  response($this->documentCommentRepository->create($request->all()), 201);
+        $data = $request->all();
+        // Accept versionId when provided
+        if ($request->has('versionId')) {
+            $data['versionId'] = $request->input('versionId');
+        }
+        return  response($this->documentCommentRepository->create($data), 201);
     }
 }

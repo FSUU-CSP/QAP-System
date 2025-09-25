@@ -128,6 +128,15 @@
                     </div>
                   </ng-container>
                 </div>
+                <!-- Departments block placed below roles -->
+                <div class="col-md-6" *hasClaim="'ASSIGNED_DOCUMENTS_SHARE_DOCUMENT'">
+                  <h6 class="vew-mail-header">Assign/share with departments</h6>
+                  <ng-select [multiple]="true" formControlName="selectedDepartments">
+                    <ng-option *ngFor="let dep of departments" [value]="dep">
+                      {{dep.name}}
+                    </ng-option>
+                  </ng-select>
+                </div>
                 <div class="col-md-6" *hasClaim="'ASSIGNED_DOCUMENTS_SHARE_DOCUMENT'">
                   <h6 class="vew-mail-header">{{'ASSIGN_SHARE_WITH_USERS' | translate}}</h6>
                   <ng-select [multiple]="true" formControlName="selectedUsers">

@@ -49,7 +49,7 @@ export class DocumentCommentComponent extends BaseComponent implements OnInit {
   }
   getDocumentComment() {
     this.sub$.sink = this.documentCommentService
-      .getDocumentComment(this.data.id)
+      .getDocumentComment(this.data.id, this.data.versionId)
       .subscribe((c: DocumentComment[]) => {
         this.documentComments = c;
       });
@@ -66,6 +66,7 @@ export class DocumentCommentComponent extends BaseComponent implements OnInit {
     }
     const documentComment: DocumentComment = {
       documentId: this.data.id,
+      versionId: this.data.versionId,
       comment: this.commentForm.get('comment').value,
     };
     this.sub$.sink = this.documentCommentService

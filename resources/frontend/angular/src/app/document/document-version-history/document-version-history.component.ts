@@ -14,6 +14,8 @@ import { OverlayPanel } from '@shared/overlay-panel/overlay-panel.service';
 import { ToastrService } from 'ngx-toastr';
 import { BaseComponent } from 'src/app/base.component';
 import { DocumentService } from '../document.service';
+import { MatDialog } from '@angular/material/dialog';
+import { DocumentCommentComponent } from '../document-comment/document-comment.component';
 
 @Component({
   selector: 'app-document-version-history',
@@ -30,7 +32,8 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
     private documentService: DocumentService,
     private commonService: CommonService,
     private translationService: TranslationService,
-    private commandDialogService: CommonDialogService
+    private commandDialogService: CommonDialogService,
+    private dialog: MatDialog
   ) {
     super();
   }
@@ -48,7 +51,8 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
     this.sub$.sink = this.commonService.getDocumentVersions(this.data.id).subscribe(
       (versions: DocumentVersion[]) => {
         console.log('Received document versions:', versions);
-        this.documentVersions = versions;
+        // Show only submissions (exclude the current/original version)
+        this.documentVersions = (versions || []).filter(v => !v.isCurrentVersion);
       },
       (error) => {
         console.error('Error loading document versions:', error);
@@ -78,26 +82,15 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
   }
 
   restoreDocumentVersion(version: DocumentVersion) {
-    this.sub$.sink = this.commandDialogService
-      .deleteConformationDialog(
-        `${this.translationService.getValue(
-          'ARE_YOU_SURE_YOU_WANT_TO_RESTORE_THIS_TO_CURRENT_VERSION'
-        )}?`
-      )
-      .subscribe((isTrue) => {
-        if (isTrue) {
-          this.sub$.sink = this.documentService
-            .restoreDocumentVersion(this.data.id, version.id)
-            .subscribe(() => {
-              this.toastrService.success(
-                this.translationService.getValue(
-                  'VERSION_RESTORED_SUCCESSFULLY'
-                )
-              );
-              this.dialogRef.close(true);
-            });
-        }
-      });
+    // deprecated: replaced by addComment action
+  }
+
+  addComment(version: DocumentVersion) {
+    this.dialog.open(DocumentCommentComponent, {
+      data: { id: this.data.id, versionId: version.id },
+      width: '600px',
+      maxHeight: '80vh'
+    });
   }
 
   downloadDocument(version: DocumentVersion) {

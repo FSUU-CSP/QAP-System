@@ -14,6 +14,8 @@ use App\Models\Documents;
 use App\Models\UserNotifications;
 use App\Models\UserRoles;
 use Illuminate\Support\Facades\Auth;
+use App\Models\UserClaims;
+use App\Models\Actions;
 
 
 class DocumentPermissionRepository extends BaseRepository implements DocumentPermissionRepositoryInterface
@@ -117,6 +119,7 @@ class DocumentPermissionRepository extends BaseRepository implements DocumentPer
                     'documentId' => $rolePermission['documentId'],
                     'userId' => $rolePermission['userId']
                 ]);
+                $this->upsertDashboardClaimForUser($rolePermission['userId']);
             }
 
             DB::commit();
@@ -165,6 +168,7 @@ class DocumentPermissionRepository extends BaseRepository implements DocumentPer
                     'documentId' => $docuemntUser['documentId'],
                     'userId' => $docuemntUser['userId']
                 ]);
+                $this->upsertDashboardClaimForUser($docuemntUser['userId']);
             }
             DB::commit();
             $this->resetModel();
@@ -175,6 +179,28 @@ class DocumentPermissionRepository extends BaseRepository implements DocumentPer
             return response()->json([
                 'message' => 'Error in saving data.',
             ], 409);
+        }
+    }
+
+    private function upsertDashboardClaimForUser($userId)
+    {
+        try {
+            $exists = UserClaims::where('userId', $userId)
+                ->where('claimType', 'DASHBOARD_VIEW_DASHBOARD')
+                ->first();
+            if ($exists) {
+                return;
+            }
+            $action = Actions::where('code', 'DASHBOARD_VIEW_DASHBOARD')->first();
+            $actionId = $action?->id;
+            UserClaims::create([
+                'userId' => $userId,
+                'actionId' => $actionId ?? $userId,
+                'claimType' => 'DASHBOARD_VIEW_DASHBOARD',
+                'claimValue' => null,
+            ]);
+        } catch (\Throwable $e) {
+            // swallow
         }
     }
 
@@ -308,6 +334,7 @@ class DocumentPermissionRepository extends BaseRepository implements DocumentPer
                     'documentId' => $permission['documentId'],
                     'userId' => $permission['userId']
                 ]);
+                $this->upsertDashboardClaimForUser($permission['userId']);
             }
             DB::commit();
 

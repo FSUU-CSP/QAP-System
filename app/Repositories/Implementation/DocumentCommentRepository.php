@@ -37,6 +37,10 @@ class DocumentCommentRepository extends BaseRepository implements DocumentCommen
         $query = DocumentComments::select(['documentComments.*', DB::raw("CONCAT(users.firstName,' ', users.lastName) as createdByName")])
             ->join('users', 'documentComments.createdBy', '=', 'users.id');
         $query = $query->where('documentId', $id);
+        // Optional filter by versionId if provided via request()->versionId
+        if (request()->has('versionId') && request()->versionId) {
+            $query = $query->where('versionId', request()->versionId);
+        }
 
         $results = $query->get();
 

@@ -7,8 +7,8 @@ import { DocumentComment } from '@core/domain-classes/document-comment';
 export class DocumentCommentService {
   constructor(private httpClient: HttpClient) {}
 
-  getDocumentComment(documentId: string): Observable<DocumentComment[]> {
-    const url = `documentComment/${documentId}`;
+  getDocumentComment(documentId: string, versionId?: string): Observable<DocumentComment[]> {
+    const url = versionId ? `documentComment/${documentId}?versionId=${versionId}` : `documentComment/${documentId}`;
     return this.httpClient.get<DocumentComment[]>(url);
   }
   deleteDocumentComment(id: string): Observable<void> {

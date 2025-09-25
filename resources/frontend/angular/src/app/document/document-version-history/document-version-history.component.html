@@ -23,23 +23,16 @@
           {{'ADDED_BY ' | translate}} {{version.createdByUser}}
         </td>
         <td>
-          <span *ngIf="version.isCurrentVersion" class="badge bg-success"
-            style="margin-bottom: 10px">{{'CURRENT_VERSION' | translate}}</span>
-          <div *ngIf="!version.isCurrentVersion">
-            <span (click)="onDocumentView(version)" class="material-icons-outlined m-r-5 text-primary" matTooltip="view"
-              role="button">
-              <mat-icon> visibility</mat-icon>
-            </span>
-            <span (click)="downloadDocument(version)" role="button"
-              class="m-r-5 text-primary" matTooltip="Download">
-              <mat-icon> download</mat-icon>
-            </span>
-            <span (click)="restoreDocumentVersion(version)" role="button"
-              *hasClaim="['ALL_DOCUMENTS_VIEW_DOCUMENTS','ASSIGNED_DOCUMENTS_UPLOAD_NEW_VERSION']"
-              matTooltip="Restore to Current Version" class="material-icons-outlined text-primary">
-              <mat-icon> restore</mat-icon>
-            </span>
-          </div>
+          <span *ngIf="version.isCurrentVersion" class="badge bg-success" style="margin-bottom: 10px">{{'CURRENT_VERSION' | translate}}</span>
+          <span (click)="onDocumentView(version)" class="material-icons-outlined m-r-5 text-primary" matTooltip="view" role="button">
+            <mat-icon> visibility</mat-icon>
+          </span>
+          <span (click)="downloadDocument(version)" role="button" class="m-r-5 text-primary" matTooltip="Download">
+            <mat-icon> download</mat-icon>
+          </span>
+          <span (click)="addComment(version)" role="button" matTooltip="Comment" class="material-icons-outlined text-primary">
+            <mat-icon> chat</mat-icon>
+          </span>
         </td>
       </tr>
     </tbody>

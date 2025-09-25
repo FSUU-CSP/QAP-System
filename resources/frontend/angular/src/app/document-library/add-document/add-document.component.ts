@@ -17,7 +17,7 @@ import { DocumentOperation } from '@core/domain-classes/document-operation';
 import { DocumentMetaData } from '@core/domain-classes/documentMetaData';
 import { FileInfo } from '@core/domain-classes/file-info';
 import { Role } from '@core/domain-classes/role';
-import { User } from '@core/domain-classes/user';
+import { User, Department } from '@core/domain-classes/user';
 import { SecurityService } from '@core/security/security.service';
 import { CategoryService } from '@core/services/category.service';
 import { CommonService } from '@core/services/common.service';
@@ -25,6 +25,8 @@ import { TranslationService } from '@core/services/translation.service';
 import { ToastrService } from 'ngx-toastr';
 import { BaseComponent } from 'src/app/base.component';
 import { DocumentService } from 'src/app/document/document.service';
+import { UserService } from 'src/app/user/user.service';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-add-document',
@@ -45,6 +47,7 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   fileData: any;
   users: User[];
+  departments: Department[] = [];
   roles: Role[];
   minDate: Date;
   isS3Supported = false;
@@ -62,7 +65,8 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
     private router: Router,
     private translationService: TranslationService,
     private toastrService: ToastrService,
-    private securityService: SecurityService
+    private securityService: SecurityService,
+    private userService: UserService
   ) {
     super();
     this.minDate = new Date();
@@ -74,6 +78,7 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
     this.documentMetaTagsArray.push(this.buildDocumentMetaTag());
     this.getUsers();
     this.getRoles();
+    this.getDepartments();
     this.getCompanyProfile();
     this.getLangDir();
   }
@@ -102,6 +107,16 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
     this.sub$.sink = this.commonService
       .getRolesForDropdown()
       .subscribe((roles: Role[]) => (this.roles = roles));
+  }
+
+  getDepartments() {
+    this.sub$.sink = this.userService
+      .getDepartments()
+      .subscribe((deps: Department[] | any) => {
+        if (Array.isArray(deps)) {
+          this.departments = deps.filter((d) => d.isActive !== false);
+        }
+      });
   }
 
   getCategories() {
@@ -143,6 +158,7 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
       documentMetaTags: this.fb.array([]),
       selectedRoles: [],
       selectedUsers: [],
+      selectedDepartments: [],
       location: [],
       rolePermissionForm: this.fb.group({
         isTimeBound: new UntypedFormControl(false),
@@ -205,13 +221,32 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
 
   SaveDocument() {
     if (this.documentForm.valid) {
-      const doc = this.buildDocumentObject();
-      this.documentService.addDocument(doc).subscribe((documentInfo) => {
-        this.addDocumentTrail(documentInfo);
-        this.toastrService.success(
-          this.translationService.getValue('DOCUMENT_SAVE_SUCCESSFULLY')
+      const selectedDepartments: Department[] =
+        this.documentForm.get('selectedDepartments').value ?? [];
+
+      if (selectedDepartments.length > 0) {
+        const requests = selectedDepartments.map((d) =>
+          this.userService.getUsersByDepartment(d.id)
         );
-      });
+        this.sub$.sink = forkJoin(requests).subscribe((results: User[][]) => {
+          const deptUsers = results.flat();
+          const doc = this.buildDocumentObject(deptUsers);
+          this.documentService.addDocument(doc).subscribe((documentInfo) => {
+            this.addDocumentTrail(documentInfo);
+            this.toastrService.success(
+              this.translationService.getValue('DOCUMENT_SAVE_SUCCESSFULLY')
+            );
+          });
+        });
+      } else {
+        const doc = this.buildDocumentObject();
+        this.documentService.addDocument(doc).subscribe((documentInfo) => {
+          this.addDocumentTrail(documentInfo);
+          this.toastrService.success(
+            this.translationService.getValue('DOCUMENT_SAVE_SUCCESSFULLY')
+          );
+        });
+      }
       this;
     } else {
       this.documentForm.markAllAsTouched();
@@ -230,7 +265,7 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
       });
   }
 
-  buildDocumentObject(): DocumentInfo {
+  buildDocumentObject(deptUsers: User[] = []): DocumentInfo {
     const documentMetaTags = this.documentMetaTagsArray.getRawValue();
     const document: DocumentInfo = {
       categoryId: this.documentForm.get('categoryId').value,
@@ -258,10 +293,10 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
       });
     }
 
-    const selectedUsers: User[] =
-      this.documentForm.get('selectedUsers').value ?? [];
-    if (selectedUsers?.length > 0) {
-      document.documentUserPermissions = selectedUsers.map((user) => {
+    const selectedUsers: User[] = this.documentForm.get('selectedUsers').value ?? [];
+    const allUsers: User[] = [...selectedUsers, ...deptUsers];
+    if (allUsers.length > 0) {
+      document.documentUserPermissions = allUsers.map((user) => {
         return Object.assign(
           {},
           {
@@ -275,6 +310,7 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
     }
     return document;
   }
+
 
   onAddAnotherMetaTag() {
     const documentMetaTag: DocumentMetaData = {

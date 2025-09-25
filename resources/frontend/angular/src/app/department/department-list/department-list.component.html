@@ -62,7 +62,7 @@
               </ng-container>
               <ng-container matColumnDef="userCount">
                 <th mat-header-cell *matHeaderCellDef> {{'USERS' | translate}} </th>
-                <td mat-cell *matCellDef="let department"> {{department.users?.length || 0}} </td>
+                <td mat-cell *matCellDef="let department"> {{ department.users_count ?? department.usersCount ?? (department.users?.length || 0) }} </td>
               </ng-container>
               <tr mat-header-row *matHeaderRowDef="displayedColumns;sticky: true"></tr>
               <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
