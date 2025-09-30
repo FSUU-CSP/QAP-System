@@ -5,6 +5,8 @@ namespace App\Repositories\Implementation;
 use App\Models\DocumentAuditTrails;
 use App\Models\DocumentRolePermissions;
 use App\Models\DocumentUserPermissions;
+use App\Models\DocumentDepartmentPermissions;
+use App\Models\Users;
 use App\Repositories\Implementation\BaseRepository;
 use App\Repositories\Contracts\DocumentPermissionRepositoryInterface;
 use Illuminate\Support\Facades\DB;
@@ -66,7 +68,22 @@ class DocumentPermissionRepository extends BaseRepository implements DocumentPer
             $item->type = 'User';
             return $item;
         });
-        $result = $documentRolePermissionList->concat($documentUserPermissionList);
+        // Department permissions fetched and labeled
+        $documentDepartmentPermission = DocumentDepartmentPermissions::where('documentId', '=', $id)
+            ->with('department')
+            ->whereHas('department', function ($q) {
+                $q->where('isDeleted', 0);
+            })
+            ->get();
+
+        $documentDepartmentPermissionList = $documentDepartmentPermission->map(function ($item) {
+            $item->type = 'Department';
+            return $item;
+        });
+
+        $result = $documentRolePermissionList
+            ->concat($documentUserPermissionList)
+            ->concat($documentDepartmentPermissionList);
         return $result;
     }
 
@@ -353,8 +370,9 @@ class DocumentPermissionRepository extends BaseRepository implements DocumentPer
         $userRoles = UserRoles::select('roleId')
             ->where('userId', $userId)
             ->get();
+        $userDepartmentId = Users::where('id', $userId)->value('departmentId');
         $query = Documents::where('documents.id',  '=', $id)
-            ->where(function ($query) use ($userId, $userRoles) {
+            ->where(function ($query) use ($userId, $userRoles, $userDepartmentId) {
                 $query->whereExists(function ($query) use ($userId) {
                     $query->select(DB::raw(1))
                         ->from('documentUserPermissions')
@@ -372,23 +390,48 @@ class DocumentPermissionRepository extends BaseRepository implements DocumentPer
                                         ->whereDate('documentUserPermissions.endDate', '>=', $endDate);
                                 });
                         });
-                })->orWhereExists(function ($query) use ($userRoles) {
-                    $query->select(DB::raw(1))
-                        ->from('documentRolePermissions')
-                        ->whereRaw('documentRolePermissions.documentId = documents.id')
-                        ->where('documentRolePermissions.isAllowDownload', '=', true)
-                        ->whereIn('documentRolePermissions.roleId', $userRoles)
-                        ->where(function ($query) {
-                            $query->where('documentRolePermissions.isTimeBound', '=', '0')
-                                ->orWhere(function ($query) {
-                                    $date = date('Y-m-d');
-                                    $startDate = Carbon::createFromFormat('Y-m-d', $date)->startOfDay();
-                                    $endDate = Carbon::createFromFormat('Y-m-d', $date)->endOfDay();
-                                    $query->where('documentRolePermissions.isTimeBound', '=', '1')
-                                        ->whereDate('documentRolePermissions.startDate', '<=', $startDate)
-                                        ->whereDate('documentRolePermissions.endDate', '>=', $endDate);
+                })->orWhere(function ($orQuery) use ($userRoles, $userDepartmentId) {
+                    $orQuery->whereExists(function ($query) use ($userRoles) {
+                        $query->select(DB::raw(1))
+                            ->from('documentRolePermissions')
+                            ->whereRaw('documentRolePermissions.documentId = documents.id')
+                            ->where('documentRolePermissions.isAllowDownload', '=', true)
+                            ->whereIn('documentRolePermissions.roleId', $userRoles)
+                            ->where(function ($query) {
+                                $query->where('documentRolePermissions.isTimeBound', '=', '0')
+                                    ->orWhere(function ($query) {
+                                        $date = date('Y-m-d');
+                                        $startDate = Carbon::createFromFormat('Y-m-d', $date)->startOfDay();
+                                        $endDate = Carbon::createFromFormat('Y-m-d', $date)->endOfDay();
+                                        $query->where('documentRolePermissions.isTimeBound', '=', '1')
+                                            ->whereDate('documentRolePermissions.startDate', '<=', $startDate)
+                                            ->whereDate('documentRolePermissions.endDate', '>=', $endDate);
+                                    });
+                            });
+                    })
+                    ->where(function ($deptGate) use ($userDepartmentId) {
+                        $deptGate->whereNotExists(function ($sub) {
+                            $sub->select(DB::raw(1))
+                                ->from('documentDepartmentPermissions')
+                                ->whereRaw('documentDepartmentPermissions.documentId = documents.id');
+                        })->orWhereExists(function ($sub) use ($userDepartmentId) {
+                            $sub->select(DB::raw(1))
+                                ->from('documentDepartmentPermissions')
+                                ->whereRaw('documentDepartmentPermissions.documentId = documents.id')
+                                ->where('documentDepartmentPermissions.departmentId', '=', $userDepartmentId)
+                                ->where(function ($query) {
+                                    $query->where('documentDepartmentPermissions.isTimeBound', '=', '0')
+                                        ->orWhere(function ($query) {
+                                            $date = date('Y-m-d');
+                                            $startDate = Carbon::createFromFormat('Y-m-d', $date)->startOfDay();
+                                            $endDate = Carbon::createFromFormat('Y-m-d', $date)->endOfDay();
+                                            $query->where('documentDepartmentPermissions.isTimeBound', '=', '1')
+                                                ->whereDate('documentDepartmentPermissions.startDate', '<=', $startDate)
+                                                ->whereDate('documentDepartmentPermissions.endDate', '>=', $endDate);
+                                        });
                                 });
                         });
+                    });
                 });
             });
 

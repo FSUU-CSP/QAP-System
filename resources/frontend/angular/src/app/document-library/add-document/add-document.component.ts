@@ -308,6 +308,23 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
         );
       });
     }
+
+    // Map department selections to department permissions
+    const selectedDepartments: Department[] =
+      this.documentForm.get('selectedDepartments').value ?? [];
+    if (selectedDepartments.length > 0) {
+      document.documentDepartmentPermissions = selectedDepartments.map((dep) => {
+        return Object.assign(
+          {},
+          {
+            id: '',
+            documentId: '',
+            departmentId: dep.id,
+          },
+          this.rolePermissionFormGroup.value // reuse time/download flags
+        );
+      });
+    }
     return document;
   }
 

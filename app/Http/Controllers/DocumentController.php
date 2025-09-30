@@ -73,8 +73,9 @@ class DocumentController extends Controller
 
         try {
             if (Storage::disk($location)->exists($fileupload)) {
-                $file_contents = Storage::disk($location)->get($fileupload);
-                $fileType = Storage::mimeType($fileupload);
+                $disk = Storage::disk($location);
+                $file_contents = $disk->get($fileupload);
+                $fileType = $disk->mimeType($fileupload) ?: 'application/octet-stream';
 
                 // Derive safe download filename and extension
                 $baseName = pathinfo($file->name, PATHINFO_FILENAME) ?: 'document';
@@ -82,12 +83,19 @@ class DocumentController extends Controller
                 $downloadExt = $fileType === 'application/pdf' ? 'pdf' : ($extFromPath ?: 'bin');
                 $downloadFileName = $baseName . '.' . $downloadExt;
 
+                // Sanitize filename to avoid header parsing issues
+                $sanitized = str_replace(["\r", "\n"], ' ', $downloadFileName);
+                // Allow only a safe subset of characters
+                $sanitized = preg_replace('/[^A-Za-z0-9\._\- ]+/', '_', $sanitized);
+                $quotedFilename = '"' . addcslashes($sanitized, "\\\"") . '"';
+                $contentDisposition = 'inline; filename=' . $quotedFilename;
+
                 return response($file_contents)
-                    ->header('Cache-Control', 'no-cache private')
+                    ->header('Cache-Control', 'no-cache, private')
                     ->header('Content-Description', 'File Transfer')
                     ->header('Content-Type', $fileType)
                     ->header('Content-length', strlen($file_contents))
-                    ->header('Content-Disposition', 'attachment; filename=' . $downloadFileName)
+                    ->header('Content-Disposition', $contentDisposition)
                     ->header('Content-Transfer-Encoding', 'binary');
             }
         } catch (\Throwable $th) {

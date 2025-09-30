@@ -2,6 +2,7 @@ import { DocumentRolePermission } from './document-role-permission';
 import { DocumentUserPermission } from './document-user-permission';
 import { DocumentMetaData } from './documentMetaData';
 import { DocumentVersion } from './documentVersion';
+import { DocumentDepartmentPermission } from './document-department-permission';
 // import { FacultyFolder } from './faculty-folder'; // Removed - not used
 import { User } from './user';
 
@@ -30,6 +31,7 @@ export interface DocumentInfo {
   documentMetaDatas?: DocumentMetaData[];
   documentRolePermissions?: DocumentRolePermission[];
   documentUserPermissions?: DocumentUserPermission[];
+  documentDepartmentPermissions?: DocumentDepartmentPermission[];
   fileData?: any;
   location?: string;
   deletedBy?: string;

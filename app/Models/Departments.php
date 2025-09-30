@@ -70,6 +70,11 @@ class Departments extends Model
         return $this->hasMany(Users::class, 'departmentId');
     }
 
+    public function documentDepartmentPermissions()
+    {
+        return $this->hasMany(DocumentDepartmentPermissions::class, 'departmentId');
+    }
+
     public function createdByUser()
     {
         return $this->belongsTo(Users::class, 'createdBy');

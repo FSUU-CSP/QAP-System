@@ -55,12 +55,22 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     const user = this.securityService.getUserDetail();
-    const isAdmin = user && user.claims &&
-      user.claims.includes('USER_EDIT_USER') &&
-      user.claims.includes('USER_CREATE_USER') &&
-      user.claims.includes('USER_DELETE_USER') &&
-      user.claims.includes('USER_VIEW_USERS');
-    this.sidebarItems = isAdmin
+    const hasAny = (claims: string[], keys: string[]) => keys.some(k => claims.includes(k));
+    const isPrivileged = user && user.claims && (
+      // Super Admin (full user management)
+      (user.claims.includes('USER_EDIT_USER') &&
+       user.claims.includes('USER_CREATE_USER') &&
+       user.claims.includes('USER_DELETE_USER') &&
+       user.claims.includes('USER_VIEW_USERS'))
+      ||
+      // Admin (Dean) - identify by typical admin-only claims
+      hasAny(user.claims, [
+        'USER_VIEW_USERS',
+        'ROLE_VIEW_ROLES',
+        'ALL_DOCUMENTS_VIEW_DOCUMENTS'
+      ])
+    );
+    this.sidebarItems = isPrivileged
       ? ROUTES.filter(item => item.path !== 'my-profile')
       : ROUTES;
     this.initLeftSidebar();

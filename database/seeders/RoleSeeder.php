@@ -24,15 +24,6 @@ class RoleSeeder extends Seeder
         $roles =
             [
                 [
-                    'id' => 'ff635a8f-4bb3-4d70-a3ed-c7749030696c',
-                    'isDeleted' => 0,
-                    'name' => 'Employee',
-                    'createdBy' => $user->id,
-                    'modifiedBy' => $user->id,
-                    'createdDate' => Carbon::now(),
-                    'modifiedDate' => Carbon::now()
-                ],
-                [
                     'id' => 'f8b6ace9-a625-4397-bdf8-f34060dbd8e4',
                     'isDeleted' => 0,
                     'name' => 'Super Admin',
@@ -40,7 +31,16 @@ class RoleSeeder extends Seeder
                     'modifiedBy' => $user->id,
                     'createdDate' => Carbon::now(),
                     'modifiedDate' => Carbon::now()
-                ]
+				],
+				[
+					'id' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+					'isDeleted' => 0,
+					'name' => 'Admin',
+					'createdBy' => $user->id,
+					'modifiedBy' => $user->id,
+					'createdDate' => Carbon::now(),
+					'modifiedDate' => Carbon::now()
+				]
             ];
 
         Roles::insert($roles);

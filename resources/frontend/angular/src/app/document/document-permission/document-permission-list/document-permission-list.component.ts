@@ -94,6 +94,7 @@ export class DocumentPermissionListComponent
       .subscribe((roles: Role[]) => (this.roles = roles));
   }
 
+
   deleteDocumentUserPermission(permission: DocumentUserPermission) {
     this.sub$.sink = this.commonDialogService
       .deleteConformationDialog(

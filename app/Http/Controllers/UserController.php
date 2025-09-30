@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Users;
+use App\Models\UserRoles;
 use App\Models\Departments;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,6 +24,35 @@ class UserController extends Controller
 
     public function index()
     {
+        // For Admin (Dean) users, limit the list to their department only
+        try {
+            $currentUser = Auth::user();
+        } catch (\Throwable $t) {
+            $currentUser = null;
+        }
+
+        if (!$currentUser) {
+            try {
+                $userId = \Illuminate\Support\Facades\Auth::parseToken()->getPayload()->get('userId');
+                $currentUser = Users::find($userId);
+            } catch (\Throwable $t) {
+                $currentUser = null;
+            }
+        }
+
+        if ($currentUser) {
+            $roles = UserRoles::where('userId', $currentUser->id)->with('role')->get();
+            $isSuperAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Super Admin'; });
+            $isAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Admin'; });
+
+            if ($isAdmin && !$isSuperAdmin && $currentUser->departmentId) {
+                $users = Users::with('department')
+                    ->where('departmentId', $currentUser->departmentId)
+                    ->get();
+                return response()->json($users);
+            }
+        }
+
         return response()->json($this->userRepository->with('department')->all());
     }
 

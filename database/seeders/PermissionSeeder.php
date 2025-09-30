@@ -519,19 +519,79 @@ class PermissionSeeder extends Seeder
                 'claimType' => 'LOGIN_AUDIT_VIEW_LOGIN_AUDIT_LOGS'
             ], [
                 'id' => Str::uuid(36),
+                'actionId' => '7ba630ca-a9d3-42ee-99c8-766e2231fec1',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'DASHBOARD_VIEW_DASHBOARD'
+            ], [
+                'id' => Str::uuid(36),
+                'actionId' => '63ed1277-1db5-4cf7-8404-3e3426cb4bc5',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'ALL_DOCUMENTS_VIEW_DOCUMENTS'
+            ], [
+                'id' => Str::uuid(36),
+                'actionId' => '6f2717fc-edef-4537-916d-2d527251a5c1',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'REMINDER_VIEW_REMINDERS'
+            ], [
+                'id' => Str::uuid(36),
+                'actionId' => '31cb6438-7d4a-4385-8a34-b4e8f6096a48',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'USER_VIEW_USERS'
+            ], [
+                'id' => Str::uuid(36),
+                'actionId' => '239035d5-cd44-475f-bbc5-9ef51768d389',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'ALL_DOCUMENTS_CREATE_DOCUMENT'
+            ], [
+                'id' => Str::uuid(36),
+                'actionId' => 'a8dd972d-e758-4571-8d39-c6fec74b361b',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'ALL_DOCUMENTS_EDIT_DOCUMENT'
+            ], [
+                'id' => Str::uuid(36),
+                'actionId' => '229ad778-c7d3-4f5f-ab52-24b537c39514',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'ALL_DOCUMENTS_DELETE_DOCUMENT'
+            ], [
+                'id' => Str::uuid(36),
+                'actionId' => '3da78b4d-d263-4b13-8e81-7aa164a3688c',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'ALL_DOCUMENTS_ADD_REMINDER'
+            ], [
+                'id' => Str::uuid(36),
+                'actionId' => '2ea6ba08-eb36-4e34-92d9-f1984c908b31',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'ALL_DOCUMENTS_SHARE_DOCUMENT'
+            ], [
+                'id' => Str::uuid(36),
+                'actionId' => '6719a065-8a4a-4350-8582-bfc41ce283fb',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'ALL_DOCUMENTS_DOWNLOAD_DOCUMENT'
+            ], [
+                'id' => Str::uuid(36),
+                'actionId' => '595a769d-f7ef-45f3-9f9e-60c58c5e1542',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'ALL_DOCUMENTS_SEND_EMAIL'
+            ], [
+                'id' => Str::uuid(36),
                 'actionId' => 'fa91ffd9-61ee-4bb1-bf86-6a593cdc7be9',
-                'roleId' => 'ff635a8f-4bb3-4d70-a3ed-c7749030696c',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
                 'claimType' => 'ASSIGNED_DOCUMENTS_CREATE_DOCUMENT'
             ], [
                 'id' => Str::uuid(36),
-                'actionId' => 'cd46a3a4-ede5-4941-a49b-3df7eaa46428',
-                'roleId' => 'ff635a8f-4bb3-4d70-a3ed-c7749030696c',
-                'claimType' => 'DOCUMENT_CATEGORY_MANAGE_DOCUMENT_CATEGORY'
+                'actionId' => '6bc0458e-22f5-4975-b387-4d6a4fb35201',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'REMINDER_CREATE_REMINDER'
             ], [
                 'id' => Str::uuid(36),
-                'actionId' => '7ba630ca-a9d3-42ee-99c8-766e2231fec1',
-                'roleId' => 'ff635a8f-4bb3-4d70-a3ed-c7749030696c',
-                'claimType' => 'DASHBOARD_VIEW_DASHBOARD'
+                'actionId' => '3ccaf408-8864-4815-a3e0-50632d90bcb6',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'REMINDER_EDIT_REMINDER'
+            ], [
+                'id' => Str::uuid(36),
+                'actionId' => '5ea48d56-2ed3-4239-bb90-dd4d70a1b0b2',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'REMINDER_DELETE_REMINDER'
             ]
         ];
 

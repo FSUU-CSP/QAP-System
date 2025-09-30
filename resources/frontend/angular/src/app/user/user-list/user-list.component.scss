@@ -72,6 +72,23 @@
   overflow: hidden;
 }
 
+// Make the users table horizontally scrollable on narrow screens
+.user-table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+// Ensure mat-header and mat-row display inline-block to support horizontal scroll
+::ng-deep .user-table .mat-mdc-table {
+  min-width: 720px;
+}
+
+@media (max-width: 768px) {
+  .margin-2 .col-md-6 { width: 100%; }
+}
+
 // Loading state (use the same lightweight overlay as other modules)
 // Intentionally left blank to inherit the global .loading-shade styles from styles.scss
 

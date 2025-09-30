@@ -120,6 +120,12 @@ class PermissionSeederV23 extends Seeder
                     'actionId' => '4071ed2e-56fb-4c5a-887d-8a175cac8d71',
                     'roleId' => 'f8b6ace9-a625-4397-bdf8-f34060dbd8e4',
                     'claimType' => 'ARCHIVE_DOCUMENT_RESTORE_DOCUMENT'
+                ],
+                [
+                    'id' => Str::uuid(36),
+                    'actionId' => 'd9067d75-e3b9-4d2d-8f82-567ad5f2b9ca',
+                    'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                    'claimType' => 'ARCHIVE_DOCUMENT_VIEW_DOCUMENTS'
                 ]
             ];
 

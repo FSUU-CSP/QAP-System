@@ -57,6 +57,11 @@ export class DocumentService {
       JSON.stringify(document.documentUserPermissions ?? [])
     );
 
+    formData.append(
+      'documentDepartmentPermissions',
+      JSON.stringify(document.documentDepartmentPermissions ?? [])
+    );
+
     return this.httpClient
       .post<DocumentInfo>(url, formData)
       .pipe(catchError(this.commonHttpErrorService.handleError));

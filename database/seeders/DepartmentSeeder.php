@@ -17,50 +17,60 @@ class DepartmentSeeder extends Seeder
      */
     public function run()
     {
-        // Create a superadmin user if it doesn't exist
-        $superAdmin = Users::where('email', 'admin@fsuu.edu.ph')->first();
-        
-        if (!$superAdmin) {
-            $superAdmin = Users::create([
-                'firstName' => 'Super',
-                'lastName' => 'Admin',
-                'email' => 'admin@fsuu.edu.ph',
-                'password' => Hash::make('password123'),
-                'isDeleted' => false,
-                'emailConfirmed' => true,
-                'phoneNumberConfirmed' => false,
-                'twoFactorEnabled' => false,
-                'lockoutEnabled' => false,
-                'accessFailedCount' => 0
-            ]);
-        }
+		// Use the existing admin user created by UserSeeder
+		$superAdmin = Users::where('email', 'admin@example.com')->first();
+		if (!$superAdmin) {
+			// Fallback to first available user to avoid null references
+			$superAdmin = Users::first();
+		}
 
         $departments = [
             [
                 'name' => 'Computer Studies Program',
                 'code' => 'CSP',
-                'description' => 'Department for Computer Science and Information Technology programs',
+                'description' => 'Department for Game Development, Computer Science, and Information Technology programs',
             ],
             [
                 'name' => 'Nursing Program',
-                'code' => 'NUR',
+                'code' => 'NP',
                 'description' => 'Department for Nursing and Healthcare programs',
             ],
             [
-                'name' => 'Business Administration',
-                'code' => 'BUS',
+                'name' => 'Business Administration Program',
+                'code' => 'BAP',
                 'description' => 'Department for Business and Management programs',
             ],
             [
-                'name' => 'Education Program',
-                'code' => 'EDU',
+                'name' => 'Teachers Education Program',
+                'code' => 'TEP',
                 'description' => 'Department for Education and Teaching programs',
             ],
             [
-                'name' => 'Engineering Program',
-                'code' => 'ENG',
+                'name' => 'Engineering and Technology Program',
+                'code' => 'ETP',
                 'description' => 'Department for Engineering and Technology programs',
             ],
+            [
+                'name' => 'Accountancy Program',
+                'code' => 'AP',
+                'description' => 'Department for Accountancy programs',
+            ],
+            [
+                'name' => 'Arts and Sciences Program',
+                'code' => 'ASP',
+                'description' => 'Department for Arts and Sciences programs',
+            ],
+            [
+                'name' => 'Tourism and Hospitality Management Program',
+                'code' => 'THMP',
+                'description' => 'Department for Tourism and Hospitality programs',
+            ],
+            [
+                'name' => 'Criminal Justice Education Program',
+                'code' => 'CJEP',
+                'description' => 'Department for Criminal Justice Education programs',
+            ],
+            
         ];
 
         foreach ($departments as $department) {

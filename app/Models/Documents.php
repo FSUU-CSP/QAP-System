@@ -93,6 +93,10 @@ class Documents extends Model
     {
         return $this->hasMany(DocumentRolePermissions::class, 'documentId');
     }
+    public function documentDepartmentPermissions()
+    {
+        return $this->hasMany(DocumentDepartmentPermissions::class, 'documentId');
+    }
 
     public function documentAuditTrails()
     {
