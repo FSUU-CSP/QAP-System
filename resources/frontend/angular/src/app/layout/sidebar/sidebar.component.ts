@@ -70,9 +70,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
         'ALL_DOCUMENTS_VIEW_DOCUMENTS'
       ])
     );
-    this.sidebarItems = isPrivileged
-      ? ROUTES.filter(item => item.path !== 'my-profile')
-      : ROUTES;
+    // Always include My Profile in the sidebar for all users, including admins
+    this.sidebarItems = ROUTES;
     this.initLeftSidebar();
     this.bodyTag = this.document.body;
   }
