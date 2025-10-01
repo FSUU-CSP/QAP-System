@@ -2,9 +2,12 @@ import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { DocumentView } from '@core/domain-classes/document-view';
 import { DocumentVersion } from '@core/domain-classes/documentVersion';
 import { CommonService } from '@core/services/common.service';
+import { DocumentDownloadService } from '@core/services/document-download.service';
 import { BaseComponent } from 'src/app/base.component';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HttpEventType } from '@angular/common/http';
+import { ToastrService } from 'ngx-toastr';
+import { TranslationService } from '@core/services/translation.service';
 
 @Component({
   selector: 'app-document-metadata-modal',
@@ -22,7 +25,10 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
 
   constructor(
     private commonService: CommonService,
-    private sanitizer: DomSanitizer
+    private documentDownloadService: DocumentDownloadService,
+    private sanitizer: DomSanitizer,
+    private toastrService: ToastrService,
+    private translationService: TranslationService
   ) {
     super();
   }
@@ -69,8 +75,11 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
       }
       
       this.hoveredVersion = version;
-      this.loadPreview(version);
-      console.log('Hovered version:', this.hoveredVersion);
+      // Add a small delay to prevent rapid hover events
+      this.hoverTimeout = setTimeout(() => {
+        this.loadPreview(version);
+        console.log('Hovered version:', this.hoveredVersion);
+      }, 200);
     }
   }
 
@@ -94,27 +103,48 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
     this.isPreviewLoading = true;
     this.previewUrl = null;
     
-    this.sub$.sink = this.commonService
-      .downloadDocument(version.id, true) // Use version ID for version download
-      .subscribe(
-        (data) => {
-          console.log('Download response:', data);
-          if (data.type === HttpEventType.Response) {
-            console.log('Response body type:', data.body.type);
-            console.log('Response body size:', data.body.size);
-            const fileBlob = new Blob([data.body], { type: data.body.type });
-            this.previewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
-              URL.createObjectURL(fileBlob)
-            );
-            console.log('Preview URL created:', this.previewUrl);
-            this.isPreviewLoading = false;
-          }
-        },
-        (error) => {
-          console.error('Error loading preview:', error);
+    const downloadObservable = this.documentDownloadService
+      .downloadDocument(version.id, true, true); // Use cached version
+    
+    if (!downloadObservable) {
+      console.error('Download service returned undefined observable');
+      this.isPreviewLoading = false;
+      this.toastrService.error('Failed to initialize download request');
+      return;
+    }
+    
+    this.sub$.sink = downloadObservable.subscribe(
+      (data) => {
+        console.log('Download response:', data);
+        if (data.type === HttpEventType.Response) {
+          console.log('Response body type:', data.body.type);
+          console.log('Response body size:', data.body.size);
+          const fileBlob = new Blob([data.body], { type: data.body.type });
+          this.previewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+            URL.createObjectURL(fileBlob)
+          );
+          console.log('Preview URL created:', this.previewUrl);
           this.isPreviewLoading = false;
         }
-      );
+      },
+      (error) => {
+        console.error('Error loading preview:', error);
+        this.isPreviewLoading = false;
+        
+        // Show user-friendly error message for rate limiting
+        if (error.status === 429) {
+          this.toastrService.warning(
+            this.translationService.getValue('TOO_MANY_REQUESTS_PLEASE_WAIT') || 
+            'Too many requests. Please wait a moment before trying again.'
+          );
+        } else {
+          this.toastrService.error(
+            this.translationService.getValue('ERROR_LOADING_PREVIEW') || 
+            'Error loading preview. Please try again.'
+          );
+        }
+      }
+    );
   }
 
   getPreviewUrl(version: DocumentVersion): string {

@@ -56,6 +56,10 @@ export class HttpRequestInterceptor implements HttpInterceptor {
                 this.toastrService.error(
                   `you don't have permission to perform this access.`
                 );
+              } else if (err.status === 429) {
+                this.toastrService.warning(
+                  'Too many requests. Please wait a moment before trying again.'
+                );
               } else if (
                 err.error &&
                 Array.isArray(err.error) &&
@@ -86,18 +90,22 @@ export class HttpRequestInterceptor implements HttpInterceptor {
           // eslint-disable-next-line @typescript-eslint/no-empty-function
           () => {},
           (err: any) => {
-            if (err instanceof HttpErrorResponse) {
-              if (err.status === 401) {
-                this.securityService.logout();
-                this.router.navigate(['login']);
-              } else if (err.status === 403) {
-                this.toastrService.error(
-                  `you don't have permission to perform this access.`
-                );
-              } else if (err.status === 409) {
-                this.toastrService.error(err.error.messages[0]);
+              if (err instanceof HttpErrorResponse) {
+                if (err.status === 401) {
+                  this.securityService.logout();
+                  this.router.navigate(['login']);
+                } else if (err.status === 403) {
+                  this.toastrService.error(
+                    `you don't have permission to perform this access.`
+                  );
+                } else if (err.status === 429) {
+                  this.toastrService.warning(
+                    'Too many requests. Please wait a moment before trying again.'
+                  );
+                } else if (err.status === 409) {
+                  this.toastrService.error(err.error.messages[0]);
+                }
               }
-            }
           }
         )
       );

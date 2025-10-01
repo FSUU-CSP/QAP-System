@@ -86,6 +86,7 @@
 
 .file-cell {
   font-weight: 500;
+  position: relative;
 }
 
 .file-link {
@@ -184,6 +185,7 @@
 .preview-content {
   padding: 0;
   height: calc(100% - 60px);
+  overflow: auto;
 }
 
 .preview-content iframe {

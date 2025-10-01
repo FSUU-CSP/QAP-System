@@ -19,12 +19,14 @@ import {
 import { ReminderResourceParameter } from '@core/domain-classes/reminder-resource-parameter';
 import { Reminder } from '@core/domain-classes/reminder';
 import { DocumentVersion } from '@core/domain-classes/documentVersion';
+import { DocumentDownloadService } from './document-download.service';
 
 @Injectable({ providedIn: 'root' })
 export class CommonService {
   constructor(
     private httpClient: HttpClient,
-    private commonHttpErrorService: CommonHttpErrorService
+    private commonHttpErrorService: CommonHttpErrorService,
+    private documentDownloadService: DocumentDownloadService
   ) {}
 
   getUsers(): Observable<User[] | CommonError> {
@@ -81,14 +83,11 @@ export class CommonService {
 
   downloadDocument(
     documentId: string,
-    isVersion: boolean
+    isVersion: boolean,
+    useCache: boolean = false
   ): Observable<HttpEvent<Blob>> {
-    const url = `document/${documentId}/download/${isVersion}`;
-    return this.httpClient.get(url, {
-      reportProgress: true,
-      observe: 'events',
-      responseType: 'blob',
-    });
+    // Use the new DocumentDownloadService for better rate limiting and caching
+    return this.documentDownloadService.downloadDocument(documentId, isVersion, useCache);
   }
 
   isDownloadFlag(

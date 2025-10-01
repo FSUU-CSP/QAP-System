@@ -105,7 +105,7 @@ export class BasePreviewComponent extends BaseComponent implements OnInit {
 
   downloadDocument(documentView: DocumentView) {
     this.sub$.sink = this.commonService
-      .downloadDocument(this.currentDoc.documentId, documentView.isVersion)
+      .downloadDocument(this.currentDoc.documentId, documentView.isVersion, false) // Don't use cache for actual downloads
       .subscribe(
         (event) => {
           if (event.type === HttpEventType.Response) {
@@ -118,10 +118,21 @@ export class BasePreviewComponent extends BaseComponent implements OnInit {
             this.downloadFile(event, documentView);
           }
         },
-        () => {
-          this.toastrService.error(
-            this.translationService.getValue('ERROR_WHILE_DOWNLOADING_DOCUMENT')
-          );
+        (error) => {
+          console.error('Download error:', error);
+          
+          // Show user-friendly error message for rate limiting
+          if (error.status === 429) {
+            this.toastrService.warning(
+              this.translationService.getValue('TOO_MANY_REQUESTS_PLEASE_WAIT') || 
+              'Too many requests. Please wait a moment before trying again.'
+            );
+          } else {
+            this.toastrService.error(
+              this.translationService.getValue('ERROR_WHILE_DOWNLOADING_DOCUMENT') ||
+              'Error while downloading document'
+            );
+          }
         }
       );
   }
