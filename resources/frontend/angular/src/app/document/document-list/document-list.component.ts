@@ -420,9 +420,46 @@ export class DocumentListComponent
       ? this.selection.selected[0]
       : null;
     if (first) {
-      this.onDocumentView(first);
+      // Get the latest version of the document instead of the parent
+      this.sub$.sink = this.commonService.getDocumentVersions(first.id).subscribe(
+        (versions: DocumentVersion[]) => {
+          if (versions && versions.length > 0) {
+            // Find the latest version (not the current version)
+            const latestVersion = versions.find(v => !v.isCurrentVersion) || versions[0];
+            if (latestVersion) {
+              // Create a document view for the version
+              const urls = latestVersion.url.split('.');
+              const extension = urls[1];
+              const documentView: DocumentView = {
+                documentId: latestVersion.id,
+                name: latestVersion.originalName || first.name,
+                extension: extension,
+                isRestricted: first.isAllowDownload,
+                isVersion: true,
+                id: first.id,
+                isFromPreview: true,
+              };
+              this.overlay.open(BasePreviewComponent, {
+                position: 'center',
+                origin: 'global',
+                panelClass: ['file-preview-overlay-container', 'white-background'],
+                data: documentView,
+              });
+            }
+          } else {
+            // No versions found, fall back to parent document
+            this.onDocumentView(first);
+          }
+        },
+        (error) => {
+          console.error('Error loading document versions:', error);
+          // Fall back to parent document on error
+          this.onDocumentView(first);
+        }
+      );
     }
   }
+
 
   uploadNewVersion(document: Document) {
     const dialogRef = this.dialog.open(DocumentUploadNewVersionComponent, {
