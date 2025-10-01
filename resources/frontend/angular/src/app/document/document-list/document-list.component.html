@@ -71,6 +71,10 @@
 
       <!-- Enhanced Action Buttons -->
       <div class="action-buttons" *ngIf="selection.hasValue()">
+        <button mat-raised-button color="accent" style="margin-right: 12px;" (click)="onViewSelectedDocument()">
+          <mat-icon>visibility</mat-icon>
+          Preview
+        </button>
         <button mat-raised-button color="primary" *hasClaim="'ALL_DOCUMENTS_SHARE_DOCUMENT'"
           (click)="onSharedSelectDocument()">
           <mat-icon>share</mat-icon>

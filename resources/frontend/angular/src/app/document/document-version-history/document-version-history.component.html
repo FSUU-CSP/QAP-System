@@ -11,14 +11,24 @@
   <table class="table" *ngIf="documentVersions.length > 0">
     <thead>
       <tr>
-        <th>Date</th>
+        <th>File</th>
+        <th>Host/Organizer</th>
+        <th>Date/s of Training</th>
+        <th>Venue</th>
         <th>Added By</th>
         <th>Actions</th>
       </tr>
     </thead>
     <tbody>
       <tr *ngFor="let version of documentVersions">
-        <td>{{version.modifiedDate | utcToLocalTime:'short'}}</td>
+        <td>
+          <a href="#" (click)="onDocumentView(version); $event.preventDefault()" title="Open preview">
+            {{getDisplayName(version)}}
+          </a>
+        </td>
+        <td>{{version.hostOrganizer || '-'}}</td>
+        <td>{{version.eventDates || '-'}}</td>
+        <td>{{version.venue || '-'}}</td>
         <td>
           {{'ADDED_BY ' | translate}} {{version.createdByUser}}
         </td>

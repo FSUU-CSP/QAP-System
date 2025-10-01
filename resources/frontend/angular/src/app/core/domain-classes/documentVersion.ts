@@ -8,4 +8,9 @@ export interface DocumentVersion {
   extension?: string;
   modifiedDate?: Date;
   location?: string;
+  // Optional event-related metadata supplied during upload
+  originalName?: string;
+  hostOrganizer?: string;
+  eventDates?: string; // free-text date/s input
+  venue?: string;
 }

@@ -415,6 +415,15 @@ export class DocumentListComponent
     });
   }
 
+  onViewSelectedDocument() {
+    const first = this.selection.selected && this.selection.selected.length > 0
+      ? this.selection.selected[0]
+      : null;
+    if (first) {
+      this.onDocumentView(first);
+    }
+  }
+
   uploadNewVersion(document: Document) {
     const dialogRef = this.dialog.open(DocumentUploadNewVersionComponent, {
       width: '800px',

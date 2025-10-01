@@ -122,6 +122,10 @@ export class DocumentService {
     formData.append('uploadFile', document.fileData);
     formData.append('documentId', document.documentId);
     formData.append('location', document.location);
+    if (document.hostOrganizer) formData.append('hostOrganizer', document.hostOrganizer);
+    if (document.eventDates) formData.append('eventDates', document.eventDates);
+    if (document.venue) formData.append('venue', document.venue);
+    if (document.originalName) formData.append('originalName', document.originalName);
     return this.httpClient
       .post<DocumentInfo>(url, formData)
       .pipe(catchError(this.commonHttpErrorService.handleError));
@@ -133,6 +137,10 @@ export class DocumentService {
     formData.append('uploadFile', document.fileData);
     formData.append('documentId', document.documentId);
     formData.append('location', document.location);
+    if (document.hostOrganizer) formData.append('hostOrganizer', document.hostOrganizer);
+    if (document.eventDates) formData.append('eventDates', document.eventDates);
+    if (document.venue) formData.append('venue', document.venue);
+    if (document.originalName) formData.append('originalName', document.originalName);
     return this.httpClient
       .post<DocumentInfo>(url, formData)
       .pipe(catchError(this.commonHttpErrorService.handleError));

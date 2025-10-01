@@ -17,6 +17,29 @@
         {{'DOCUMENT_IS_REQUIRED' | translate}}
       </div>
     </div>
+
+    <div class="row mt-3">
+      <div class="col-md-6">
+        <label>Name</label>
+        <input type="text" class="form-control" formControlName="originalName" placeholder="Enter file name to display">
+      </div>
+    </div>
+
+    <!-- Additional metadata fields -->
+    <div class="row mt-3">
+      <div class="col-md-4">
+        <label>Host/Organizer</label>
+        <input type="text" class="form-control" formControlName="hostOrganizer" placeholder="Enter host or organizer">
+      </div>
+      <div class="col-md-4">
+        <label>Date/s of Training</label>
+        <input type="text" class="form-control" formControlName="eventDates" placeholder="e.g. Oct 10-12, 2025">
+      </div>
+      <div class="col-md-4">
+        <label>Venue</label>
+        <input type="text" class="form-control" formControlName="venue" placeholder="Enter venue">
+      </div>
+    </div>
     
     <!-- Conversion Progress -->
     <div class="col-md-12" *ngIf="isConverting">

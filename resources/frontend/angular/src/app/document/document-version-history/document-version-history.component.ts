@@ -137,4 +137,14 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
     a.click();
     document.body.removeChild(a);
   }
+
+  getDisplayName(version: DocumentVersion): string {
+    // Prefer stored original name; fallback to base document name
+    if (version && (version as any).originalName) {
+      return (version as any).originalName;
+    }
+    const base = (this.data?.name || '').split('.').slice(0, -1).join('.') || this.data?.name || '';
+    const ext = version?.url?.split('.').pop() || '';
+    return ext ? `${base}.${ext}` : base;
+  }
 }

@@ -68,7 +68,17 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
         });
 
         // Build query for document versions
-        $query = DocumentVersions::select(['documentVersions.id', 'documentVersions.url', 'documentVersions.modifiedDate', 'documentVersions.createdBy', DB::raw("CONCAT(users.firstName,' ', users.lastName) as createdByUser")])
+        $query = DocumentVersions::select([
+                'documentVersions.id',
+                'documentVersions.url',
+                'documentVersions.originalName',
+                'documentVersions.modifiedDate',
+                'documentVersions.createdBy',
+                'documentVersions.hostOrganizer',
+                'documentVersions.eventDates',
+                'documentVersions.venue',
+                DB::raw("CONCAT(users.firstName,' ', users.lastName) as createdByUser")
+            ])
             ->leftJoin('users', 'documentVersions.createdBy', '=', 'users.id')
             ->where('documentVersions.documentId', $id);
 
@@ -113,10 +123,15 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
 
             $model = DocumentVersions::create([
                 'url' => $documentModel->url,
+                // Use provided originalName from request; fallback to current document name
+                'originalName' => $request->input('originalName') ?: $documentModel->name,
                 'documentId' => $documentModel->id,
                 'createdBy' => $documentModel->createdBy,
                 'modifiedBy' => $documentModel->modifiedBy,
                 'location' => $documentModel->location,
+                'hostOrganizer' => $request->input('hostOrganizer'),
+                'eventDates' => $request->input('eventDates'),
+                'venue' => $request->input('venue'),
             ]);
 
             $model->createdDate = $documentModel->createdDate;
@@ -130,6 +145,10 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
             $documentModel->modifiedDate = Carbon::now()->addSeconds(2);
             $documentModel->createdBy = $userId;
 
+            // also update base document with the latest event fields
+            $documentModel->hostOrganizer = $request->input('hostOrganizer');
+            $documentModel->eventDates = $request->input('eventDates');
+            $documentModel->venue = $request->input('venue');
             $documentModel->save();
 
             $result = $this->parseResult($model);
@@ -204,15 +223,26 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
             // Create a new version entry for the user's own version
             $model = DocumentVersions::create([
                 'url' => $path,
+                // Use provided originalName from request; fallback to current document name
+                'originalName' => $request->input('originalName') ?: $documentModel->name,
                 'documentId' => $documentModel->id,
                 'createdBy' => Auth::parseToken()->getPayload()->get('userId'),
                 'modifiedBy' => Auth::parseToken()->getPayload()->get('userId'),
                 'location' => $request->location ?? 'local',
+                'hostOrganizer' => $request->input('hostOrganizer'),
+                'eventDates' => $request->input('eventDates'),
+                'venue' => $request->input('venue'),
             ]);
 
             $model->createdDate = Carbon::now();
             $model->modifiedDate = Carbon::now();
             $model->save();
+
+            // Do not change original document URL for own versions, but we can store metadata
+            $documentModel->hostOrganizer = $request->input('hostOrganizer');
+            $documentModel->eventDates = $request->input('eventDates');
+            $documentModel->venue = $request->input('venue');
+            $documentModel->save();
 
             $result = $this->parseResult($model);
 

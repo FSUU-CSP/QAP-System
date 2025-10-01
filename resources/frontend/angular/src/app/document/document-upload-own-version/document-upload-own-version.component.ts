@@ -58,6 +58,10 @@ export class DocumentUploadOwnVersionComponent
     this.documentForm = this.fb.group({
       url: ['', [Validators.required]],
       extension: [''],
+      originalName: [''],
+      hostOrganizer: [''],
+      eventDates: [''],
+      venue: [''],
     });
   }
 
@@ -68,6 +72,8 @@ export class DocumentUploadOwnVersionComponent
     this.fileData = files[0];
     this.fileUploadValidation(files[0].name);
     this.isFileUpload = true;
+    // Default the display name to the selected file name
+    this.documentForm.patchValue({ originalName: files[0].name });
     
     // Check if file will be converted to PDF
     this.willBeConverted = this.supportedFormats.includes(this.extension);
@@ -111,6 +117,10 @@ export class DocumentUploadOwnVersionComponent
       fileData: this.fileData,
       extension: this.extension,
       location: this.data.location,
+      originalName: (this.documentForm.get('originalName')?.value || '').trim() || this.fileData?.name,
+      hostOrganizer: this.documentForm.get('hostOrganizer').value,
+      eventDates: this.documentForm.get('eventDates').value,
+      venue: this.documentForm.get('venue').value,
     };
     
     this.sub$.sink = this.documentService

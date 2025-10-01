@@ -22,7 +22,8 @@ class Documents extends Model
 
     protected $fillable = [
         'categoryId', 'assignedToUserId', 'documentType', 'fileSize', 'mimeType', 'isTaskDocument',
-        'name', 'description', 'url', 'createdBy', 'modifiedBy', 'isDeleted', 'location', 'isPermanentDelete'
+        'name', 'description', 'url', 'createdBy', 'modifiedBy', 'isDeleted', 'location', 'isPermanentDelete',
+        'hostOrganizer', 'eventDates', 'venue'
     ];
 
     protected $casts = [

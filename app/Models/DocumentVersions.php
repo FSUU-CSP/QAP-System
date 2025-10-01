@@ -22,7 +22,8 @@ class DocumentVersions extends Model
 
     protected $fillable = [
         'documentId', 'url', 'createdBy',
-        'modifiedBy', 'isDeleted', 'location'
+        'modifiedBy', 'isDeleted', 'location', 'originalName',
+        'hostOrganizer', 'eventDates', 'venue'
     ];
 
     public function users()
