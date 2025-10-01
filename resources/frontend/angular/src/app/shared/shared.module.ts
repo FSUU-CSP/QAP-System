@@ -13,6 +13,7 @@ import { PdfViewerComponent } from './pdf-viewer/pdf-viewer.component';
 import { TextPreviewComponent } from './text-preview/text-preview.component';
 import { AudioPreviewComponent } from './audio-preview/audio-preview.component';
 import { VideoPreviewComponent } from './video-preview/video-preview.component';
+import { DocumentMetadataModalComponent } from './document-metadata-modal/document-metadata-modal.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
@@ -29,6 +30,7 @@ import { NoPreviewAvailableComponent } from './no-preview-available/no-preview-a
     OfficeViewerComponent,
     AudioPreviewComponent,
     VideoPreviewComponent,
+    DocumentMetadataModalComponent,
     NoPreviewAvailableComponent,
   ],
   imports: [

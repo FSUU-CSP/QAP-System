@@ -15,6 +15,7 @@
   <app-text-preview [document]="currentDoc" *ngSwitchCase="'text'"></app-text-preview>
   <app-audio-preview [document]="currentDoc" *ngSwitchCase="'audio'"></app-audio-preview>
   <app-video-preview [document]="currentDoc" *ngSwitchCase="'video'"></app-video-preview>
+  <app-document-metadata-modal [document]="currentDoc" *ngSwitchCase="'metadata'"></app-document-metadata-modal>
   <app-no-preview-available [document]="currentDoc" [isDownloadFlag]="isDownloadFlag" *ngSwitchDefault></app-no-preview-available>
 </ng-container>
 <div class="loading-shade" *ngIf="isLoading">

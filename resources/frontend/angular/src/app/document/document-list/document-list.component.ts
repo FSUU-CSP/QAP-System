@@ -431,11 +431,11 @@ export class DocumentListComponent
               const urls = latestVersion.url.split('.');
               const extension = urls[1];
               const documentView: DocumentView = {
-                documentId: latestVersion.id,
-                name: latestVersion.originalName || first.name,
-                extension: extension,
+                documentId: first.id,
+                name: first.name,
+                extension: 'metadata',
                 isRestricted: first.isAllowDownload,
-                isVersion: true,
+                isVersion: false,
                 id: first.id,
                 isFromPreview: true,
               };

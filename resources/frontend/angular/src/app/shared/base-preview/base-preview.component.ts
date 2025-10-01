@@ -59,13 +59,20 @@ export class BasePreviewComponent extends BaseComponent implements OnInit {
   onDocumentView(document: DocumentView) {
     this.currentDoc = this.clonerService.deepClone<DocumentView>(document);
     this.showFirstPageOnly = (document as any).showFirstPageOnly || false;
-    const allowExtesions = environment.allowExtesions;
-    const allowTypeExtenstion = allowExtesions.find((c) =>
-      c.extentions.find(
-        (ext) => ext.toLowerCase() === document.extension.toLowerCase()
-      )
-    );
-    this.type = allowTypeExtenstion ? allowTypeExtenstion.type : '';
+    
+    // Handle metadata type specifically
+    if (document.extension === 'metadata') {
+      this.type = 'metadata';
+    } else {
+      const allowExtesions = environment.allowExtesions;
+      const allowTypeExtenstion = allowExtesions.find((c) =>
+        c.extentions.find(
+          (ext) => ext.toLowerCase() === document.extension.toLowerCase()
+        )
+      );
+      this.type = allowTypeExtenstion ? allowTypeExtenstion.type : '';
+    }
+    
     this.getIsDownloadFlag(document);
     this.addDocumentTrail(
       document.isVersion ? document.id : document.documentId,

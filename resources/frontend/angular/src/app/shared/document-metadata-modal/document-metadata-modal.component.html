@@ -1,0 +1,115 @@
+<div class="document-metadata-modal">
+  <div class="modal-header">
+    <h2 class="modal-title">{{document.name}}'s Submissions</h2>
+  </div>
+
+  <div class="modal-content" *ngIf="!isLoading">
+    <div class="table-container">
+      <table class="metadata-table">
+        <thead>
+          <tr class="table-header">
+            <th class="file-column">File</th>
+            <th class="host-column">Host/Organizer</th>
+            <th class="date-column">Date/s of Training</th>
+            <th class="venue-column">Venue</th>
+            <th class="added-by-column">Added By</th>
+            <th class="actions-column">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let version of documentVersions; let i = index" 
+              class="data-row">
+            <td class="file-cell">
+              <a href="#" 
+                 (click)="downloadDocument(version); $event.preventDefault()" 
+                 (mouseenter)="onVersionHover(version)"
+                 (mouseleave)="onVersionLeave()"
+                 class="file-link">
+                {{getDisplayName(version)}}
+              </a>
+            </td>
+            <td class="host-cell">{{version.hostOrganizer || '-'}}</td>
+            <td class="date-cell">{{version.eventDates || '-'}}</td>
+            <td class="venue-cell">{{version.venue || '-'}}</td>
+            <td class="added-by-cell">Added By {{version.createdByUser}}</td>
+            <td class="actions-cell">
+              <span class="action-icon" title="View">
+                <i class="fas fa-eye"></i>
+              </span>
+              <span class="action-icon" title="Download">
+                <i class="fas fa-download"></i>
+              </span>
+              <span class="action-icon" title="Comment">
+                <i class="fas fa-comment"></i>
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Hover Preview Box -->
+    <div class="preview-box" 
+         *ngIf="hoveredVersion" 
+         [class.show]="hoveredVersion"
+         (mouseenter)="onVersionHover(hoveredVersion)"
+         (mouseleave)="onVersionLeave()">
+      <div class="preview-header">
+        <h4>{{getDisplayName(hoveredVersion)}}</h4>
+        <button class="close-preview" (click)="onVersionLeave()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="preview-content">
+        <!-- Loading State -->
+        <div *ngIf="isPreviewLoading" class="loading-preview">
+          <i class="fas fa-spinner fa-spin"></i>
+          <p>Loading preview...</p>
+        </div>
+        
+        <!-- Preview Content -->
+        <div *ngIf="!isPreviewLoading && previewUrl" class="preview-container">
+          <!-- Image Preview -->
+          <img *ngIf="hoveredVersion && isImageFile(hoveredVersion)" 
+               [src]="previewUrl" 
+               class="preview-image"
+               alt="Document preview">
+          
+          <!-- PDF Preview -->
+          <iframe *ngIf="hoveredVersion && isPdfFile(hoveredVersion)"
+                  [src]="previewUrl" 
+                  width="100%" 
+                  height="400px"
+                  frameborder="0">
+          </iframe>
+          
+          <!-- Other file types -->
+          <div *ngIf="hoveredVersion && !isImageFile(hoveredVersion) && !isPdfFile(hoveredVersion)" 
+               class="no-preview-message">
+            <i class="fas fa-file-alt"></i>
+            <p>Preview not available for this file type</p>
+            <p>{{getDisplayName(hoveredVersion)}}</p>
+          </div>
+        </div>
+        
+        <!-- No Preview State -->
+        <div *ngIf="!isPreviewLoading && !previewUrl && hoveredVersion" class="no-preview-message">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>Failed to load preview</p>
+          <p>{{getDisplayName(hoveredVersion)}}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="loading-spinner">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Loading document information...</p>
+    </div>
+  </div>
+
+  <div class="no-data-container" *ngIf="!isLoading && documentVersions.length === 0">
+    <p>No training records found for this document.</p>
+  </div>
+</div>
