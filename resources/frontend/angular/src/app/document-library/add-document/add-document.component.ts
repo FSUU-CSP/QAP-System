@@ -172,6 +172,12 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
         endDate: [''],
         isAllowDownload: new UntypedFormControl(false),
       }),
+      departmentPermissionForm: this.fb.group({
+        isTimeBound: new UntypedFormControl(false),
+        startDate: [''],
+        endDate: [''],
+        isAllowDownload: new UntypedFormControl(false),
+      }),
     });
     this.companyProfileSubscription();
   }
@@ -198,6 +204,10 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
 
   get userPermissionFormGroup() {
     return this.documentForm.get('userPermissionForm') as FormGroup;
+  }
+
+  get departmentPermissionFormGroup() {
+    return this.documentForm.get('departmentPermissionForm') as FormGroup;
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -321,7 +331,7 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
             documentId: '',
             departmentId: dep.id,
           },
-          this.rolePermissionFormGroup.value // reuse time/download flags
+          this.departmentPermissionFormGroup.value
         );
       });
     }
@@ -384,6 +394,22 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
       this.userPermissionFormGroup.get('startDate').updateValueAndValidity();
       this.userPermissionFormGroup.get('endDate').clearValidators();
       this.userPermissionFormGroup.get('endDate').updateValueAndValidity();
+    }
+  }
+
+  departmentTimeBoundChange(event: MatCheckboxChange) {
+    if (event.checked) {
+      this.departmentPermissionFormGroup
+        .get('startDate')
+        .setValidators([Validators.required]);
+      this.departmentPermissionFormGroup
+        .get('endDate')
+        .setValidators([Validators.required]);
+    } else {
+      this.departmentPermissionFormGroup.get('startDate').clearValidators();
+      this.departmentPermissionFormGroup.get('startDate').updateValueAndValidity();
+      this.departmentPermissionFormGroup.get('endDate').clearValidators();
+      this.departmentPermissionFormGroup.get('endDate').updateValueAndValidity();
     }
   }
 }

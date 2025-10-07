@@ -42,7 +42,7 @@
               </div>
               <div class="col-md-3">
                 <label class="form-label">{{'SELECT_CATEGORY' | translate}}</label>
-                <ng-select (change)="onCategoryChange($event)" placeholder="{{'SELECT_CATEGORY' | translate}}">
+                <ng-select #categorySelect (change)="onCategoryChange($event)" placeholder="{{'SELECT_CATEGORY' | translate}}">
                   <ng-option *ngFor="let category of allCategories" [value]="category.id">
                     <div class="country-item"
                     [ngStyle]="this.direction === 'rtl'? {'margin-right.px': category.deafLevel* 20} : {'margin-left.px': category.deafLevel* 20}"

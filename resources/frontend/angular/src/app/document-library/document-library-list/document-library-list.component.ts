@@ -68,6 +68,7 @@ export class DocumentLibraryListComponent
   ];
   isLoadingResults = true;
   documentResource: DocumentResource;
+  currentMetaTagValue = '';
   categories: Category[] = [];
   allCategories: Category[] = [];
   loading$: Observable<boolean>;
@@ -75,6 +76,7 @@ export class DocumentLibraryListComponent
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('input') input: ElementRef;
   @ViewChild('metatag') metatag: ElementRef;
+  @ViewChild('categorySelect') categorySelect: any;
   selection = new SelectionModel<DocumentInfo>(true, []);
   direction: Direction;
   
@@ -154,9 +156,16 @@ export class DocumentLibraryListComponent
         debounceTime(1000),
         distinctUntilChanged(),
         tap(() => {
+          this.currentMetaTagValue = this.metatag.nativeElement.value;
           this.paginator.pageIndex = 0;
           this.documentResource.skip = 0;
-          this.documentResource.metaTags = this.metatag.nativeElement.value;
+          this.documentResource.metaTags = this.currentMetaTagValue;
+          // Always include current category filter if one is selected
+          if (this.categorySelect && this.categorySelect.value) {
+            this.documentResource.categoryId = this.categorySelect.value;
+          } else {
+            this.documentResource.categoryId = '';
+          }
           this.dataSource.loadDocuments(this.documentResource);
         })
       )
@@ -164,13 +173,12 @@ export class DocumentLibraryListComponent
   }
 
   onCategoryChange(filtervalue: string) {
-    if (filtervalue) {
-      this.documentResource.categoryId = filtervalue;
-    } else {
-      this.documentResource.categoryId = '';
-    }
     this.documentResource.skip = 0;
     this.paginator.pageIndex = 0;
+    this.documentResource.categoryId = filtervalue || '';
+
+    // Always include current meta tag filter
+    this.documentResource.metaTags = this.currentMetaTagValue;
     this.dataSource.loadDocuments(this.documentResource);
   }
 

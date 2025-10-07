@@ -76,10 +76,12 @@ export class DocumentListComponent
   categories: Category[] = [];
   allCategories: Category[] = [];
   loading$: Observable<boolean>;
+  currentMetaTagValue = '';
   @ViewChild(MatPaginator) paginator: MatPaginator;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('input') input: ElementRef;
   @ViewChild('metatag') metatag: ElementRef;
+  @ViewChild('categorySelect') categorySelect: any;
 
   createdDate = new FormControl('');
   selection = new SelectionModel<DocumentInfo>(true, []);
@@ -187,16 +189,24 @@ export class DocumentListComponent
 
   // Enhanced search method
   searchDocuments(): void {
+    this.currentMetaTagValue = this.metatag.nativeElement.value;
     this.documentResource.skip = 0;
     this.documentResource.name = this.input.nativeElement.value;
-    this.documentResource.metaTags = this.metatag.nativeElement.value;
-    
+    this.documentResource.metaTags = this.currentMetaTagValue;
+
+    // Always include current category filter if one is selected
+    if (this.categorySelect && this.categorySelect.value) {
+      this.documentResource.categoryId = this.categorySelect.value;
+    } else {
+      this.documentResource.categoryId = '';
+    }
+
     if (this.createdDate.value) {
       this.documentResource.createDate = new Date(this.createdDate.value).toISOString();
     } else {
       this.documentResource.createDate = null;
     }
-    
+
     this.dataSource.loadDocuments(this.documentResource);
     this.selection.clear();
   }
@@ -204,7 +214,11 @@ export class DocumentListComponent
   // Enhanced category change handler
   onCategoryChange(categoryId: string): void {
     this.documentResource.skip = 0;
-    this.documentResource.categoryId = categoryId;
+    this.documentResource.categoryId = categoryId || '';
+
+    // Always include current meta tag filter
+    this.documentResource.metaTags = this.currentMetaTagValue;
+
     this.paginator.pageIndex = 0;
     this.dataSource.loadDocuments(this.documentResource);
     this.selection.clear();

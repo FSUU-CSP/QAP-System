@@ -10,8 +10,7 @@
 
   <!-- Bulk navigation controls -->
   <span class="bulk-nav" *ngIf="isBulkMode">
-    <i class="fas fa-chevron-left" (click)="previousDocument()" [class.disabled]="currentBulkIndex === 0"></i>
-    <i class="fas fa-chevron-right" (click)="nextDocument()" [class.disabled]="currentBulkIndex >= totalDocuments - 1"></i>
+    <!-- Navigation controls removed as requested -->
   </span>
 
   <span (click)="downloadDocument(currentDoc)" class="back-arrow" *ngIf="isDownloadFlag">

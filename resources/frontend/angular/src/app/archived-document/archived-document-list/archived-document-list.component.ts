@@ -63,10 +63,12 @@ export class ArchivedDocumentListComponent
   categories: Category[] = [];
   allCategories: Category[] = [];
   loading$: Observable<boolean>;
+  currentMetaTagValue = '';
   @ViewChild(MatPaginator) paginator: MatPaginator;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('input') input: ElementRef;
   @ViewChild('metatag') metatag: ElementRef;
+  @ViewChild('categorySelect') categorySelect: any;
 
   selection = new SelectionModel<DocumentInfo>(true, []);
   max = new Date();
@@ -133,9 +135,16 @@ export class ArchivedDocumentListComponent
         debounceTime(1000),
         distinctUntilChanged(),
         tap(() => {
+          this.currentMetaTagValue = this.metatag.nativeElement.value;
           this.paginator.pageIndex = 0;
           this.documentResource.skip = 0;
-          this.documentResource.metaTags = this.metatag.nativeElement.value;
+          this.documentResource.metaTags = this.currentMetaTagValue;
+          // Always include current category filter if one is selected
+          if (this.categorySelect && this.categorySelect.value) {
+            this.documentResource.categoryId = this.categorySelect.value;
+          } else {
+            this.documentResource.categoryId = '';
+          }
           this.dataSource.loadDocuments(this.documentResource);
         })
       )
@@ -143,13 +152,12 @@ export class ArchivedDocumentListComponent
   }
 
   onCategoryChange(filtervalue: MatSelectChange) {
-    if (filtervalue.value) {
-      this.documentResource.categoryId = filtervalue.value;
-    } else {
-      this.documentResource.categoryId = '';
-    }
     this.documentResource.skip = 0;
     this.paginator.pageIndex = 0;
+    this.documentResource.categoryId = filtervalue.value || '';
+
+    // Always include current meta tag filter
+    this.documentResource.metaTags = this.currentMetaTagValue;
     this.dataSource.loadDocuments(this.documentResource);
   }
 

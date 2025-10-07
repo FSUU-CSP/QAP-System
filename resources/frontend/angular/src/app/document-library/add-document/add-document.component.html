@@ -136,6 +136,40 @@
                       {{dep.name}}
                     </ng-option>
                   </ng-select>
+
+                  <ng-container *ngIf="documentForm.get('selectedDepartments').value?.length > 0"
+                    formGroupName="departmentPermissionForm">
+                    <div class="row">
+                      <mat-checkbox (change)="departmentTimeBoundChange($event)" color="primary"
+                        formControlName="isTimeBound">
+                        {{'SPACIFY_THE_PERIOD' | translate}}</mat-checkbox>
+                    </div>
+                    <div class="row" *ngIf="departmentPermissionFormGroup.get('isTimeBound').value">
+                      <div class="col-md-6">
+                        <input [min]="minDate" class="form-control" placeholder="{{'CHOOSE_A_START_DATE' | translate}}"
+                          formControlName="startDate" [owlDateTimeTrigger]="date1" [owlDateTime]="date1">
+                        <owl-date-time #date1></owl-date-time>
+                        <mat-error
+                          *ngIf="departmentPermissionFormGroup.get('startDate').touched && departmentPermissionFormGroup.get('startDate').hasError('required')">
+                          {{'START_DATE_IS_REQURED' | translate}}
+                        </mat-error>
+                      </div>
+                      <div class="col-md-6">
+                        <input [min]="departmentPermissionFormGroup.get('startDate').value" class="form-control"
+                          placeholder="{{'CHOOSE_A_END_DATE' | translate}}" formControlName="endDate"
+                          [owlDateTimeTrigger]="date2" [owlDateTime]="date2">
+                        <owl-date-time #date2></owl-date-time>
+                        <mat-error
+                          *ngIf="departmentPermissionFormGroup.get('startDate').touched && departmentPermissionFormGroup.get('endDate').hasError('required')">
+                          {{'END_DATE_IS_REQURED' | translate}}
+                        </mat-error>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <mat-checkbox color="primary" formControlName="isAllowDownload">{{'ALLOW_DOWNLOAD' |
+                        translate}}</mat-checkbox>
+                    </div>
+                  </ng-container>
                 </div>
                 <div class="col-md-6" *hasClaim="'ASSIGNED_DOCUMENTS_SHARE_DOCUMENT'">
                   <h6 class="vew-mail-header">{{'ASSIGN_SHARE_WITH_USERS' | translate}}</h6>

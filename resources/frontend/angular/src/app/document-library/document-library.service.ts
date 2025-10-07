@@ -26,11 +26,11 @@ export class DocumentLibraryService {
       .set('pageSize', resource.pageSize.toString())
       .set('skip', resource.skip.toString())
       .set('searchQuery', resource.searchQuery)
-      .set('categoryId', resource.categoryId)
       .set('name', resource.name)
       .set('metaTags', resource.metaTags)
       .set('location', resource.location)
-      .set('id', resource.id.toString());
+      .set('id', resource.id.toString())
+      .set('categoryId', resource.categoryId || '');
 
     return this.httpClient
       .get<DocumentInfo[]>(url, {

@@ -29,11 +29,11 @@ export class ArchiveDocumentService {
       .set('pageSize', resource.pageSize.toString())
       .set('skip', resource.skip.toString())
       .set('searchQuery', resource.searchQuery)
-      .set('categoryId', resource.categoryId)
       .set('name', resource.name)
       .set('metaTags', resource.metaTags)
       .set('id', resource.id.toString())
-      .set('location', resource.location);
+      .set('location', resource.location)
+      .set('categoryId', resource.categoryId || '');
 
     return this.httpClient
       .get<DocumentInfo[]>(url, {
