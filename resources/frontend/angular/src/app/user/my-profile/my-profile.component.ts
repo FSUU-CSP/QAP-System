@@ -731,8 +731,9 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             children: [
               new TextRun({
                 text: '________________________________________________________________________________',
-                size: 24,
-              }),
+                size: 48,
+                bold: true,
+              })
             ],
             alignment: AlignmentType.CENTER,
             spacing: { before: 0, after: 0 },
@@ -1132,6 +1133,29 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
 
 
+  // Helper function to format date for Word document (MM/DD/YYYY → Month Day, Year)
+  private formatDateForWord(dateString: string): string {
+    if (!dateString) return "";
+
+    try {
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return dateString; // Return original if invalid date
+
+      const months = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+
+      const month = months[date.getMonth()];
+      const day = date.getDate();
+      const year = date.getFullYear();
+
+      return `${month} ${day}, ${year}`;
+    } catch (error) {
+      return dateString; // Return original if formatting fails
+    }
+  }
+
   // Create personal data form using clean table structure with tabs and underlines
   private async createPersonalDataTable(formValue: any): Promise<Table> {
     // Attempt to resolve a 2x2in (192x192px) profile picture
@@ -1205,11 +1229,11 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 new Paragraph({
                   spacing: { after: 100 },
                   children: [
-                    new TextRun({ text: "Name", size: 22 }),
+                    new TextRun({ text: "Name:", size: 22 }),
                     new TextRun({ text: "\t\t\t\t" }),
                     new TextRun({
-                      text: formValue.name || "________________________________",
-                      underline: formValue.name ? {} : { type: "single" },
+                    text: formValue.name || "________________________________",
+                    bold: true,
                     }),
                   ],
                 }),
@@ -1219,7 +1243,12 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
               width: { size: 30, type: WidthType.PERCENTAGE },
               rowSpan: 7,
               children: photoParagraphs,
-              borders: {
+              borders: photoParagraphs.length === 1 ? {
+                top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+                bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+                left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+                right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+              } : {
                 top: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
                 bottom: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
                 left: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
@@ -1237,11 +1266,11 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 new Paragraph({
                   spacing: { after: 100 },
                   children: [
-                    new TextRun({ text: "Rank", size: 22 }),
+                    new TextRun({ text: "Rank:", size: 22 }),
                     new TextRun({ text: "\t\t\t\t" }),
                     new TextRun({
                       text: formValue.rank || "________________________________",
-                      underline: formValue.rank ? {} : { type: "single" },
+                      bold: true,
                     }),
                   ],
                 }),
@@ -1258,11 +1287,11 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 new Paragraph({
                   spacing: { after: 100 },
                   children: [
-                    new TextRun({ text: "Position", size: 22 }),
+                    new TextRun({ text: "Position:", size: 22 }),
                     new TextRun({ text: "\t\t\t" }),
                     new TextRun({
                       text: formValue.position || "________________________________",
-                      underline: formValue.position ? {} : { type: "single" },
+                      bold: true,
                     }),
                   ],
                 }),
@@ -1279,11 +1308,11 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 new Paragraph({
                   spacing: { after: 100 },
                   children: [
-                    new TextRun({ text: "Program/Office", size: 22 }),
-                    new TextRun({ text: "\t\t" }),
+                    new TextRun({ text: "Program/Office:", size: 22 }),
+                    new TextRun({ text: "\t" }),
                     new TextRun({
                       text: formValue.program_office || "________________________________",
-                      underline: formValue.program_office ? {} : { type: "single" },
+                      bold: true,
                     }),
                   ],
                 }),
@@ -1300,11 +1329,11 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 new Paragraph({
                   spacing: { after: 100 },
                   children: [
-                    new TextRun({ text: "Place of Birth", size: 22 }),
+                    new TextRun({ text: "Place of Birth:", size: 22 }),
                     new TextRun({ text: "\t\t" }),
                     new TextRun({
                       text: formValue.place_of_birth || "________________________________",
-                      underline: formValue.place_of_birth ? {} : { type: "single" },
+                      bold: true,
                     }),
                   ],
                 }),
@@ -1321,11 +1350,11 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 new Paragraph({
                   spacing: { after: 100 },
                   children: [
-                    new TextRun({ text: "Date of Birth", size: 22 }),
+                    new TextRun({ text: "Date of Birth:", size: 22 }),
                     new TextRun({ text: "\t\t" }),
                     new TextRun({
-                      text: formValue.date_of_birth || "________________________________",
-                      underline: formValue.date_of_birth ? {} : { type: "single" },
+                      text: this.formatDateForWord(formValue.date_of_birth) || "________________________________",
+                      bold: true,
                     }),
                   ],
                 }),
@@ -1334,40 +1363,30 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           ],
         }),
 
-         // Home Address row
+         // Home Address row (single cell with multiple lines)
         new TableRow({
           children: [
             new TableCell({
               children: [
                 new Paragraph({
-                  spacing: { after: 200 },
+                  spacing: { after: 100 },
                   children: [
-                    new TextRun({ text: "Home Address", size: 22 }),
+                    new TextRun({ text: "Home Address:", size: 22 }),
                     new TextRun({ text: "\t\t" }),
                     new TextRun({
                       text: formValue.home_address || "________________________________",
-                      underline: formValue.home_address ? {} : { type: "single" },
+                      bold: true,
                     }),
                   ],
                 }),
-              ],
-            }),
-          ],
-        }),
-
-         // Home Address row
-         new TableRow({
-          children: [
-            new TableCell({
-              children: [
                 new Paragraph({
                   spacing: { after: 200 },
                   children: [
                     new TextRun({ text: "", size: 22 }),
                     new TextRun({ text: "\t\t\t\t\t" }),
                     new TextRun({
-                      text: formValue.home_address || "________________________________",
-                      underline: formValue.home_address ? {} : { type: "single" },
+                      text: "________________________________",
+                      bold: true,
                     }),
                   ],
                 }),
@@ -1377,27 +1396,20 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         }),
         
 
-        // Telephone and Cellphone row
+        // Telephone row
         new TableRow({
           children: [
             new TableCell({
-              columnSpan: 2,
+              columnSpan: 4,
               children: [
                 new Paragraph({
                   spacing: { after: 100 },
                   children: [
-                    new TextRun({ text: "Telephone #", size: 22 }),
+                    new TextRun({ text: "Telephone #:", size: 22 }),
                     new TextRun({ text: "\t\t" }),
                     new TextRun({
                       text: formValue.telephone || "_____________________",
-                      underline: formValue.telephone ? {} : { type: "single" },
-                    }),
-                    new TextRun({ text: "\t\t\t\t" }),
-                    new TextRun({ text: "Cellphone #", size: 22 }),
-                    new TextRun({ text: "\t\t" }),
-                    new TextRun({
-                      text: formValue.phone_number || "_____________________",
-                      underline: formValue.phone_number ? {} : { type: "single" },
+                      bold: true,
                     }),
                   ],
                 }),
@@ -1406,27 +1418,64 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           ],
         }),
 
-        // Email and Civil Status row
+        // Cellphone row
         new TableRow({
           children: [
             new TableCell({
-              columnSpan: 2,
+              columnSpan: 4,
               children: [
                 new Paragraph({
                   spacing: { after: 100 },
                   children: [
-                    new TextRun({ text: "Email Address", size: 22 }),
+                    new TextRun({ text: "Cellphone #:", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: formValue.phone_number || "_____________________",
+                      bold: true,
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Email Address row
+        new TableRow({
+          children: [
+            new TableCell({
+              columnSpan: 4,
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Email Address:", size: 22 }),
                     new TextRun({ text: "\t\t" }),
                     new TextRun({
                       text: formValue.email || "_____________________",
-                      underline: formValue.email ? {} : { type: "single" },
+                      bold: true,
                     }),
-                    new TextRun({ text: "\t\t\t\t" }),
-                    new TextRun({ text: "Civil Status", size: 22 }),
-                    new TextRun({ text: "\t\t" }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Civil Status row
+        new TableRow({
+          children: [
+            new TableCell({
+              columnSpan: 4,
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Civil Status:", size: 22 }),
+                    new TextRun({ text: "\t\t\t" }),
                     new TextRun({
                       text: formValue.civil_status || "_____________________",
-                      underline: formValue.civil_status ? {} : { type: "single" },
+                      bold: true,
                     }),
                   ],
                 }),
