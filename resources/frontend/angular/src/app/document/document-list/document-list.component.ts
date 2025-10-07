@@ -34,6 +34,7 @@ import { debounceTime, distinctUntilChanged, tap } from 'rxjs/operators';
 import { BaseComponent } from 'src/app/base.component';
 import { DocumentCommentComponent } from '../document-comment/document-comment.component';
 import { DocumentEditComponent } from '../document-edit/document-edit.component';
+import { DocumentMetadataModalComponent } from '@shared/document-metadata-modal/document-metadata-modal.component';
 import { DocumentPermissionListComponent } from '../document-permission/document-permission-list/document-permission-list.component';
 import { DocumentPermissionMultipleComponent } from '../document-permission/document-permission-multiple/document-permission-multiple.component';
 import { DocumentReminderComponent } from '../document-reminder/document-reminder.component';
@@ -416,27 +417,27 @@ export class DocumentListComponent
   }
 
   onViewSelectedDocument() {
-    const first = this.selection.selected && this.selection.selected.length > 0
-      ? this.selection.selected[0]
-      : null;
-    if (first) {
-      // Get the latest version of the document instead of the parent
-      this.sub$.sink = this.commonService.getDocumentVersions(first.id).subscribe(
+    const selectedDocuments = this.selection.selected;
+
+    if (selectedDocuments.length === 0) return;
+
+    if (selectedDocuments.length === 1) {
+      // Single document - use original preview logic
+      const document = selectedDocuments[0];
+      this.sub$.sink = this.commonService.getDocumentVersions(document.id).subscribe(
         (versions: DocumentVersion[]) => {
           if (versions && versions.length > 0) {
             // Find the latest version (not the current version)
             const latestVersion = versions.find(v => !v.isCurrentVersion) || versions[0];
             if (latestVersion) {
               // Create a document view for the version
-              const urls = latestVersion.url.split('.');
-              const extension = urls[1];
               const documentView: DocumentView = {
-                documentId: first.id,
-                name: first.name,
+                documentId: document.id,
+                name: document.name,
                 extension: 'metadata',
-                isRestricted: first.isAllowDownload,
+                isRestricted: document.isAllowDownload,
                 isVersion: false,
-                id: first.id,
+                id: document.id,
                 isFromPreview: true,
               };
               this.overlay.open(BasePreviewComponent, {
@@ -448,15 +449,35 @@ export class DocumentListComponent
             }
           } else {
             // No versions found, fall back to parent document
-            this.onDocumentView(first);
+            console.log('No versions found for document, falling back to regular preview');
+            this.onDocumentView(document);
           }
         },
         (error) => {
           console.error('Error loading document versions:', error);
           // Fall back to parent document on error
-          this.onDocumentView(first);
+          this.onDocumentView(selectedDocuments[0]);
         }
       );
+    } else {
+      // Multiple documents - use bulk preview mode in overlay
+      const documentViews: DocumentView[] = selectedDocuments.map(doc => ({
+        documentId: doc.id,
+        name: doc.name,
+        extension: 'metadata',
+        isRestricted: doc.isAllowDownload,
+        isVersion: false,
+        id: doc.id,
+        isFromPreview: true,
+      }));
+
+      // Use BasePreviewComponent with bulk data
+      this.overlay.open(BasePreviewComponent, {
+        position: 'center',
+        origin: 'global',
+        panelClass: ['file-preview-overlay-container', 'white-background'],
+        data: { documents: documentViews, isBulkMode: true },
+      });
     }
   }
 

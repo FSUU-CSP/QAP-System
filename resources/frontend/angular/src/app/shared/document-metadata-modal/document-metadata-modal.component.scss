@@ -47,27 +47,33 @@
 }
 
 .file-column {
-  width: 25%;
+  width: 30%;
 }
 
 .host-column {
-  width: 25%;
+  width: 30%;
 }
 
 .date-column {
-  width: 15%;
+  width: 20%;
 }
 
 .venue-column {
-  width: 15%;
+  width: 20%;
 }
 
-.added-by-column {
-  width: 12%;
+.user-header-row {
+  background-color: #e3f2fd;
+  border-top: 2px solid #1976d2;
+  border-bottom: 1px solid #1976d2;
 }
 
-.actions-column {
-  width: 8%;
+.user-name-cell {
+  padding: 15px 12px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #333;
+  text-align: left;
 }
 
 .data-row {
@@ -113,24 +119,6 @@
   color: #555;
 }
 
-.added-by-cell {
-  color: #666;
-  font-size: 12px;
-}
-
-.actions-cell {
-  text-align: center;
-}
-
-.action-icon {
-  margin: 0 5px;
-  cursor: pointer;
-  color: #1976d2;
-}
-
-.action-icon:hover {
-  color: #0d47a1;
-}
 
 /* Preview Box Styles */
 .preview-box {

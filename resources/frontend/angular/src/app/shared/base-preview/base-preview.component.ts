@@ -14,6 +14,12 @@ import { OverlayPanel } from '@shared/overlay-panel/overlay-panel.service';
 import { ToastrService } from 'ngx-toastr';
 import { BaseComponent } from 'src/app/base.component';
 
+interface BulkPreviewData {
+  documents?: DocumentView[];
+  isBulkMode?: boolean;
+  [key: string]: any;
+}
+
 @Component({
   selector: 'app-base-preview',
   templateUrl: './base-preview.component.html',
@@ -27,10 +33,15 @@ export class BasePreviewComponent extends BaseComponent implements OnInit {
   direction: Direction;
   showFirstPageOnly = false;
 
+  // Bulk mode properties
+  isBulkMode = false;
+  bulkDocuments: DocumentView[] = [];
+  currentBulkIndex = 0;
+
   constructor(
     public overlay: OverlayPanel,
     private commonService: CommonService,
-    @Inject(OVERLAY_PANEL_DATA) public data: DocumentView,
+    @Inject(OVERLAY_PANEL_DATA) public data: DocumentView | BulkPreviewData,
     private clonerService: ClonerService,
     private overlayRef: OverlayPanelRef,
     private toastrService: ToastrService,
@@ -40,7 +51,12 @@ export class BasePreviewComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.onDocumentView(this.data);
+    // Handle both single document and bulk data
+    if (this.isBulkData(this.data)) {
+      this.initializeBulkMode(this.data);
+    } else {
+      this.onDocumentView(this.data as DocumentView);
+    }
     this.getLangDir();
   }
 
@@ -50,6 +66,44 @@ export class BasePreviewComponent extends BaseComponent implements OnInit {
         this.direction = c;
       }
     );
+  }
+
+  private isBulkData(data: DocumentView | BulkPreviewData): data is BulkPreviewData {
+    return !!(data as BulkPreviewData).documents && !!(data as BulkPreviewData).isBulkMode;
+  }
+
+  private initializeBulkMode(data: BulkPreviewData) {
+    this.isBulkMode = true;
+    this.bulkDocuments = data.documents || [];
+    if (this.bulkDocuments.length > 0) {
+      this.currentDoc = this.bulkDocuments[0];
+      this.onDocumentView(this.currentDoc);
+    }
+  }
+
+  // Navigation methods for bulk mode
+  nextDocument() {
+    if (this.isBulkMode && this.currentBulkIndex < this.bulkDocuments.length - 1) {
+      this.currentBulkIndex++;
+      this.currentDoc = this.bulkDocuments[this.currentBulkIndex];
+      this.onDocumentView(this.currentDoc);
+    }
+  }
+
+  previousDocument() {
+    if (this.isBulkMode && this.currentBulkIndex > 0) {
+      this.currentBulkIndex--;
+      this.currentDoc = this.bulkDocuments[this.currentBulkIndex];
+      this.onDocumentView(this.currentDoc);
+    }
+  }
+
+  get currentDocumentIndex(): number {
+    return this.currentBulkIndex + 1;
+  }
+
+  get totalDocuments(): number {
+    return this.bulkDocuments.length;
   }
 
   closeToolbar() {
