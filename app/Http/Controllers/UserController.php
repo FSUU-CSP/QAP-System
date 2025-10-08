@@ -298,6 +298,9 @@ class UserController extends Controller
                 'qualifications' => $profile->qualifications ?? [],
                 'teaching_fsuu' => $profile->teaching_fsuu ?? [],
                 'teaching_outside' => $profile->teaching_outside ?? [],
+                'undergraduate_degree_hyperlink' => $profile->undergraduate_degree_hyperlink,
+                'graduate_degree_hyperlink' => $profile->graduate_degree_hyperlink,
+                'post_graduate_degree_hyperlink' => $profile->post_graduate_degree_hyperlink,
                 'created_at' => $profile->created_at,
                 'updated_at' => $profile->updated_at,
             ];
@@ -488,6 +491,17 @@ class UserController extends Controller
             // Additional fields
             if ($request->has('additional_notes')) {
                 $profile->additional_notes = $request->input('additional_notes');
+            }
+
+            // Hyperlink settings
+            if ($request->has('undergraduate_degree_hyperlink')) {
+                $profile->undergraduate_degree_hyperlink = $request->input('undergraduate_degree_hyperlink');
+            }
+            if ($request->has('graduate_degree_hyperlink')) {
+                $profile->graduate_degree_hyperlink = $request->input('graduate_degree_hyperlink');
+            }
+            if ($request->has('post_graduate_degree_hyperlink')) {
+                $profile->post_graduate_degree_hyperlink = $request->input('post_graduate_degree_hyperlink');
             }
             
             // Handle JSON fields

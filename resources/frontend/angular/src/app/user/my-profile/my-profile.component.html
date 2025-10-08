@@ -182,7 +182,18 @@
                 <div class="col-md-6">
                   <div class="form-group underline-group">
                     <label>i. Degree</label>
-                    <input formControlName="undergraduate_degree" class="form-control underline-input" type="text" placeholder="">
+                    <div class="d-flex align-items-center">
+                      <input formControlName="undergraduate_degree" class="form-control underline-input flex-grow-1" type="text" placeholder="">
+                      <div class="ml-3 d-flex align-items-center">
+                        <button
+                          type="button"
+                          class="btn btn-outline-primary btn-sm"
+                          (click)="openHyperlinkModal('undergraduate_degree')"
+                          [disabled]="!extendedUserForm.get('undergraduate_degree').value">
+                          <i class="fas fa-link"></i> {{hasUndergraduateHyperlink() ? 'Edit Link' : 'Add Link'}}
+                        </button>
+                      </div>
+                    </div>
                   </div>
                   <div class="form-group underline-group">
                     <label>ii. Major/minor</label>
@@ -217,7 +228,18 @@
                 <div class="col-md-6">
                   <div class="form-group underline-group">
                     <label>i. Degree</label>
-                    <input formControlName="graduate_degree" class="form-control underline-input" type="text" placeholder="">
+                    <div class="d-flex align-items-center">
+                      <input formControlName="graduate_degree" class="form-control underline-input flex-grow-1" type="text" placeholder="">
+                      <div class="ml-3 d-flex align-items-center">
+                        <button
+                          type="button"
+                          class="btn btn-outline-primary btn-sm"
+                          (click)="openHyperlinkModal('graduate_degree')"
+                          [disabled]="!extendedUserForm.get('graduate_degree').value">
+                          <i class="fas fa-link"></i> {{hasGraduateHyperlink() ? 'Edit Link' : 'Add Link'}}
+                        </button>
+                      </div>
+                    </div>
                   </div>
                   <div class="form-group underline-group">
                     <label>ii. Major/minor</label>
@@ -252,7 +274,18 @@
                 <div class="col-md-6">
                   <div class="form-group underline-group">
                     <label>i. Degree</label>
-                    <input formControlName="post_graduate_degree" class="form-control underline-input" type="text" placeholder="">
+                    <div class="d-flex align-items-center">
+                      <input formControlName="post_graduate_degree" class="form-control underline-input flex-grow-1" type="text" placeholder="">
+                      <div class="ml-3 d-flex align-items-center">
+                        <button
+                          type="button"
+                          class="btn btn-outline-primary btn-sm"
+                          (click)="openHyperlinkModal('post_graduate_degree')"
+                          [disabled]="!extendedUserForm.get('post_graduate_degree').value">
+                          <i class="fas fa-link"></i> {{hasPostGraduateHyperlink() ? 'Edit Link' : 'Add Link'}}
+                        </button>
+                      </div>
+                    </div>
                   </div>
                   <div class="form-group underline-group">
                     <label>ii. Major/minor</label>
@@ -279,6 +312,7 @@
                 </div>
               </div>
             </div>
+
           </form>
         </div>
       </div>

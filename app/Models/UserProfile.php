@@ -50,6 +50,10 @@ class UserProfile extends Model
         'qualifications',
         'teaching_fsuu',
         'teaching_outside',
+        // Hyperlink settings
+        'undergraduate_degree_hyperlink',
+        'graduate_degree_hyperlink',
+        'post_graduate_degree_hyperlink',
     ];
 
     protected $casts = [
@@ -108,6 +112,9 @@ class UserProfile extends Model
             'qualifications' => $array['qualifications'] ?? [],
             'teaching_fsuu' => $array['teaching_fsuu'] ?? [],
             'teaching_outside' => $array['teaching_outside'] ?? [],
+            'undergraduate_degree_hyperlink' => $array['undergraduate_degree_hyperlink'] ?? null,
+            'graduate_degree_hyperlink' => $array['graduate_degree_hyperlink'] ?? null,
+            'post_graduate_degree_hyperlink' => $array['post_graduate_degree_hyperlink'] ?? null,
             'created_at' => $array['created_at'] ?? null,
             'updated_at' => $array['updated_at'] ?? null,
         ];

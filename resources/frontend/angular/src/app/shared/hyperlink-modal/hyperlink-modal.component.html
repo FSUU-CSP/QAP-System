@@ -1,0 +1,19 @@
+<div class="hyperlink-modal">
+  <h2 mat-dialog-title>{{data.title}}</h2>
+  <mat-dialog-content>
+    <div class="form-group">
+      <label for="hyperlink-url">Hyperlink URL:</label>
+      <input
+        id="hyperlink-url"
+        type="url"
+        class="form-control"
+        [(ngModel)]="url"
+        placeholder="https://example.com"
+        required>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">Cancel</button>
+    <button mat-button cdkFocusInitial [disabled]="!url.trim()" (click)="onOk()">OK</button>
+  </mat-dialog-actions>
+</div>

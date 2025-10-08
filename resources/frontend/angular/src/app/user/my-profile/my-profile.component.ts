@@ -17,6 +17,7 @@ import { ChangePasswordComponent } from '../change-password/change-password.comp
 import { UserService } from '../user.service';
 import { HttpClient } from '@angular/common/http';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { HyperlinkModalComponent } from '../../shared/hyperlink-modal/hyperlink-modal.component';
 
 // Import export libraries
 import jsPDF from 'jspdf';
@@ -45,6 +46,8 @@ import {
   LevelFormat,
   LevelSuffix,
   Tab,
+  PageBreak,
+  ExternalHyperlink,
 } from 'docx';
 
 @Component({
@@ -61,6 +64,11 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   selectedProfilePicture: File = null;
   isLoading: boolean = false;
   isExporting: boolean = false;
+  lastSavedHyperlinks = {
+    undergraduate_degree_hyperlink: '',
+    graduate_degree_hyperlink: '',
+    post_graduate_degree_hyperlink: ''
+  };
 
   constructor(
     private router: Router,
@@ -128,6 +136,10 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       post_graduate_year_graduated: [''],
       post_graduate_awards: [''],
       post_graduate_special_order: [''],
+      // Hyperlink settings
+      undergraduate_degree_hyperlink: [''],
+      graduate_degree_hyperlink: [''],
+      post_graduate_degree_hyperlink: [''],
       // Dynamic arrays for qualifications and teaching experience
       qualifications: this.fb.array([]),
       teaching_fsuu: this.fb.array([]),
@@ -152,6 +164,34 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
   get teachingOutsideArray() {
     return this.extendedUserForm.get('teaching_outside') as UntypedFormArray;
+  }
+
+  // Hyperlink getters for template
+  hasUndergraduateHyperlink(): boolean {
+    const value = this.extendedUserForm.get('undergraduate_degree_hyperlink')?.value;
+    return !!(value && value.trim());
+  }
+
+  hasGraduateHyperlink(): boolean {
+    const value = this.extendedUserForm.get('graduate_degree_hyperlink')?.value;
+    return !!(value && value.trim());
+  }
+
+  hasPostGraduateHyperlink(): boolean {
+    const value = this.extendedUserForm.get('post_graduate_degree_hyperlink')?.value;
+    return !!(value && value.trim());
+  }
+
+  getUndergraduateHyperlink(): string {
+    return this.extendedUserForm.get('undergraduate_degree_hyperlink')?.value || '';
+  }
+
+  getGraduateHyperlink(): string {
+    return this.extendedUserForm.get('graduate_degree_hyperlink')?.value || '';
+  }
+
+  getPostGraduateHyperlink(): string {
+    return this.extendedUserForm.get('post_graduate_degree_hyperlink')?.value || '';
   }
 
   // Add/remove qualification rows
@@ -258,9 +298,23 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             post_graduate_awards: profileData.post_graduate_awards || profileData.postGraduateAwards || '',
             post_graduate_special_order: profileData.post_graduate_special_order || profileData.postGraduateSpecialOrder || '',
             additional_notes: profileData.additional_notes || profileData.additionalNotes || '',
+            // Hyperlink settings - backend uses camelCase
+            undergraduate_degree_hyperlink: profileData.undergraduateDegreeHyperlink || '',
+            graduate_degree_hyperlink: profileData.graduateDegreeHyperlink || '',
+            post_graduate_degree_hyperlink: profileData.postGraduateDegreeHyperlink || '',
           });
 
           console.log('Form values after patchValue:', this.extendedUserForm.value);
+          console.log('Hyperlink data from backend:', {
+            undergraduateDegreeHyperlink: profileData.undergraduateDegreeHyperlink,
+            graduateDegreeHyperlink: profileData.graduateDegreeHyperlink,
+            postGraduateDegreeHyperlink: profileData.postGraduateDegreeHyperlink,
+          });
+
+          // Force change detection for hyperlink fields
+          setTimeout(() => {
+            this.extendedUserForm.updateValueAndValidity();
+          }, 0);
 
           // Handle form arrays separately
           // Clear existing arrays first
@@ -323,6 +377,13 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (profileData.profile_picture || profileData.profilePicture) {
             this.profilePictureUrl = profileData.profile_picture || profileData.profilePicture;
           }
+
+          // Store the loaded hyperlink values for comparison
+          this.lastSavedHyperlinks = {
+            undergraduate_degree_hyperlink: profileData.undergraduateDegreeHyperlink || '',
+            graduate_degree_hyperlink: profileData.graduateDegreeHyperlink || '',
+            post_graduate_degree_hyperlink: profileData.postGraduateDegreeHyperlink || ''
+          };
         } else {
           // If no profile exists, ensure form arrays have at least one row each
           this.qualificationsArray.clear();
@@ -399,7 +460,12 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     formData.append('post_graduate_year_graduated', formValue.post_graduate_year_graduated || '');
     formData.append('post_graduate_awards', formValue.post_graduate_awards || '');
     formData.append('post_graduate_special_order', formValue.post_graduate_special_order || '');
-    
+
+    // Hyperlink settings - backend expects snake_case
+    formData.append('undergraduate_degree_hyperlink', formValue.undergraduate_degree_hyperlink || '');
+    formData.append('graduate_degree_hyperlink', formValue.graduate_degree_hyperlink || '');
+    formData.append('post_graduate_degree_hyperlink', formValue.post_graduate_degree_hyperlink || '');
+
     // Qualifications and teaching experience
     formData.append('qualifications', JSON.stringify(formValue.qualifications || []));
     formData.append('teaching_fsuu', JSON.stringify(formValue.teaching_fsuu || []));
@@ -411,14 +477,38 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     }
     
     console.log('FormData prepared with form values:', formValue);
-    
+    console.log('Hyperlink values being sent:', {
+      undergraduate_degree_hyperlink: formValue.undergraduate_degree_hyperlink,
+      graduate_degree_hyperlink: formValue.graduate_degree_hyperlink,
+      post_graduate_degree_hyperlink: formValue.post_graduate_degree_hyperlink,
+    });
+
     this.isLoading = true;
     this.http.post<any>('user/profile', formData).subscribe({
       next: (response) => {
         console.log('Profile update response:', response);
         this.toastrService.success('Profile updated successfully');
         this.isLoading = false;
-        
+
+        // Update the last saved hyperlinks with current form values
+        const formValue = this.extendedUserForm.value;
+        this.lastSavedHyperlinks = {
+          undergraduate_degree_hyperlink: formValue.undergraduate_degree_hyperlink || '',
+          graduate_degree_hyperlink: formValue.graduate_degree_hyperlink || '',
+          post_graduate_degree_hyperlink: formValue.post_graduate_degree_hyperlink || ''
+        };
+
+        // Also update with backend response values for consistency
+        if (response.userProfile) {
+          this.lastSavedHyperlinks = {
+            undergraduate_degree_hyperlink: response.userProfile.undergraduateDegreeHyperlink || '',
+            graduate_degree_hyperlink: response.userProfile.graduateDegreeHyperlink || '',
+            post_graduate_degree_hyperlink: response.userProfile.postGraduateDegreeHyperlink || ''
+          };
+        }
+
+        // Form values are already updated via patchValue above
+
         // Reload the profile data to ensure form is populated
         console.log('Reloading profile data...');
         this.loadExtendedProfile();
@@ -431,10 +521,103 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     });
   }
 
+  // Auto-save before export if hyperlinks have been modified
+  private async saveBeforeExportIfNeeded(): Promise<void> {
+    const formValue = this.extendedUserForm.value;
+    const currentHyperlinks = {
+      undergraduate_degree_hyperlink: formValue.undergraduate_degree_hyperlink || '',
+      graduate_degree_hyperlink: formValue.graduate_degree_hyperlink || '',
+      post_graduate_degree_hyperlink: formValue.post_graduate_degree_hyperlink || ''
+    };
+
+    // Check if any hyperlinks have been modified
+    const hasUnsavedChanges =
+      currentHyperlinks.undergraduate_degree_hyperlink !== this.lastSavedHyperlinks.undergraduate_degree_hyperlink ||
+      currentHyperlinks.graduate_degree_hyperlink !== this.lastSavedHyperlinks.graduate_degree_hyperlink ||
+      currentHyperlinks.post_graduate_degree_hyperlink !== this.lastSavedHyperlinks.post_graduate_degree_hyperlink;
+
+    if (hasUnsavedChanges) {
+      console.log('Unsaved hyperlink changes detected, saving before export...');
+      return new Promise((resolve, reject) => {
+        // Create FormData for saving
+        const formData = new FormData();
+        const saveFormValue = this.extendedUserForm.value;
+
+        // Personal data
+        formData.append('name', saveFormValue.name || '');
+        formData.append('email', saveFormValue.email || '');
+        formData.append('phone_number', saveFormValue.phone_number || '');
+        formData.append('rank', saveFormValue.rank || '');
+        formData.append('position', saveFormValue.position || '');
+        formData.append('program_office', saveFormValue.program_office || '');
+        formData.append('place_of_birth', saveFormValue.place_of_birth || '');
+        formData.append('date_of_birth', saveFormValue.date_of_birth || '');
+        formData.append('home_address', saveFormValue.home_address || '');
+        formData.append('telephone', saveFormValue.telephone || '');
+        formData.append('civil_status', saveFormValue.civil_status || '');
+
+        // Academic degrees (including hyperlinks)
+        formData.append('undergraduate_degree', saveFormValue.undergraduate_degree || '');
+        formData.append('undergraduate_major_minor', saveFormValue.undergraduate_major_minor || '');
+        formData.append('undergraduate_school', saveFormValue.undergraduate_school || '');
+        formData.append('undergraduate_year_graduated', saveFormValue.undergraduate_year_graduated || '');
+        formData.append('undergraduate_awards', saveFormValue.undergraduate_awards || '');
+        formData.append('undergraduate_special_order', saveFormValue.undergraduate_special_order || '');
+        formData.append('undergraduate_degree_hyperlink', currentHyperlinks.undergraduate_degree_hyperlink);
+
+        formData.append('graduate_degree', saveFormValue.graduate_degree || '');
+        formData.append('graduate_major_minor', saveFormValue.graduate_major_minor || '');
+        formData.append('graduate_school', saveFormValue.graduate_school || '');
+        formData.append('graduate_year_graduated', saveFormValue.graduate_year_graduated || '');
+        formData.append('graduate_awards', saveFormValue.graduate_awards || '');
+        formData.append('graduate_special_order', saveFormValue.graduate_special_order || '');
+        formData.append('graduate_degree_hyperlink', currentHyperlinks.graduate_degree_hyperlink);
+
+        formData.append('post_graduate_degree', saveFormValue.post_graduate_degree || '');
+        formData.append('post_graduate_major_minor', saveFormValue.post_graduate_major_minor || '');
+        formData.append('post_graduate_school', saveFormValue.post_graduate_school || '');
+        formData.append('post_graduate_year_graduated', saveFormValue.post_graduate_year_graduated || '');
+        formData.append('post_graduate_awards', saveFormValue.post_graduate_awards || '');
+        formData.append('post_graduate_special_order', saveFormValue.post_graduate_special_order || '');
+        formData.append('post_graduate_degree_hyperlink', currentHyperlinks.post_graduate_degree_hyperlink);
+
+        // Qualifications and teaching experience
+        formData.append('qualifications', JSON.stringify(saveFormValue.qualifications || []));
+        formData.append('teaching_fsuu', JSON.stringify(saveFormValue.teaching_fsuu || []));
+        formData.append('teaching_outside', JSON.stringify(saveFormValue.teaching_outside || []));
+        formData.append('additional_notes', saveFormValue.additional_notes || '');
+
+        if (this.selectedProfilePicture) {
+          formData.append('profile_picture', this.selectedProfilePicture);
+        }
+
+        this.http.post<any>('user/profile', formData).subscribe({
+          next: (response) => {
+            console.log('Auto-saved hyperlinks before export');
+            // Update the last saved hyperlinks
+            this.lastSavedHyperlinks = { ...currentHyperlinks };
+            resolve();
+          },
+          error: (error) => {
+            console.error('Error auto-saving before export:', error);
+            this.toastrService.error('Error saving hyperlinks before export');
+            reject(error);
+          }
+        });
+      });
+    } else {
+      // No unsaved changes, resolve immediately
+      return Promise.resolve();
+    }
+  }
+
   // Export functionality
   async exportToPDF() {
     this.isExporting = true;
     try {
+      // Auto-save before export to ensure hyperlinks are persisted
+      await this.saveBeforeExportIfNeeded();
+
       const doc = new jsPDF({ unit: 'pt', format: 'a4' });
       let y = 48;
       
@@ -520,7 +703,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       y += 16;
       
       (formValue.qualifications || []).forEach((qual: any) => {
-        const text = `• ${qual.title || ''} - School: ${qual.school || ''} | Year/Date: ${qual.yearOrDate || ''}`;
+        const text = `â€¢ ${qual.title || ''} - School: ${qual.school || ''} | Year/Date: ${qual.yearOrDate || ''}`;
         const split = doc.splitTextToSize(text, 500);
         doc.text(split, 48, y);
         y += split.length * 14;
@@ -537,7 +720,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       y += 16;
       
       (formValue.teaching_fsuu || []).forEach((teaching: any) => {
-        const text = `• ${teaching.rank_position || ''} - ${teaching.institution || ''} | ${teaching.dates || ''} | ${teaching.years || ''} years`;
+        const text = `â€¢ ${teaching.rank_position || ''} - ${teaching.institution || ''} | ${teaching.dates || ''} | ${teaching.years || ''} years`;
         const split = doc.splitTextToSize(text, 500);
         doc.text(split, 48, y);
         y += split.length * 14;
@@ -548,7 +731,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       y += 16;
       
       (formValue.teaching_outside || []).forEach((teaching: any) => {
-        const text = `• ${teaching.rank_position || ''} - ${teaching.institution || ''} | ${teaching.dates || ''} | ${teaching.years || ''} years`;
+        const text = `â€¢ ${teaching.rank_position || ''} - ${teaching.institution || ''} | ${teaching.dates || ''} | ${teaching.years || ''} years`;
         const split = doc.splitTextToSize(text, 500);
         doc.text(split, 48, y);
         y += split.length * 14;
@@ -746,6 +929,9 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   async exportToWord() {
     this.isExporting = true;
     try {
+      // Auto-save before export to ensure hyperlinks are persisted
+      await this.saveBeforeExportIfNeeded();
+
       const formValue = this.extendedUserForm.value;
       
       // Create header with logo
@@ -856,6 +1042,12 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 yearGraduated: formValue.undergraduate_year_graduated,
                 awards: formValue.undergraduate_awards,
                 specialOrder: formValue.undergraduate_special_order,
+                hyperlink: formValue.undergraduate_degree_hyperlink || null,
+              }),
+              // Add spacing after undergraduate section
+              new Paragraph({
+                text: '',
+                spacing: { before: 200, after: 0 },
               }),
               ...this.createDegreeSection('b. Graduate Studies', {
                 degree: formValue.graduate_degree,
@@ -864,6 +1056,12 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 yearGraduated: formValue.graduate_year_graduated,
                 awards: formValue.graduate_awards,
                 specialOrder: formValue.graduate_special_order,
+                hyperlink: formValue.graduate_degree_hyperlink || null,
+              }),
+              // Add spacing after graduate studies section
+              new Paragraph({
+                text: '',
+                spacing: { before: 200, after: 0 },
               }),
               // Post Graduate Studies (short - 4 lines)
               ...this.createPostGraduateSection('c. Post Graduate Studies', {
@@ -871,17 +1069,35 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 majorMinor: formValue.post_graduate_major_minor,
                 school: formValue.post_graduate_school,
                 yearGraduated: formValue.post_graduate_year_graduated,
+                hyperlink: formValue.post_graduate_degree_hyperlink || null,
+              }),
+
+              // Add spacing before Other Qualifications
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 400 },
               }),
 
               // Other Qualifications Section (re-lettered back to 'd.')
-              new Paragraph({ 
+              new Paragraph({
                 children: [new TextRun({ text: 'd. Other Qualifications (Proficiency, Vocational, Technical, etc.)', font: 'Calibri', size: 22 })],
-                spacing: { before: 0, after: 0 },
+                spacing: { before: 0, after: 400, line: 360, lineRule: 'auto' },
+                alignment: AlignmentType.JUSTIFIED,
+                indent: { start: convertInchesToTwip(0.5) },
               }),
               this.createTableFromArray(
                 ['Title', 'School Attended', 'Year/Date'],
-                (formValue.qualifications || []).map((q: any) => [q.title || '', q.school || '', q.yearOrDate || ''])
+                (formValue.qualifications || []).map((q: any) => [q.title || '', q.school || '', q.yearOrDate || '']),
+                0.5
               ),
+
+             
+
+              // Add spacing after Other Qualifications table
+              new Paragraph({
+                text: '',
+                spacing: { before: 100, after: 0 },
+              }),
 
               // Educational and Professional Training Section (numbered)
               new Paragraph({
@@ -1131,9 +1347,64 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     });
   }
 
+  openHyperlinkModal(degreeType: string): void {
+    // Ensure form is loaded before accessing values
+    if (!this.extendedUserForm) {
+      console.error('Form not initialized yet');
+      return;
+    }
+
+    // Map degree type to form control name
+    let formControlName = '';
+    if (degreeType === 'undergraduate_degree') {
+      formControlName = 'undergraduate_degree_hyperlink';
+    } else if (degreeType === 'graduate_degree') {
+      formControlName = 'graduate_degree_hyperlink';
+    } else if (degreeType === 'post_graduate_degree') {
+      formControlName = 'post_graduate_degree_hyperlink';
+    }
+
+    const formControl = this.extendedUserForm.get(formControlName);
+    if (!formControl) {
+      console.error(`Form control ${formControlName} not found`);
+      return;
+    }
+
+    const currentUrl = formControl.value || '';
+    console.log(`Opening hyperlink modal for ${degreeType}`);
+    console.log(`Form control value:`, currentUrl);
+    console.log(`Form control object:`, formControl);
+    console.log(`All form values:`, this.extendedUserForm.value);
+
+    const dialogRef = this.dialog.open(HyperlinkModalComponent, {
+      width: '400px',
+      data: {
+        title: `Add Hyperlink for ${degreeType.replace('_', ' ').toUpperCase()}`,
+        currentUrl: currentUrl
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result !== null && result.trim()) {
+        // Update the hyperlink URL for this specific degree type
+        this.extendedUserForm.patchValue({
+          [formControlName]: result.trim()
+        });
+        console.log(`Updated ${formControlName} with:`, result.trim());
+      } else if (result === null) {
+        // User cancelled, do nothing
+      } else {
+        // Empty result, clear the hyperlink
+        this.extendedUserForm.patchValue({
+          [formControlName]: null
+        });
+      }
+    });
+  }
 
 
-  // Helper function to format date for Word document (MM/DD/YYYY → Month Day, Year)
+
+  // Helper function to format date for Word document (MM/DD/YYYY â†’ Month Day, Year)
   private formatDateForWord(dateString: string): string {
     if (!dateString) return "";
 
@@ -1489,6 +1760,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
   // Create degree section with Roman numerals and blank lines
   private createDegreeSection(title: string, degree: any) {
+    const hyperlink = degree.hyperlink;
     return [
       new Paragraph({ 
         children: [
@@ -1503,20 +1775,33 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         alignment: AlignmentType.JUSTIFIED,
         indent: { start: convertInchesToTwip(0.5) },
       }),
-      new Paragraph({ 
+      new Paragraph({
         children: [
-          new TextRun({ 
-            text: 'i. Degree: ', 
+          new TextRun({
+            text: 'i. Degree: ',
             bold: false,
             font: 'Calibri',
             size: 22, // 11pt
           }),
           new TextRun({ text: "\t\t\t\t" }),
-          new TextRun({ 
-            text: degree.degree || '_____________________________',
-            font: 'Calibri',
-            size: 22, // 11pt
-          })
+          ...(hyperlink && degree.degree ?
+            [new ExternalHyperlink({
+              children: [new TextRun({
+                text: degree.degree,
+                font: 'Calibri',
+                size: 22, // 11pt
+                bold: true,
+                color: '0000FF', // Blue color
+              })],
+              link: hyperlink,
+            })] :
+            [new TextRun({
+              text: degree.degree || '_____________________________',
+              font: 'Calibri',
+              size: 22, // 11pt
+              bold: true,
+            })]
+          )
         ],
         spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
         alignment: AlignmentType.JUSTIFIED,
@@ -1535,6 +1820,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             text: degree.majorMinor || '_____________________________',
             font: 'Calibri',
             size: 22, // 11pt
+            bold: true,
           })
         ],
         spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
@@ -1554,6 +1840,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             text: degree.school || '_____________________________',
             font: 'Calibri',
             size: 22, // 11pt
+            bold: true,
           })
         ],
         spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
@@ -1573,6 +1860,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             text: degree.yearGraduated || '_____________________________',
             font: 'Calibri',
             size: 22, // 11pt
+            bold: true,
           })
         ],
         spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
@@ -1592,6 +1880,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             text: degree.awards || '_____________________________',
             font: 'Calibri',
             size: 22, // 11pt
+            bold: true,
           })
         ],
         spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
@@ -1611,6 +1900,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             text: degree.specialOrder || '_____________________________',
             font: 'Calibri',
             size: 22, // 11pt
+            bold: true,
           })
         ],
         spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
@@ -1622,6 +1912,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
   // Create short post graduate section (degree, major/minor, school, year only)
   private createPostGraduateSection(title: string, degree: any) {
+    const hyperlink = degree.hyperlink;
     return [
       new Paragraph({ 
         children: [
@@ -1636,11 +1927,28 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         alignment: AlignmentType.JUSTIFIED,
         indent: { start: convertInchesToTwip(0.5) },
       }),
-      new Paragraph({ 
+      new Paragraph({
         children: [
           new TextRun({ text: 'i. Degree :', bold: false, font: 'Calibri', size: 22 }),
           new TextRun({ text: "\t\t\t\t" }),
-          new TextRun({ text: degree.degree || '_____________________________', font: 'Calibri', size: 22 })
+          ...(hyperlink && degree.degree ?
+            [new ExternalHyperlink({
+              children: [new TextRun({
+                text: degree.degree,
+                font: 'Calibri',
+                size: 22,
+                bold: true,
+                color: '0000FF', // Blue color
+              })],
+              link: hyperlink,
+            })] :
+            [new TextRun({
+              text: degree.degree || '_____________________________',
+              font: 'Calibri',
+              size: 22,
+              bold: true,
+            })]
+          )
         ],
         spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
         alignment: AlignmentType.JUSTIFIED,
@@ -1650,7 +1958,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         children: [
           new TextRun({ text: 'ii. Major/minor:', bold: false, font: 'Calibri', size: 22 }),
           new TextRun({ text: "\t\t\t" }),
-          new TextRun({ text: degree.majorMinor || '_____________________________', font: 'Calibri', size: 22 })
+          new TextRun({ text: degree.majorMinor || '_____________________________', font: 'Calibri', size: 22, bold: true })
         ],
         spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
         alignment: AlignmentType.JUSTIFIED,
@@ -1660,7 +1968,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         children: [
           new TextRun({ text: 'iii. School Attended:', bold: false, font: 'Calibri', size: 22 }),
           new TextRun({ text: "\t\t" }),
-          new TextRun({ text: degree.school || '_____________________________', font: 'Calibri', size: 22 })
+          new TextRun({ text: degree.school || '_____________________________', font: 'Calibri', size: 22, bold: true })
         ],
         spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
         alignment: AlignmentType.JUSTIFIED,
@@ -1670,7 +1978,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         children: [
           new TextRun({ text: 'iv. Year Graduated:', bold: false, font: 'Calibri', size: 22 }),
           new TextRun({ text: "\t\t" }),
-          new TextRun({ text: degree.yearGraduated || '_____________________________', font: 'Calibri', size: 22 })
+          new TextRun({ text: degree.yearGraduated || '_____________________________', font: 'Calibri', size: 22, bold: true })
         ],
         spacing: { before: 0, after: 0, line: 360 },
         alignment: AlignmentType.JUSTIFIED,
@@ -1680,7 +1988,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   // Create table with proper headers and empty rows for data entry
-  private createTableFromArray(headers: string[], rows: string[][]) {
+  private createTableFromArray(headers: string[], rows: string[][], indent?: number) {
     const headerRow = new TableRow({
       children: headers.map(h => new TableCell({
         width: { size: 100 / headers.length, type: WidthType.PERCENTAGE },
@@ -1737,9 +2045,12 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       : emptyRows;
 
     return new Table({
-      width: { size: 100, type: WidthType.PERCENTAGE },
+      width: { size: 93, type: WidthType.PERCENTAGE },
       rows: [headerRow, ...bodyRows],
-      margins: { top: 200, bottom: 400 },
+      indent: {
+        size: indent ? convertInchesToTwip(indent) : 0,
+        type: WidthType.DXA
+      },
       borders: {
         top: { style: BorderStyle.SINGLE, size: 1 },
         bottom: { style: BorderStyle.SINGLE, size: 1 },
