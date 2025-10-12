@@ -298,6 +298,21 @@ class UserController extends Controller
                 'qualifications' => $profile->qualifications ?? [],
                 'teaching_fsuu' => $profile->teaching_fsuu ?? [],
                 'teaching_outside' => $profile->teaching_outside ?? [],
+                'professional_experience' => $profile->professional_experience ?? [],
+                'examinations_passed' => $profile->examinations_passed ?? [],
+                'productive_scholarships' => $profile->productive_scholarships ?? [],
+                'seminars_training' => $profile->seminars_training ?? [],
+                'honors_awards' => $profile->honors_awards ?? [],
+                'professional_organizations' => $profile->professional_organizations ?? [],
+                'scholarship_activities' => $profile->scholarship_activities ?? [],
+                'paper_presentations' => $profile->paper_presentations ?? [],
+                'publications' => $profile->publications ?? [],
+                'community_on_campus' => $profile->community_on_campus ?? [],
+                'community_off_campus' => $profile->community_off_campus ?? [],
+                'subjects_taught' => $profile->subjects_taught ?? [],
+                'short_courses' => $profile->short_courses ?? [],
+                'semester' => $profile->semester,
+                'school_year' => $profile->school_year,
                 'undergraduate_degree_hyperlink' => $profile->undergraduate_degree_hyperlink,
                 'graduate_degree_hyperlink' => $profile->graduate_degree_hyperlink,
                 'post_graduate_degree_hyperlink' => $profile->post_graduate_degree_hyperlink,
@@ -545,6 +560,197 @@ class UserController extends Controller
                     \Log::error('Error processing teaching_outside: ' . $e->getMessage(), ['teaching_outside' => $request->input('teaching_outside')]);
                     $profile->teaching_outside = null;
                 }
+            }
+
+            // New JSON fields
+            if ($request->has('professional_experience')) {
+                try {
+                    $professionalExperience = $request->input('professional_experience');
+                    if (is_string($professionalExperience)) {
+                        $profile->professional_experience = json_decode($professionalExperience, true);
+                    } else {
+                        $profile->professional_experience = $professionalExperience;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing professional_experience: ' . $e->getMessage(), ['professional_experience' => $request->input('professional_experience')]);
+                    $profile->professional_experience = null;
+                }
+            }
+
+            if ($request->has('examinations_passed')) {
+                try {
+                    $examinationsPassed = $request->input('examinations_passed');
+                    if (is_string($examinationsPassed)) {
+                        $profile->examinations_passed = json_decode($examinationsPassed, true);
+                    } else {
+                        $profile->examinations_passed = $examinationsPassed;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing examinations_passed: ' . $e->getMessage(), ['examinations_passed' => $request->input('examinations_passed')]);
+                    $profile->examinations_passed = null;
+                }
+            }
+
+            if ($request->has('productive_scholarships')) {
+                try {
+                    $productiveScholarships = $request->input('productive_scholarships');
+                    if (is_string($productiveScholarships)) {
+                        $profile->productive_scholarships = json_decode($productiveScholarships, true);
+                    } else {
+                        $profile->productive_scholarships = $productiveScholarships;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing productive_scholarships: ' . $e->getMessage(), ['productive_scholarships' => $request->input('productive_scholarships')]);
+                    $profile->productive_scholarships = null;
+                }
+            }
+
+            if ($request->has('seminars_training')) {
+                try {
+                    $seminarsTraining = $request->input('seminars_training');
+                    if (is_string($seminarsTraining)) {
+                        $profile->seminars_training = json_decode($seminarsTraining, true);
+                    } else {
+                        $profile->seminars_training = $seminarsTraining;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing seminars_training: ' . $e->getMessage(), ['seminars_training' => $request->input('seminars_training')]);
+                    $profile->seminars_training = null;
+                }
+            }
+
+            if ($request->has('honors_awards')) {
+                try {
+                    $honorsAwards = $request->input('honors_awards');
+                    if (is_string($honorsAwards)) {
+                        $profile->honors_awards = json_decode($honorsAwards, true);
+                    } else {
+                        $profile->honors_awards = $honorsAwards;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing honors_awards: ' . $e->getMessage(), ['honors_awards' => $request->input('honors_awards')]);
+                    $profile->honors_awards = null;
+                }
+            }
+
+            if ($request->has('professional_organizations')) {
+                try {
+                    $professionalOrganizations = $request->input('professional_organizations');
+                    if (is_string($professionalOrganizations)) {
+                        $profile->professional_organizations = json_decode($professionalOrganizations, true);
+                    } else {
+                        $profile->professional_organizations = $professionalOrganizations;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing professional_organizations: ' . $e->getMessage(), ['professional_organizations' => $request->input('professional_organizations')]);
+                    $profile->professional_organizations = null;
+                }
+            }
+
+            if ($request->has('scholarship_activities')) {
+                try {
+                    $scholarshipActivities = $request->input('scholarship_activities');
+                    if (is_string($scholarshipActivities)) {
+                        $profile->scholarship_activities = json_decode($scholarshipActivities, true);
+                    } else {
+                        $profile->scholarship_activities = $scholarshipActivities;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing scholarship_activities: ' . $e->getMessage(), ['scholarship_activities' => $request->input('scholarship_activities')]);
+                    $profile->scholarship_activities = null;
+                }
+            }
+
+            if ($request->has('paper_presentations')) {
+                try {
+                    $paperPresentations = $request->input('paper_presentations');
+                    if (is_string($paperPresentations)) {
+                        $profile->paper_presentations = json_decode($paperPresentations, true);
+                    } else {
+                        $profile->paper_presentations = $paperPresentations;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing paper_presentations: ' . $e->getMessage(), ['paper_presentations' => $request->input('paper_presentations')]);
+                    $profile->paper_presentations = null;
+                }
+            }
+
+            if ($request->has('publications')) {
+                try {
+                    $publications = $request->input('publications');
+                    if (is_string($publications)) {
+                        $profile->publications = json_decode($publications, true);
+                    } else {
+                        $profile->publications = $publications;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing publications: ' . $e->getMessage(), ['publications' => $request->input('publications')]);
+                    $profile->publications = null;
+                }
+            }
+
+            if ($request->has('community_on_campus')) {
+                try {
+                    $communityOnCampus = $request->input('community_on_campus');
+                    if (is_string($communityOnCampus)) {
+                        $profile->community_on_campus = json_decode($communityOnCampus, true);
+                    } else {
+                        $profile->community_on_campus = $communityOnCampus;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing community_on_campus: ' . $e->getMessage(), ['community_on_campus' => $request->input('community_on_campus')]);
+                    $profile->community_on_campus = null;
+                }
+            }
+
+            if ($request->has('community_off_campus')) {
+                try {
+                    $communityOffCampus = $request->input('community_off_campus');
+                    if (is_string($communityOffCampus)) {
+                        $profile->community_off_campus = json_decode($communityOffCampus, true);
+                    } else {
+                        $profile->community_off_campus = $communityOffCampus;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing community_off_campus: ' . $e->getMessage(), ['community_off_campus' => $request->input('community_off_campus')]);
+                    $profile->community_off_campus = null;
+                }
+            }
+
+            if ($request->has('subjects_taught')) {
+                try {
+                    $subjectsTaught = $request->input('subjects_taught');
+                    if (is_string($subjectsTaught)) {
+                        $profile->subjects_taught = json_decode($subjectsTaught, true);
+                    } else {
+                        $profile->subjects_taught = $subjectsTaught;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing subjects_taught: ' . $e->getMessage(), ['subjects_taught' => $request->input('subjects_taught')]);
+                    $profile->subjects_taught = null;
+                }
+            }
+
+            if ($request->has('short_courses')) {
+                try {
+                    $shortCourses = $request->input('short_courses');
+                    if (is_string($shortCourses)) {
+                        $profile->short_courses = json_decode($shortCourses, true);
+                    } else {
+                        $profile->short_courses = $shortCourses;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Error processing short_courses: ' . $e->getMessage(), ['short_courses' => $request->input('short_courses')]);
+                    $profile->short_courses = null;
+                }
+            }
+
+            // Semester and School Year
+            if ($request->has('semester')) {
+                $profile->semester = $request->input('semester');
+            }
+            if ($request->has('school_year')) {
+                $profile->school_year = $request->input('school_year');
             }
             
             if ($request->hasFile('profile_picture')) {

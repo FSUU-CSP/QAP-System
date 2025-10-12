@@ -144,13 +144,55 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       qualifications: this.fb.array([]),
       teaching_fsuu: this.fb.array([]),
       teaching_outside: this.fb.array([]),
-      additional_notes: [''],
+      // Professional Experience
+      professional_experience: this.fb.array([]),
+      // Examinations
+      examinations_passed: this.fb.array([]),
+      // Productive Scholarships
+      productive_scholarships: this.fb.array([]),
+      // Seminars and Training
+      seminars_training: this.fb.array([]),
+      // Honors and Awards
+      honors_awards: this.fb.array([]),
+      // Professional Organizations
+      professional_organizations: this.fb.array([]),
+      // Scholarship Activities
+      scholarship_activities: this.fb.array([]),
+      // Paper Presentations
+      paper_presentations: this.fb.array([]),
+      // Publications
+      publications: this.fb.array([]),
+      // Community Involvement
+      community_on_campus: this.fb.array([]),
+      community_off_campus: this.fb.array([]),
+      // Subjects Taught
+      subjects_taught: this.fb.array([]),
+      // Semester and School Year
+      semester: [''],
+      school_year: [''],
+      // Short Courses
+      short_courses: this.fb.array([]),
     });
 
     // Initialize with default rows
     this.addQualificationRow();
     this.addTeachingFsuuRow();
     this.addTeachingOutsideRow();
+
+    // Initialize new form arrays with default rows
+    this.addProfessionalExperienceRow();
+    this.addExaminationPassedRow();
+    this.addProductiveScholarshipRow();
+    this.addSeminarTrainingRow();
+    this.addHonorAwardRow();
+    this.addProfessionalOrganizationRow();
+    this.addScholarshipActivityRow();
+    this.addPaperPresentationRow();
+    this.addPublicationRow();
+    this.addCommunityOnCampusRow();
+    this.addCommunityOffCampusRow();
+    this.addSubjectsTaughtRow();
+    this.addShortCourseRow();
   }
 
   // Form array getters
@@ -164,6 +206,70 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
   get teachingOutsideArray() {
     return this.extendedUserForm.get('teaching_outside') as UntypedFormArray;
+  }
+
+  // Professional Experience
+  get professionalExperienceArray() {
+    return this.extendedUserForm.get('professional_experience') as UntypedFormArray;
+  }
+
+  // Examinations Passed
+  get examinationsPassedArray() {
+    return this.extendedUserForm.get('examinations_passed') as UntypedFormArray;
+  }
+
+  // Productive Scholarships
+  get productiveScholarshipsArray() {
+    return this.extendedUserForm.get('productive_scholarships') as UntypedFormArray;
+  }
+
+  // Seminars and Training
+  get seminarsTrainingArray() {
+    return this.extendedUserForm.get('seminars_training') as UntypedFormArray;
+  }
+
+  // Honors and Awards
+  get honorsAwardsArray() {
+    return this.extendedUserForm.get('honors_awards') as UntypedFormArray;
+  }
+
+  // Professional Organizations
+  get professionalOrganizationsArray() {
+    return this.extendedUserForm.get('professional_organizations') as UntypedFormArray;
+  }
+
+  // Scholarship Activities
+  get scholarshipActivitiesArray() {
+    return this.extendedUserForm.get('scholarship_activities') as UntypedFormArray;
+  }
+
+  // Paper Presentations
+  get paperPresentationsArray() {
+    return this.extendedUserForm.get('paper_presentations') as UntypedFormArray;
+  }
+
+  // Publications
+  get publicationsArray() {
+    return this.extendedUserForm.get('publications') as UntypedFormArray;
+  }
+
+  // Community Involvement
+  get communityOnCampusArray() {
+    return this.extendedUserForm.get('community_on_campus') as UntypedFormArray;
+  }
+
+  get communityOffCampusArray() {
+    return this.extendedUserForm.get('community_off_campus') as UntypedFormArray;
+  }
+
+  // Subjects Taught
+  get subjectsTaughtArray() {
+    return this.extendedUserForm.get('subjects_taught') as UntypedFormArray;
+  }
+
+  // Short Courses
+  get shortCoursesArray() {
+    return this.extendedUserForm.get('short_courses') as UntypedFormArray;
   }
 
   // Hyperlink getters for template
@@ -244,6 +350,228 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     }
   }
 
+  // Add/remove professional experience rows
+  addProfessionalExperienceRow() {
+    const professionalExpGroup = this.fb.group({
+      rank_position: [''],
+      institution: [''],
+      dates: [''],
+      years: [''],
+    });
+    this.professionalExperienceArray.push(professionalExpGroup);
+  }
+
+  removeProfessionalExperienceRow(index: number) {
+    if (this.professionalExperienceArray.length > 1) {
+      this.professionalExperienceArray.removeAt(index);
+    }
+  }
+
+  // Add/remove examination passed rows
+  addExaminationPassedRow() {
+    const examinationGroup = this.fb.group({
+      title: [''],
+      rating: [''],
+      year_date: [''],
+      license_no: [''],
+      validity: [''],
+    });
+    this.examinationsPassedArray.push(examinationGroup);
+  }
+
+  removeExaminationPassedRow(index: number) {
+    if (this.examinationsPassedArray.length > 1) {
+      this.examinationsPassedArray.removeAt(index);
+    }
+  }
+
+  // Add/remove productive scholarship rows
+  addProductiveScholarshipRow() {
+    const scholarshipGroup = this.fb.group({
+      title: [''],
+      activity_event: [''],
+      sponsor: [''],
+      venue_date: [''],
+    });
+    this.productiveScholarshipsArray.push(scholarshipGroup);
+  }
+
+  removeProductiveScholarshipRow(index: number) {
+    if (this.productiveScholarshipsArray.length > 1) {
+      this.productiveScholarshipsArray.removeAt(index);
+    }
+  }
+
+  // Add/remove seminar training rows
+  addSeminarTrainingRow() {
+    const seminarGroup = this.fb.group({
+      title: [''],
+      activity_event: [''],
+      sponsor: [''],
+      venue_date: [''],
+    });
+    this.seminarsTrainingArray.push(seminarGroup);
+  }
+
+  removeSeminarTrainingRow(index: number) {
+    if (this.seminarsTrainingArray.length > 1) {
+      this.seminarsTrainingArray.removeAt(index);
+    }
+  }
+
+  // Add/remove honor award rows
+  addHonorAwardRow() {
+    const honorGroup = this.fb.group({
+      title: [''],
+      activity_event: [''],
+      sponsor: [''],
+      venue_date: [''],
+    });
+    this.honorsAwardsArray.push(honorGroup);
+  }
+
+  removeHonorAwardRow(index: number) {
+    if (this.honorsAwardsArray.length > 1) {
+      this.honorsAwardsArray.removeAt(index);
+    }
+  }
+
+  // Add/remove professional organization rows
+  addProfessionalOrganizationRow() {
+    const orgGroup = this.fb.group({
+      organization: [''],
+      designation: [''],
+      inclusive_dates: [''],
+    });
+    this.professionalOrganizationsArray.push(orgGroup);
+  }
+
+  removeProfessionalOrganizationRow(index: number) {
+    if (this.professionalOrganizationsArray.length > 1) {
+      this.professionalOrganizationsArray.removeAt(index);
+    }
+  }
+
+  // Add/remove scholarship activity rows
+  addScholarshipActivityRow() {
+    const activityGroup = this.fb.group({
+      title_topic_activity: [''],
+      designation_role: [''],
+      inclusive_dates: [''],
+      venue: [''],
+    });
+    this.scholarshipActivitiesArray.push(activityGroup);
+  }
+
+  removeScholarshipActivityRow(index: number) {
+    if (this.scholarshipActivitiesArray.length > 1) {
+      this.scholarshipActivitiesArray.removeAt(index);
+    }
+  }
+
+  // Add/remove paper presentation rows
+  addPaperPresentationRow() {
+    const paperGroup = this.fb.group({
+      title_of_paper: [''],
+      conference_organizer: [''],
+      venue_date: [''],
+    });
+    this.paperPresentationsArray.push(paperGroup);
+  }
+
+  removePaperPresentationRow(index: number) {
+    if (this.paperPresentationsArray.length > 1) {
+      this.paperPresentationsArray.removeAt(index);
+    }
+  }
+
+  // Add/remove publication rows
+  addPublicationRow() {
+    const publicationGroup = this.fb.group({
+      authors: [''],
+      title: [''],
+      publication: [''],
+      year_published: [''],
+    });
+    this.publicationsArray.push(publicationGroup);
+  }
+
+  removePublicationRow(index: number) {
+    if (this.publicationsArray.length > 1) {
+      this.publicationsArray.removeAt(index);
+    }
+  }
+
+  // Add/remove community on campus rows
+  addCommunityOnCampusRow() {
+    const activityGroup = this.fb.group({
+      name_of_activity: [''],
+      role: [''],
+      inclusive_dates: [''],
+    });
+    this.communityOnCampusArray.push(activityGroup);
+  }
+
+  removeCommunityOnCampusRow(index: number) {
+    if (this.communityOnCampusArray.length > 1) {
+      this.communityOnCampusArray.removeAt(index);
+    }
+  }
+
+  // Add/remove community off campus rows
+  addCommunityOffCampusRow() {
+    const activityGroup = this.fb.group({
+      name_of_activity: [''],
+      agency_organization: [''],
+      nature_of_activity: [''],
+      role: [''],
+      inclusive_dates: [''],
+    });
+    this.communityOffCampusArray.push(activityGroup);
+  }
+
+  removeCommunityOffCampusRow(index: number) {
+    if (this.communityOffCampusArray.length > 1) {
+      this.communityOffCampusArray.removeAt(index);
+    }
+  }
+
+  // Add/remove subjects taught rows
+  addSubjectsTaughtRow() {
+    const subjectGroup = this.fb.group({
+      general_education_subjects: [''],
+      general_units: [''],
+      professional_subjects_1: [''],
+      professional_units_1: [''],
+      professional_subjects_2: [''],
+      professional_units_2: [''],
+    });
+    this.subjectsTaughtArray.push(subjectGroup);
+  }
+
+  removeSubjectsTaughtRow(index: number) {
+    if (this.subjectsTaughtArray.length > 1) {
+      this.subjectsTaughtArray.removeAt(index);
+    }
+  }
+
+  // Add/remove short course rows
+  addShortCourseRow() {
+    const shortCourseGroup = this.fb.group({
+      course_title: [''],
+      institution: [''],
+      date_finished: [''],
+      venue_platform: [''],
+    });
+    this.shortCoursesArray.push(shortCourseGroup);
+  }
+
+  removeShortCourseRow(index: number) {
+    if (this.shortCoursesArray.length > 1) {
+      this.shortCoursesArray.removeAt(index);
+    }
+  }
+
   loadExtendedProfile() {
     this.isLoading = true;
     console.log('Loading extended profile...');
@@ -297,7 +625,6 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             post_graduate_year_graduated: profileData.post_graduate_year_graduated || profileData.postGraduateYearGraduated || '',
             post_graduate_awards: profileData.post_graduate_awards || profileData.postGraduateAwards || '',
             post_graduate_special_order: profileData.post_graduate_special_order || profileData.postGraduateSpecialOrder || '',
-            additional_notes: profileData.additional_notes || profileData.additionalNotes || '',
             // Hyperlink settings - backend uses camelCase
             undergraduate_degree_hyperlink: profileData.undergraduateDegreeHyperlink || '',
             graduate_degree_hyperlink: profileData.graduateDegreeHyperlink || '',
@@ -321,6 +648,19 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           this.qualificationsArray.clear();
           this.teachingFsuuArray.clear();
           this.teachingOutsideArray.clear();
+          this.professionalExperienceArray.clear();
+          this.examinationsPassedArray.clear();
+          this.productiveScholarshipsArray.clear();
+          this.seminarsTrainingArray.clear();
+          this.honorsAwardsArray.clear();
+          this.professionalOrganizationsArray.clear();
+          this.scholarshipActivitiesArray.clear();
+          this.paperPresentationsArray.clear();
+          this.publicationsArray.clear();
+          this.communityOnCampusArray.clear();
+          this.communityOffCampusArray.clear();
+          this.subjectsTaughtArray.clear();
+          this.shortCoursesArray.clear();
 
           // Load qualifications if they exist
           const qualifications = profileData.qualifications || [];
@@ -374,6 +714,240 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             this.addTeachingOutsideRow();
           }
 
+          // Load professional experience if they exist
+          const professionalExperience = profileData.professional_experience || profileData.professionalExperience || [];
+          if (professionalExperience.length > 0) {
+            console.log('Loading professional_experience:', professionalExperience);
+            professionalExperience.forEach((exp: any) => {
+              const expGroup = this.fb.group({
+                rank_position: [exp.rank_position || exp.rankPosition || ''],
+                institution: [exp.institution || ''],
+                dates: [exp.dates || ''],
+                years: [exp.years || ''],
+              });
+              this.professionalExperienceArray.push(expGroup);
+            });
+          } else {
+            // Ensure at least one row exists
+            this.addProfessionalExperienceRow();
+          }
+
+          // Load examinations passed if they exist
+          const examinationsPassed = profileData.examinations_passed || profileData.examinationsPassed || [];
+          if (examinationsPassed.length > 0) {
+            console.log('Loading examinations_passed:', examinationsPassed);
+            examinationsPassed.forEach((exam: any) => {
+              const examGroup = this.fb.group({
+                title: [exam.title || ''],
+                rating: [exam.rating || ''],
+                year_date: [exam.year_date || exam.yearDate || ''],
+                license_no: [exam.license_no || exam.licenseNo || ''],
+                validity: [exam.validity || ''],
+              });
+              this.examinationsPassedArray.push(examGroup);
+            });
+          } else {
+            // Ensure at least one row exists
+            this.addExaminationPassedRow();
+          }
+
+          // Load productive scholarships if they exist
+          const productiveScholarships = profileData.productive_scholarships || profileData.productiveScholarships || [];
+          if (productiveScholarships.length > 0) {
+            console.log('Loading productive_scholarships:', productiveScholarships);
+            productiveScholarships.forEach((scholarship: any) => {
+              const scholarshipGroup = this.fb.group({
+                title: [scholarship.title || ''],
+                activity_event: [scholarship.activity_event || scholarship.activityEvent || ''],
+                sponsor: [scholarship.sponsor || ''],
+                venue_date: [scholarship.venue_date || scholarship.venueDate || ''],
+              });
+              this.productiveScholarshipsArray.push(scholarshipGroup);
+            });
+          } else {
+            // Ensure at least one row exists
+            this.addProductiveScholarshipRow();
+          }
+
+          // Load seminars and training if they exist
+          const seminarsTraining = profileData.seminars_training || profileData.seminarsTraining || [];
+          if (seminarsTraining.length > 0) {
+            console.log('Loading seminars_training:', seminarsTraining);
+            seminarsTraining.forEach((seminar: any) => {
+              const seminarGroup = this.fb.group({
+                title: [seminar.title || ''],
+                activity_event: [seminar.activity_event || seminar.activityEvent || ''],
+                sponsor: [seminar.sponsor || ''],
+                venue_date: [seminar.venue_date || seminar.venueDate || ''],
+              });
+              this.seminarsTrainingArray.push(seminarGroup);
+            });
+          } else {
+            // Ensure at least one row exists
+            this.addSeminarTrainingRow();
+          }
+
+          // Load honors and awards if they exist
+          const honorsAwards = profileData.honors_awards || profileData.honorsAwards || [];
+          if (honorsAwards.length > 0) {
+            console.log('Loading honors_awards:', honorsAwards);
+            honorsAwards.forEach((honor: any) => {
+              const honorGroup = this.fb.group({
+                title: [honor.title || ''],
+                activity_event: [honor.activity_event || honor.activityEvent || ''],
+                sponsor: [honor.sponsor || ''],
+                venue_date: [honor.venue_date || honor.venueDate || ''],
+              });
+              this.honorsAwardsArray.push(honorGroup);
+            });
+          } else {
+            // Ensure at least one row exists
+            this.addHonorAwardRow();
+          }
+
+          // Load professional organizations if they exist
+          const professionalOrganizations = profileData.professional_organizations || profileData.professionalOrganizations || [];
+          if (professionalOrganizations.length > 0) {
+            console.log('Loading professional_organizations:', professionalOrganizations);
+            professionalOrganizations.forEach((org: any) => {
+              const orgGroup = this.fb.group({
+                organization: [org.organization || ''],
+                designation: [org.designation || ''],
+                inclusive_dates: [org.inclusive_dates || org.inclusiveDates || ''],
+              });
+              this.professionalOrganizationsArray.push(orgGroup);
+            });
+          } else {
+            // Ensure at least one row exists
+            this.addProfessionalOrganizationRow();
+          }
+
+          // Load scholarship activities if they exist
+          const scholarshipActivities = profileData.scholarship_activities || profileData.scholarshipActivities || [];
+          if (scholarshipActivities.length > 0) {
+            console.log('Loading scholarship_activities:', scholarshipActivities);
+            scholarshipActivities.forEach((activity: any) => {
+              const activityGroup = this.fb.group({
+                title_topic_activity: [activity.title_topic_activity || activity.titleTopicActivity || ''],
+                designation_role: [activity.designation_role || activity.designationRole || ''],
+                inclusive_dates: [activity.inclusive_dates || activity.inclusiveDates || ''],
+                venue: [activity.venue || ''],
+              });
+              this.scholarshipActivitiesArray.push(activityGroup);
+            });
+          } else {
+            // Ensure at least one row exists
+            this.addScholarshipActivityRow();
+          }
+
+          // Load paper presentations if they exist
+          const paperPresentations = profileData.paper_presentations || profileData.paperPresentations || [];
+          if (paperPresentations.length > 0) {
+            console.log('Loading paper_presentations:', paperPresentations);
+            paperPresentations.forEach((paper: any) => {
+              const paperGroup = this.fb.group({
+                title_of_paper: [paper.title_of_paper || paper.titleOfPaper || ''],
+                conference_organizer: [paper.conference_organizer || paper.conferenceOrganizer || ''],
+                venue_date: [paper.venue_date || paper.venueDate || ''],
+              });
+              this.paperPresentationsArray.push(paperGroup);
+            });
+          } else {
+            // Ensure at least one row exists
+            this.addPaperPresentationRow();
+          }
+
+          // Load publications if they exist
+          const publications = profileData.publications || [];
+          if (publications.length > 0) {
+            console.log('Loading publications:', publications);
+            publications.forEach((publication: any) => {
+              const publicationGroup = this.fb.group({
+                authors: [publication.authors || ''],
+                title: [publication.title || ''],
+                publication: [publication.publication || ''],
+                year_published: [publication.year_published || publication.yearPublished || ''],
+              });
+              this.publicationsArray.push(publicationGroup);
+            });
+          } else {
+            // Ensure at least one row exists
+            this.addPublicationRow();
+          }
+
+          // Load community involvement if they exist
+          const communityOnCampus = profileData.community_on_campus || profileData.communityOnCampus || [];
+          if (communityOnCampus.length > 0) {
+            console.log('Loading community_on_campus:', communityOnCampus);
+            communityOnCampus.forEach((activity: any) => {
+              const activityGroup = this.fb.group({
+                name_of_activity: [activity.name_of_activity || activity.nameOfActivity || ''],
+                role: [activity.role || ''],
+                inclusive_dates: [activity.inclusive_dates || activity.inclusiveDates || ''],
+              });
+              this.communityOnCampusArray.push(activityGroup);
+            });
+          } else {
+            // Ensure at least one row exists
+            this.addCommunityOnCampusRow();
+          }
+
+          const communityOffCampus = profileData.community_off_campus || profileData.communityOffCampus || [];
+          if (communityOffCampus.length > 0) {
+            console.log('Loading community_off_campus:', communityOffCampus);
+            communityOffCampus.forEach((activity: any) => {
+              const activityGroup = this.fb.group({
+                name_of_activity: [activity.name_of_activity || activity.nameOfActivity || ''],
+                agency_organization: [activity.agency_organization || activity.agencyOrganization || ''],
+                nature_of_activity: [activity.nature_of_activity || activity.natureOfActivity || ''],
+                role: [activity.role || ''],
+                inclusive_dates: [activity.inclusive_dates || activity.inclusiveDates || ''],
+              });
+              this.communityOffCampusArray.push(activityGroup);
+            });
+          } else {
+            // Ensure at least one row exists
+            this.addCommunityOffCampusRow();
+          }
+
+          // Load subjects taught if they exist
+          const subjectsTaught = profileData.subjects_taught || profileData.subjectsTaught || [];
+          if (subjectsTaught.length > 0) {
+            console.log('Loading subjects_taught:', subjectsTaught);
+            subjectsTaught.forEach((subject: any) => {
+              const subjectGroup = this.fb.group({
+                general_education_subjects: [subject.general_education_subjects || subject.generalEducationSubjects || ''],
+                general_units: [subject.general_units || subject.generalUnits || ''],
+                professional_subjects_1: [subject.professional_subjects_1 || subject.professionalSubjects1 || ''],
+                professional_units_1: [subject.professional_units_1 || subject.professionalUnits1 || ''],
+                professional_subjects_2: [subject.professional_subjects_2 || subject.professionalSubjects2 || ''],
+                professional_units_2: [subject.professional_units_2 || subject.professionalUnits2 || ''],
+              });
+              this.subjectsTaughtArray.push(subjectGroup);
+            });
+          } else {
+            // Ensure at least one row exists
+            this.addSubjectsTaughtRow();
+          }
+
+          // Load short courses if they exist
+          const shortCourses = profileData.short_courses || profileData.shortCourses || [];
+          if (shortCourses.length > 0) {
+            console.log('Loading short_courses:', shortCourses);
+            shortCourses.forEach((course: any) => {
+              const courseGroup = this.fb.group({
+                course_title: [course.course_title || course.courseTitle || ''],
+                institution: [course.institution || ''],
+                date_finished: [course.date_finished || course.dateFinished || ''],
+                venue_platform: [course.venue_platform || course.venuePlatform || ''],
+              });
+              this.shortCoursesArray.push(courseGroup);
+            });
+          } else {
+            // Ensure at least one row exists
+            this.addShortCourseRow();
+          }
+
           if (profileData.profile_picture || profileData.profilePicture) {
             this.profilePictureUrl = profileData.profile_picture || profileData.profilePicture;
           }
@@ -389,9 +963,36 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           this.qualificationsArray.clear();
           this.teachingFsuuArray.clear();
           this.teachingOutsideArray.clear();
+          this.professionalExperienceArray.clear();
+          this.examinationsPassedArray.clear();
+          this.productiveScholarshipsArray.clear();
+          this.seminarsTrainingArray.clear();
+          this.honorsAwardsArray.clear();
+          this.professionalOrganizationsArray.clear();
+          this.scholarshipActivitiesArray.clear();
+          this.paperPresentationsArray.clear();
+          this.publicationsArray.clear();
+          this.communityOnCampusArray.clear();
+          this.communityOffCampusArray.clear();
+          this.subjectsTaughtArray.clear();
+          this.shortCoursesArray.clear();
+
           this.addQualificationRow();
           this.addTeachingFsuuRow();
           this.addTeachingOutsideRow();
+          this.addProfessionalExperienceRow();
+          this.addExaminationPassedRow();
+          this.addProductiveScholarshipRow();
+          this.addSeminarTrainingRow();
+          this.addHonorAwardRow();
+          this.addProfessionalOrganizationRow();
+          this.addScholarshipActivityRow();
+          this.addPaperPresentationRow();
+          this.addPublicationRow();
+          this.addCommunityOnCampusRow();
+          this.addCommunityOffCampusRow();
+          this.addSubjectsTaughtRow();
+          this.addShortCourseRow();
         }
         this.isLoading = false;
       },
@@ -401,9 +1002,36 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         this.qualificationsArray.clear();
         this.teachingFsuuArray.clear();
         this.teachingOutsideArray.clear();
+        this.professionalExperienceArray.clear();
+        this.examinationsPassedArray.clear();
+        this.productiveScholarshipsArray.clear();
+        this.seminarsTrainingArray.clear();
+        this.honorsAwardsArray.clear();
+        this.professionalOrganizationsArray.clear();
+        this.scholarshipActivitiesArray.clear();
+        this.paperPresentationsArray.clear();
+        this.publicationsArray.clear();
+        this.communityOnCampusArray.clear();
+        this.communityOffCampusArray.clear();
+        this.subjectsTaughtArray.clear();
+        this.shortCoursesArray.clear();
+
         this.addQualificationRow();
         this.addTeachingFsuuRow();
         this.addTeachingOutsideRow();
+        this.addProfessionalExperienceRow();
+        this.addExaminationPassedRow();
+        this.addProductiveScholarshipRow();
+        this.addSeminarTrainingRow();
+        this.addHonorAwardRow();
+        this.addProfessionalOrganizationRow();
+        this.addScholarshipActivityRow();
+        this.addPaperPresentationRow();
+        this.addPublicationRow();
+        this.addCommunityOnCampusRow();
+        this.addCommunityOffCampusRow();
+        this.addSubjectsTaughtRow();
+        this.addShortCourseRow();
       }
     });
   }
@@ -470,7 +1098,23 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     formData.append('qualifications', JSON.stringify(formValue.qualifications || []));
     formData.append('teaching_fsuu', JSON.stringify(formValue.teaching_fsuu || []));
     formData.append('teaching_outside', JSON.stringify(formValue.teaching_outside || []));
-    formData.append('additional_notes', formValue.additional_notes || '');
+
+    // New sections
+    formData.append('professional_experience', JSON.stringify(formValue.professional_experience || []));
+    formData.append('examinations_passed', JSON.stringify(formValue.examinations_passed || []));
+    formData.append('productive_scholarships', JSON.stringify(formValue.productive_scholarships || []));
+    formData.append('seminars_training', JSON.stringify(formValue.seminars_training || []));
+    formData.append('honors_awards', JSON.stringify(formValue.honors_awards || []));
+    formData.append('professional_organizations', JSON.stringify(formValue.professional_organizations || []));
+    formData.append('scholarship_activities', JSON.stringify(formValue.scholarship_activities || []));
+    formData.append('paper_presentations', JSON.stringify(formValue.paper_presentations || []));
+    formData.append('publications', JSON.stringify(formValue.publications || []));
+    formData.append('community_on_campus', JSON.stringify(formValue.community_on_campus || []));
+    formData.append('community_off_campus', JSON.stringify(formValue.community_off_campus || []));
+    formData.append('subjects_taught', JSON.stringify(formValue.subjects_taught || []));
+    formData.append('semester', formValue.semester || '');
+    formData.append('school_year', formValue.school_year || '');
+    formData.append('short_courses', JSON.stringify(formValue.short_courses || []));
     
     if (this.selectedProfilePicture) {
       formData.append('profile_picture', this.selectedProfilePicture);
@@ -585,7 +1229,23 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         formData.append('qualifications', JSON.stringify(saveFormValue.qualifications || []));
         formData.append('teaching_fsuu', JSON.stringify(saveFormValue.teaching_fsuu || []));
         formData.append('teaching_outside', JSON.stringify(saveFormValue.teaching_outside || []));
-        formData.append('additional_notes', saveFormValue.additional_notes || '');
+
+        // New sections
+        formData.append('professional_experience', JSON.stringify(saveFormValue.professional_experience || []));
+        formData.append('examinations_passed', JSON.stringify(saveFormValue.examinations_passed || []));
+        formData.append('productive_scholarships', JSON.stringify(saveFormValue.productive_scholarships || []));
+        formData.append('seminars_training', JSON.stringify(saveFormValue.seminars_training || []));
+        formData.append('honors_awards', JSON.stringify(saveFormValue.honors_awards || []));
+        formData.append('professional_organizations', JSON.stringify(saveFormValue.professional_organizations || []));
+        formData.append('scholarship_activities', JSON.stringify(saveFormValue.scholarship_activities || []));
+        formData.append('paper_presentations', JSON.stringify(saveFormValue.paper_presentations || []));
+        formData.append('publications', JSON.stringify(saveFormValue.publications || []));
+        formData.append('community_on_campus', JSON.stringify(saveFormValue.community_on_campus || []));
+        formData.append('community_off_campus', JSON.stringify(saveFormValue.community_off_campus || []));
+        formData.append('subjects_taught', JSON.stringify(saveFormValue.subjects_taught || []));
+        formData.append('semester', saveFormValue.semester || '');
+        formData.append('school_year', saveFormValue.school_year || '');
+        formData.append('short_courses', JSON.stringify(saveFormValue.short_courses || []));
 
         if (this.selectedProfilePicture) {
           formData.append('profile_picture', this.selectedProfilePicture);
@@ -701,7 +1361,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       doc.setFontSize(12);
       doc.text('d. Other Qualifications', 48, y);
       y += 16;
-      
+
       (formValue.qualifications || []).forEach((qual: any) => {
         const text = `â€¢ ${qual.title || ''} - School: ${qual.school || ''} | Year/Date: ${qual.yearOrDate || ''}`;
         const split = doc.splitTextToSize(text, 500);
@@ -738,14 +1398,70 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         if (y > 770) { doc.addPage(); y = 48; }
       });
 
-      // Additional Notes
-      if (formValue.additional_notes?.trim()) {
-        doc.setFontSize(12);
-        doc.text('Additional Notes', 48, y);
-        y += 16;
-        const split = doc.splitTextToSize(formValue.additional_notes, 500);
+      // Professional Experience
+      doc.setFontSize(12);
+      doc.text('3. Professional Experience (Other than Teaching)', 48, y);
+      y += 16;
+
+      (formValue.professional_experience || []).forEach((exp: any) => {
+        const text = `â€¢ ${exp.rank_position || ''} - ${exp.institution || ''} | ${exp.dates || ''} | ${exp.years || ''} years`;
+        const split = doc.splitTextToSize(text, 500);
         doc.text(split, 48, y);
-      }
+        y += split.length * 14;
+        if (y > 770) { doc.addPage(); y = 48; }
+      });
+
+      // Examinations Passed
+      doc.setFontSize(12);
+      doc.text('D. Examinations Passed', 48, y);
+      y += 16;
+
+      (formValue.examinations_passed || []).forEach((exam: any) => {
+        const text = `â€¢ ${exam.title || ''} - Rating: ${exam.rating || ''} | ${exam.year_date || ''} | License: ${exam.license_no || ''} | Validity: ${exam.validity || ''}`;
+        const split = doc.splitTextToSize(text, 500);
+        doc.text(split, 48, y);
+        y += split.length * 14;
+        if (y > 770) { doc.addPage(); y = 48; }
+      });
+
+      // Productive Scholarships
+      doc.setFontSize(12);
+      doc.text('E. Productive Scholarships (within the last 5 years)', 48, y);
+      y += 16;
+
+      (formValue.productive_scholarships || []).forEach((scholarship: any) => {
+        const text = `â€¢ ${scholarship.title || ''} - ${scholarship.activity_event || ''} | Sponsor: ${scholarship.sponsor || ''} | ${scholarship.venue_date || ''}`;
+        const split = doc.splitTextToSize(text, 500);
+        doc.text(split, 48, y);
+        y += split.length * 14;
+        if (y > 770) { doc.addPage(); y = 48; }
+      });
+
+      // Seminars and Training
+      doc.setFontSize(12);
+      doc.text('Seminars and Training Attended (2019 - 2026)', 48, y);
+      y += 16;
+
+      (formValue.seminars_training || []).forEach((seminar: any) => {
+        const text = `â€¢ ${seminar.title || ''} - ${seminar.activity_event || ''} | Sponsor: ${seminar.sponsor || ''} | ${seminar.venue_date || ''}`;
+        const split = doc.splitTextToSize(text, 500);
+        doc.text(split, 48, y);
+        y += split.length * 14;
+        if (y > 770) { doc.addPage(); y = 48; }
+      });
+
+      // Short Courses
+      doc.setFontSize(12);
+      doc.text('Short Courses (2019 - 2023)', 48, y);
+      y += 16;
+
+      (formValue.short_courses || []).forEach((course: any) => {
+        const text = `â€¢ ${course.course_title || ''} - ${course.institution || ''} | ${course.date_finished || ''} | ${course.venue_platform || ''}`;
+        const split = doc.splitTextToSize(text, 500);
+        doc.text(split, 48, y);
+        y += split.length * 14;
+        if (y > 770) { doc.addPage(); y = 48; }
+      });
 
       // Save PDF
       const safeName = this.getSafeFileName(formValue.name);
@@ -1106,38 +1822,82 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 children: [
                   new TextRun({ text: 'EDUCATIONAL AND PROFESSIONAL TRAINING', bold: true, font: 'Calibri', size: 22, color: '000000' }),
                 ],
-                spacing: { before: 0, after: 0 },
+                spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
               }),
               
               // Teaching Experience FSUU
-              new Paragraph({ 
-                children: [new TextRun({ text: '1. TEACHING EXPERIENCE (FSUU)', font: 'Calibri', size: 22 })],
+              new Paragraph({
+                children: [new TextRun({ text: '\t\t1. TEACHING EXPERIENCE (FSUU)', font: 'Calibri', size: 22, bold: true })],
                 spacing: { before: 0, after: 0 },
               }),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
               this.createTableFromArray(
                 ['Rank/Position', 'Institution', 'Date/s', 'No. of Years'],
-                (formValue.teaching_fsuu || []).map((t: any) => [t.rank_position || '', t.institution || '', t.dates || '', t.years || ''])
+                (formValue.teaching_fsuu || []).map((t: any) => [t.rank_position || '', t.institution || '', t.dates || '', t.years || '']),
+                0.5
               ),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
               
               // Teaching Experience Outside FSUU
               new Paragraph({ 
-                children: [new TextRun({ text: '2. TEACHING EXPERIENCE (OUTSIDE FSUU)', font: 'Calibri', size: 22 })],
+                children: [new TextRun({ text: '\t\t2. TEACHING EXPERIENCE (OUTSIDE FSUU)', font: 'Calibri', size: 22, bold: true })],
                 spacing: { before: 0, after: 0 },
               }),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
               this.createTableFromArray(
                 ['Rank/Position', 'Institution', 'Date/s', 'No. of Years'],
-                (formValue.teaching_outside || []).map((t: any) => [t.rank_position || '', t.institution || '', t.dates || '', t.years || ''])
+                (formValue.teaching_outside || []).map((t: any) => [t.rank_position || '', t.institution || '', t.dates || '', t.years || '']),
+                0.5
               ),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
 
               // Professional Experience Section
               new Paragraph({ 
-                children: [new TextRun({ text: '3. PROFESSIONAL EXPERIENCE (OTHER THAN TEACHING)', font: 'Calibri', size: 22 })],
+                children: [new TextRun({ text: '\t\t3. PROFESSIONAL EXPERIENCE (OTHER THAN TEACHING)', font: 'Calibri', size: 22, bold: true })],
                 spacing: { before: 0, after: 0 },
               }),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
+
               this.createTableFromArray(
                 ['Rank/Position', 'Institution', 'Date/s', 'No. of Years'],
-                [] // Empty table for now, can be added later
+                (formValue.professional_experience || []).map((exp: any) => [exp.rank_position || '', exp.institution || '', exp.dates || '', exp.years || '']),
+                0.5
               ),
+
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
 
               // Examinations Passed Section (numbered)
               new Paragraph({
@@ -1148,138 +1908,281 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                 ],
                 spacing: { before: 0, after: 0 },
               }),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
+
               this.createTableFromArray(
                 ['Title', 'Rating', 'Year/Date', 'License No.', 'Validity'],
-                [] // Empty table for now, can be added later
+                (formValue.examinations_passed || []).map((exam: any) => [exam.title || '', exam.rating || '', exam.year_date || '', exam.license_no || '', exam.validity || '']),
+                0.5
               ),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
 
               // Productive Scholarships Section (numbered)
               new Paragraph({
                 numbering: { reference: 'alphaTop', level: 0 },
                 style: 'Normal',
                 children: [
-                  new TextRun({ text: 'PRODUCTIVE SCHOLARSHIPS (within the last 5 years)', bold: true, font: 'Calibri', size: 22, color: '000000' }),
+                  new TextRun({ text: 'PRODUCTIVE SCHOLARSHIPS', bold: true, font: 'Calibri', size: 22, color: '000000' }),
                 ],
                 spacing: { before: 0, after: 0 },
               }),
-              
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
               // Seminars and Training
-              new Paragraph({ 
-                children: [new TextRun({ text: 'SEMINARS AND TRAINING ATTENDED (2017 - 2021)', font: 'Calibri', size: 22 })],
+              new Paragraph({
+                children: [new TextRun({ text: '\t\tSEMINARS AND TRAINING ATTENDED (2019 - 2026)', font: 'Calibri', size: 22, bold: true })],
                 spacing: { before: 0, after: 0 },
               }),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
+
               this.createTableFromArray(
                 ['Title', 'Activity/Event', 'Sponsor', 'Venue and Date'],
-                [] // Empty table for now, can be added later
+                (formValue.seminars_training || []).map((seminar: any) => [seminar.title || '', seminar.activity_event || '', seminar.sponsor || '', seminar.venue_date || '']),
+                0.5
               ),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
+              // Short Courses
+              new Paragraph({
+                children: [new TextRun({ text: '\t\tSHORT COURSES (2019 - 2023)', font: 'Calibri', size: 22, bold: true })],
+                spacing: { before: 0, after: 0 },
+              }),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
+              this.createTableFromArray(
+                ['Course Title', 'Institution', 'Date Finished', 'Venue/Platform'],
+                (formValue.short_courses || []).map((course: any) => [course.course_title || '', course.institution || '', course.date_finished || '', course.venue_platform || '']),
+                0.5
+              ),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
 
               // Honors and Awards
-              new Paragraph({ 
-                children: [new TextRun({ text: 'HONORS AND AWARDS', font: 'Calibri', size: 22 })],
+              new Paragraph({
+                children: [new TextRun({ text: '\t\tHONORS AND AWARDS', font: 'Calibri', size: 22, bold: true })],
                 spacing: { before: 0, after: 0 },
               }),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
               this.createTableFromArray(
                 ['Title', 'Activity/Event', 'Sponsor', 'Venue and Date'],
-                [] // Empty table for now, can be added later
+                (formValue.honors_awards || []).map((honor: any) => [honor.title || '', honor.activity_event || '', honor.sponsor || '', honor.venue_date || '']),
+                0.5
               ),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
 
               // Professional Organizations
-              new Paragraph({ 
-                children: [new TextRun({ text: 'MEMBERSHIP IN PROFESSIONAL ORGANIZATIONS', font: 'Calibri', size: 22 })],
+              new Paragraph({
+                children: [new TextRun({ text: '\t\tMEMBERSHIP IN PROFESSIONAL ORGANIZATIONS', font: 'Calibri', size: 22, bold: true })],
                 spacing: { before: 0, after: 0 },
               }),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
               this.createTableFromArray(
                 ['Organization', 'Designation', 'Inclusive Dates'],
-                [] // Empty table for now, can be added later
+                (formValue.professional_organizations || []).map((org: any) => [org.organization || '', org.designation || '', org.inclusive_dates || '']),
+                0.5
               ),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
 
               // Scholarship Activities
-              new Paragraph({ 
-                children: [new TextRun({ text: 'SCHOLARSHIP ACTIVITIES AND CREATIVE EFFORTS (2017 - 2021)', font: 'Calibri', size: 22 })],
+              new Paragraph({
+                children: [new TextRun({ text: '\t\tSCHOLARSHIP ACTIVITIES AND CREATIVE EFFORTS (2019 - 2026)', font: 'Calibri', size: 22, bold: true })],
                 spacing: { before: 0, after: 0 },
               }),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
               this.createTableFromArray(
                 ['Title/Topic/Activity', 'Designation/Role', 'Inclusive Date/s', 'Venue'],
-                [] // Empty table for now, can be added later
+                (formValue.scholarship_activities || []).map((activity: any) => [activity.title_topic_activity || '', activity.designation_role || '', activity.inclusive_dates || '', activity.venue || '']),
+                0.5
               ),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
 
               // Paper Presentations
-              new Paragraph({ 
-                children: [new TextRun({ text: 'PAPER PRESENTATIONS (2017 - 2021)', font: 'Calibri', size: 22 })],
+              new Paragraph({
+                children: [new TextRun({ text: '\t\tPAPER PRESENTATIONS (2019 - 2026)', font: 'Calibri', size: 22, bold: true })],
                 spacing: { before: 0, after: 0 },
               }),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
               this.createTableFromArray(
                 ['Title of Paper', 'Conference/Organizer', 'Venue and Date'],
-                [] // Empty table for now, can be added later
+                (formValue.paper_presentations || []).map((paper: any) => [paper.title_of_paper || '', paper.conference_organizer || '', paper.venue_date || '']),
+                0.5
               ),
 
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
               // Publications
-              new Paragraph({ 
-                children: [new TextRun({ text: 'LIST OF PUBLICATIONS (2017 - 2021)', font: 'Calibri', size: 22 })],
+              new Paragraph({
+                children: [new TextRun({ text: '\t\tLIST OF PUBLICATIONS (2019 - 2026)', font: 'Calibri', size: 22, bold: true })],
                 spacing: { before: 0, after: 0 },
               }),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
               this.createTableFromArray(
                 ['Author/s', 'Title', 'Publication', 'Year Published'],
-                [] // Empty table for now, can be added later
+                (formValue.publications || []).map((publication: any) => [publication.authors || '', publication.title || '', publication.publication || '', publication.year_published || '']),
+                0.5
               ),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
 
               // Community Involvement Section (numbered)
               new Paragraph({
-                children: [new TextRun({ text: 'INVOLVEMENT IN COMMUNITY, BUSINESS AND INDUSTRY (2017 - 2021)', font: 'Calibri', size: 22 })],
+                children: [new TextRun({ text: '\tF. INVOLVEMENT IN COMMUNITY, BUSINESS AND INDUSTRY (2019 - 2026)', font: 'Calibri', size: 22, bold: true })],
                 spacing: { before: 0, after: 0 },
               }),
-              
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
               // On Campus
-              new Paragraph({ 
-                children: [new TextRun({ text: '1. ON CAMPUS', font: 'Calibri', size: 22 })],
+              new Paragraph({
+                children: [new TextRun({ text: '\t\t1. ON CAMPUS', font: 'Calibri', size: 22, bold: true })],
                 spacing: { before: 0, after: 0 },
               }),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
+
               this.createTableFromArray(
                 ['Name of Activity', 'Role', 'Inclusive Date/s'],
-                [] // Empty table for now, can be added later
+                (formValue.community_on_campus || []).map((activity: any) => [activity.name_of_activity || '', activity.role || '', activity.inclusive_dates || '']),
+                0.5
               ),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
 
               // Off Campus
-              new Paragraph({ 
-                children: [new TextRun({ text: '2. OFF CAMPUS', font: 'Calibri', size: 22 })],
+              new Paragraph({
+                children: [new TextRun({ text: '\t\t2. OFF CAMPUS', font: 'Calibri', size: 22, bold: true })],
                 spacing: { before: 0, after: 0 },
               }),
+
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
+              }),
+
               this.createTableFromArray(
                 ['Name of Activity', 'Name of Agency/Organization/Institution', 'Nature of Activity', 'Role', 'Inclusive Dates'],
-                [] // Empty table for now, can be added later
+                (formValue.community_off_campus || []).map((activity: any) => [activity.name_of_activity || '', activity.agency_organization || '', activity.nature_of_activity || '', activity.role || '', activity.inclusive_dates || '']),
+                0.5
               ),
 
-              // Subjects Taught Section
-              new Paragraph({ 
-                children: [new TextRun({ text: 'SUBJECTS/ UNITS TAUGHT', font: 'Calibri', size: 22 })],
-                spacing: { before: 0, after: 0 },
+              // Add spacing before the table
+              new Paragraph({
+                text: '',
+                spacing: { before: 0, after: 200 },
               }),
-              new Paragraph({ 
-                text: 'Semester: _________________', 
-                spacing: { after: 200 },
-                alignment: AlignmentType.LEFT,
-              }),
-              new Paragraph({ 
-                text: 'School Year: _________________', 
-                spacing: { after: 200 },
-                alignment: AlignmentType.LEFT,
-              }),
-              this.createSubjectsTable(),
 
-              // Additional Notes
-              ...(formValue.additional_notes?.trim()
-                ? [
-                    new Paragraph({ 
-                      text: 'Additional Notes', 
-                      heading: HeadingLevel.HEADING_2,
-                      spacing: { before: 0, after: 0 },
-                    }),
-                    new Paragraph({ 
-                      text: formValue.additional_notes,
-                      spacing: { before: 0, after: 0 },
-                    })
-                  ]
-                : []),
+              // Subjects Taught Section
+              new Paragraph({
+                children: [new TextRun({ text: '\t\tSUBJECTS/ UNITS TAUGHT: Semester _____________ School Year ______________', font: 'Calibri', size: 22, bold: true })],
+                spacing: { after: 200 },
+                alignment: AlignmentType.LEFT,
+              }),
+
+             
+              this.createSubjectsTable(formValue),
             ],
           },
         ],
@@ -2063,7 +2966,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   // Create subjects taught table with complex header
-  private createSubjectsTable() {
+  private createSubjectsTable(formValue?: any) {
     const headerRow = new TableRow({
       children: [
         new TableCell({
@@ -2153,12 +3056,15 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       ],
     });
 
+    // Get subjects taught data
+    const subjectsData = formValue?.subjects_taught || [];
+
     const dataRow = new TableRow({
       children: [
         new TableCell({
           children: [new Paragraph({
             children: [new TextRun({
-              text: '',
+              text: subjectsData[0]?.general_education_subjects || '',
               font: 'Calibri',
               size: 22, // 11pt
             })],
@@ -2169,7 +3075,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         new TableCell({
           children: [new Paragraph({
             children: [new TextRun({
-              text: '',
+              text: subjectsData[0]?.general_units || '',
               font: 'Calibri',
               size: 22, // 11pt
             })],
@@ -2180,7 +3086,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         new TableCell({
           children: [new Paragraph({
             children: [new TextRun({
-              text: '',
+              text: subjectsData[0]?.professional_subjects_1 || '',
               font: 'Calibri',
               size: 22, // 11pt
             })],
@@ -2191,7 +3097,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         new TableCell({
           children: [new Paragraph({
             children: [new TextRun({
-              text: '',
+              text: subjectsData[0]?.professional_units_1 || '',
               font: 'Calibri',
               size: 22, // 11pt
             })],
@@ -2202,7 +3108,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         new TableCell({
           children: [new Paragraph({
             children: [new TextRun({
-              text: '',
+              text: subjectsData[0]?.professional_subjects_2 || '',
               font: 'Calibri',
               size: 22, // 11pt
             })],
@@ -2213,7 +3119,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         new TableCell({
           children: [new Paragraph({
             children: [new TextRun({
-              text: '',
+              text: subjectsData[0]?.professional_units_2 || '',
               font: 'Calibri',
               size: 22, // 11pt
             })],

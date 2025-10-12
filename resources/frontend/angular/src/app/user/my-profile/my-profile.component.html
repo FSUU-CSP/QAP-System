@@ -94,7 +94,7 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">A. Personal Data</h3>
+          <h3 class="section-title">A. PERSONAL DATA</h3>
           <form [formGroup]="extendedUserForm">
             <div class="row">
               <div class="col-md-8">
@@ -173,11 +173,11 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">B. Academic Degrees</h3>
+          <h3 class="section-title">B. ACADEMIC DEGREES</h3>
           <form [formGroup]="extendedUserForm">
             <!-- Undergraduate Section -->
             <div class="academic-section">
-              <h4 class="subsection-title">a. Undergraduate</h4>
+              <h4 class="subsection-title">a. UNDERGRADUATE</h4>
               <div class="row">
                 <div class="col-md-6">
                   <div class="form-group underline-group">
@@ -223,7 +223,7 @@
 
             <!-- Graduate Studies Section -->
             <div class="academic-section mt-4">
-              <h4 class="subsection-title">b. Graduate Studies</h4>
+              <h4 class="subsection-title">b. GRADUATE STUDIES</h4>
               <div class="row">
                 <div class="col-md-6">
                   <div class="form-group underline-group">
@@ -269,7 +269,7 @@
 
             <!-- Post Graduate Studies Section -->
             <div class="academic-section mt-4">
-              <h4 class="subsection-title">c. Post Graduate Studies</h4>
+              <h4 class="subsection-title">c. POST GRADUATE STUDIES</h4>
               <div class="row">
                 <div class="col-md-6">
                   <div class="form-group underline-group">
@@ -313,57 +313,47 @@
               </div>
             </div>
 
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <!-- Other Qualifications Section -->
-    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
-      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
-        <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">d. Other Qualifications</h3>
-          <form [formGroup]="extendedUserForm">
-            <div class="row">
-              <div class="col-md-12">
-                <div class="table-responsive">
-                  <table class="table table-bordered">
-                    <thead>
-                      <tr>
-                        <th>Title</th>
-                        <th>School Attended</th>
-                        <th>Year/Date</th>
-                        <th width="80">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody formArrayName="qualifications">
-                      <tr *ngFor="let qualification of qualificationsArray.controls; let i = index" [formGroupName]="i">
-                        <td>
-                          <input formControlName="title" class="form-control" type="text" placeholder="">
-                        </td>
-                        <td>
-                          <input formControlName="school" class="form-control" type="text" placeholder="">
-                        </td>
-                        <td>
-                          <input formControlName="yearOrDate" class="form-control" type="text" placeholder="">
-                        </td>
-                        <td class="text-center">
-                          <button type="button" class="btn btn-danger btn-sm" (click)="removeQualificationRow(i)" 
-                                  [disabled]="qualificationsArray.length <= 1">
-                            <i class="fas fa-trash"></i>
-                          </button>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <div class="text-end mt-2">
-                    <button type="button" class="btn btn-success btn-sm" (click)="addQualificationRow()">
-                      <i class="fas fa-plus"></i> Add Row
-                    </button>
-                  </div>
+            <!-- Other Qualifications subsection -->
+            <div class="academic-section mt-4">
+              <h4 class="subsection-title">d. OTHER QUALIFICATIONS</h4>
+              <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>School Attended</th>
+                      <th>Year/Date</th>
+                      <th width="80">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody formArrayName="qualifications">
+                    <tr *ngFor="let qualification of qualificationsArray.controls; let i = index" [formGroupName]="i">
+                      <td>
+                        <input formControlName="title" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="school" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="yearOrDate" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm" (click)="removeQualificationRow(i)"
+                                [disabled]="qualificationsArray.length <= 1">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="text-end mt-2">
+                  <button type="button" class="btn btn-success btn-sm" (click)="addQualificationRow()">
+                    <i class="fas fa-plus"></i> Add Row
+                  </button>
                 </div>
               </div>
             </div>
+
           </form>
         </div>
       </div>
@@ -373,11 +363,11 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">C. Educational and Professional Training</h3>
+          <h3 class="section-title">C. EDUCATIONAL AND PROFESSIONAL TRAINING</h3>
           <form [formGroup]="extendedUserForm">
             <!-- FSUU Teaching Experience -->
             <div class="teaching-section">
-              <h4 class="subsection-title">1. Teaching Experience (FSUU)</h4>
+              <h4 class="subsection-title">1. TEACHING EXPERIENCE (FSUU)</h4>
               <div class="table-responsive">
                 <table class="table table-bordered">
                   <thead>
@@ -422,7 +412,7 @@
 
             <!-- Outside FSUU Teaching Experience -->
             <div class="teaching-section mt-4">
-              <h4 class="subsection-title">2. Teaching Experience (Outside FSUU)</h4>
+              <h4 class="subsection-title">2. TEACHING EXPERIENCE (OUTSIDE FSUU)</h4>
               <div class="table-responsive">
                 <table class="table table-bordered">
                   <thead>
@@ -465,11 +455,657 @@
               </div>
             </div>
 
-            <!-- Additional Notes -->
-            <div class="form-group mt-4">
-              <label>Additional Notes</label>
-              <textarea formControlName="additional_notes" class="form-control" rows="4" 
-                        placeholder="Any other training, certifications, or notes..."></textarea>
+            <!-- Professional Experience (Other than Teaching) -->
+            <div class="teaching-section mt-4">
+              <h4 class="subsection-title">3. PROFESSIONAL EXPERIENCE (OTHER THAN TEACHING)</h4>
+              <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>Rank/Position</th>
+                      <th>Institution</th>
+                      <th>Date/s</th>
+                      <th>No. of Years</th>
+                      <th width="80">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody formArrayName="professional_experience">
+                    <tr *ngFor="let exp of professionalExperienceArray.controls; let i = index" [formGroupName]="i">
+                      <td>
+                        <input formControlName="rank_position" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="institution" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="dates" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="years" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm" (click)="removeProfessionalExperienceRow(i)"
+                                [disabled]="professionalExperienceArray.length <= 1">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="text-end mt-2">
+                  <button type="button" class="btn btn-success btn-sm" (click)="addProfessionalExperienceRow()">
+                    <i class="fas fa-plus"></i> Add Row
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Examinations Passed Section -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">D. EXAMINATIONS PASSED</h3>
+          <form [formGroup]="extendedUserForm">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="table-responsive">
+                  <table class="table table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Title</th>
+                        <th>Rating</th>
+                        <th>Year/Date</th>
+                        <th>License No.</th>
+                        <th>Validity</th>
+                        <th width="80">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody formArrayName="examinations_passed">
+                      <tr *ngFor="let exam of examinationsPassedArray.controls; let i = index" [formGroupName]="i">
+                        <td>
+                          <input formControlName="title" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="rating" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="year_date" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="license_no" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="validity" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-danger btn-sm" (click)="removeExaminationPassedRow(i)"
+                                  [disabled]="examinationsPassedArray.length <= 1">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="text-end mt-2">
+                    <button type="button" class="btn btn-success btn-sm" (click)="addExaminationPassedRow()">
+                      <i class="fas fa-plus"></i> Add Row
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seminars and Training Section -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">E. PRODUCTIVE SCHOLARSHIPS</h3>
+          <form [formGroup]="extendedUserForm">
+            <!-- Seminars and Training subsection -->
+            <div class="teaching-section">
+              <h4 class="subsection-title">SEMINARS AND TRAININGS ATTENDED (2019-2026)</h4>
+              <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Activity/Event</th>
+                      <th>Sponsor</th>
+                      <th>Venue and Date</th>
+                      <th width="80">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody formArrayName="seminars_training">
+                    <tr *ngFor="let seminar of seminarsTrainingArray.controls; let i = index" [formGroupName]="i">
+                      <td>
+                        <input formControlName="title" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="activity_event" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="sponsor" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="venue_date" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm" (click)="removeSeminarTrainingRow(i)"
+                                [disabled]="seminarsTrainingArray.length <= 1">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="text-end mt-2">
+                  <button type="button" class="btn btn-success btn-sm" (click)="addSeminarTrainingRow()">
+                    <i class="fas fa-plus"></i> Add Row
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Short Courses Section -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">SHORT COURSES (2019 - 2023)</h3>
+          <form [formGroup]="extendedUserForm">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="table-responsive">
+                  <table class="table table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Course Title</th>
+                        <th>Institution</th>
+                        <th>Date Finished</th>
+                        <th>Venue/Platform</th>
+                        <th width="80">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody formArrayName="short_courses">
+                      <tr *ngFor="let course of shortCoursesArray.controls; let i = index" [formGroupName]="i">
+                        <td>
+                          <input formControlName="course_title" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="institution" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="date_finished" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="venue_platform" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-danger btn-sm" (click)="removeShortCourseRow(i)"
+                                  [disabled]="shortCoursesArray.length <= 1">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="text-end mt-2">
+                    <button type="button" class="btn btn-success btn-sm" (click)="addShortCourseRow()">
+                      <i class="fas fa-plus"></i> Add Row
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Honors and Awards Section -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">HONORS AND AWARDS</h3>
+          <form [formGroup]="extendedUserForm">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="table-responsive">
+                  <table class="table table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Title</th>
+                        <th>Activity/Event</th>
+                        <th>Sponsor</th>
+                        <th>Venue and Date</th>
+                        <th width="80">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody formArrayName="honors_awards">
+                      <tr *ngFor="let honor of honorsAwardsArray.controls; let i = index" [formGroupName]="i">
+                        <td>
+                          <input formControlName="title" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="activity_event" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="sponsor" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="venue_date" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-danger btn-sm" (click)="removeHonorAwardRow(i)"
+                                  [disabled]="honorsAwardsArray.length <= 1">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="text-end mt-2">
+                    <button type="button" class="btn btn-success btn-sm" (click)="addHonorAwardRow()">
+                      <i class="fas fa-plus"></i> Add Row
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Professional Organizations Section -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">MEMBERSHIP IN PROFESSIONAL ORGANIZATIONS</h3>
+          <form [formGroup]="extendedUserForm">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="table-responsive">
+                  <table class="table table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Organization</th>
+                        <th>Designation</th>
+                        <th>Inclusive Dates</th>
+                        <th width="80">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody formArrayName="professional_organizations">
+                      <tr *ngFor="let org of professionalOrganizationsArray.controls; let i = index" [formGroupName]="i">
+                        <td>
+                          <input formControlName="organization" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="designation" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="inclusive_dates" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-danger btn-sm" (click)="removeProfessionalOrganizationRow(i)"
+                                  [disabled]="professionalOrganizationsArray.length <= 1">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="text-end mt-2">
+                    <button type="button" class="btn btn-success btn-sm" (click)="addProfessionalOrganizationRow()">
+                      <i class="fas fa-plus"></i> Add Row
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scholarship Activities Section -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">SCHOLARSHIP ACTIVITIES AND CREATIVE EFFORTS (2019 - 2026)</h3>
+          <form [formGroup]="extendedUserForm">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="table-responsive">
+                  <table class="table table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Title/Topic/Activity</th>
+                        <th>Designation/Role</th>
+                        <th>Inclusive Date/s</th>
+                        <th>Venue</th>
+                        <th width="80">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody formArrayName="scholarship_activities">
+                      <tr *ngFor="let activity of scholarshipActivitiesArray.controls; let i = index" [formGroupName]="i">
+                        <td>
+                          <input formControlName="title_topic_activity" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="designation_role" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="inclusive_dates" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="venue" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-danger btn-sm" (click)="removeScholarshipActivityRow(i)"
+                                  [disabled]="scholarshipActivitiesArray.length <= 1">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="text-end mt-2">
+                    <button type="button" class="btn btn-success btn-sm" (click)="addScholarshipActivityRow()">
+                      <i class="fas fa-plus"></i> Add Row
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paper Presentations Section -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">PAPER PRESENTATIONS (2019 - 2026)</h3>
+          <form [formGroup]="extendedUserForm">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="table-responsive">
+                  <table class="table table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Title of Paper</th>
+                        <th>Conference/Organizer</th>
+                        <th>Venue and Date</th>
+                        <th width="80">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody formArrayName="paper_presentations">
+                      <tr *ngFor="let paper of paperPresentationsArray.controls; let i = index" [formGroupName]="i">
+                        <td>
+                          <input formControlName="title_of_paper" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="conference_organizer" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="venue_date" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-danger btn-sm" (click)="removePaperPresentationRow(i)"
+                                  [disabled]="paperPresentationsArray.length <= 1">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="text-end mt-2">
+                    <button type="button" class="btn btn-success btn-sm" (click)="addPaperPresentationRow()">
+                      <i class="fas fa-plus"></i> Add Row
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Publications Section -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">LIST OF PUBLICATIONS (2019 - 2026)</h3>
+          <form [formGroup]="extendedUserForm">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="table-responsive">
+                  <table class="table table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Author/s</th>
+                        <th>Title</th>
+                        <th>Publication</th>
+                        <th>Year Published</th>
+                        <th width="80">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody formArrayName="publications">
+                      <tr *ngFor="let publication of publicationsArray.controls; let i = index" [formGroupName]="i">
+                        <td>
+                          <input formControlName="authors" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="title" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="publication" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="year_published" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-danger btn-sm" (click)="removePublicationRow(i)"
+                                  [disabled]="publicationsArray.length <= 1">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="text-end mt-2">
+                    <button type="button" class="btn btn-success btn-sm" (click)="addPublicationRow()">
+                      <i class="fas fa-plus"></i> Add Row
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Community Involvement Section -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">F. INVOLVEMENT IN COMMUNITY, BUSINESS AND INDUSTRY (2019 - 2026)</h3>
+          <form [formGroup]="extendedUserForm">
+            <!-- On Campus -->
+            <div class="community-section">
+              <h4 class="subsection-title">1. On Campus</h4>
+              <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>Name of Activity</th>
+                      <th>Role</th>
+                      <th>Inclusive Date/s</th>
+                      <th width="80">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody formArrayName="community_on_campus">
+                    <tr *ngFor="let activity of communityOnCampusArray.controls; let i = index" [formGroupName]="i">
+                      <td>
+                        <input formControlName="name_of_activity" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="role" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="inclusive_dates" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm" (click)="removeCommunityOnCampusRow(i)"
+                                [disabled]="communityOnCampusArray.length <= 1">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="text-end mt-2">
+                  <button type="button" class="btn btn-success btn-sm" (click)="addCommunityOnCampusRow()">
+                    <i class="fas fa-plus"></i> Add Row
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Off Campus -->
+            <div class="community-section mt-4">
+              <h4 class="subsection-title">2. Off Campus</h4>
+              <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>Name of Activity</th>
+                      <th>Name of Agency/Organization/Institution</th>
+                      <th>Nature of Activity</th>
+                      <th>Role</th>
+                      <th>Inclusive Dates</th>
+                      <th width="80">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody formArrayName="community_off_campus">
+                    <tr *ngFor="let activity of communityOffCampusArray.controls; let i = index" [formGroupName]="i">
+                      <td>
+                        <input formControlName="name_of_activity" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="agency_organization" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="nature_of_activity" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="role" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td>
+                        <input formControlName="inclusive_dates" class="form-control" type="text" placeholder="">
+                      </td>
+                      <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm" (click)="removeCommunityOffCampusRow(i)"
+                                [disabled]="communityOffCampusArray.length <= 1">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="text-end mt-2">
+                  <button type="button" class="btn btn-success btn-sm" (click)="addCommunityOffCampusRow()">
+                    <i class="fas fa-plus"></i> Add Row
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subjects Taught Section -->
+    <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="profile-form-section refined-profile-form">
+          <h3 class="section-title">Subjects/Units Taught</h3>
+          <form [formGroup]="extendedUserForm">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="form-group underline-group mb-3">
+                  <label>Semester</label>
+                  <input formControlName="semester" class="form-control underline-input" type="text" placeholder="">
+                </div>
+                <div class="form-group underline-group mb-3">
+                  <label>School Year</label>
+                  <input formControlName="school_year" class="form-control underline-input" type="text" placeholder="">
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-bordered">
+                    <thead>
+                      <tr>
+                        <th>General Education Subjects</th>
+                        <th>Unit(s)</th>
+                        <th>Professional Subjects</th>
+                        <th>Unit(s)</th>
+                        <th>Professional Subjects</th>
+                        <th>Unit(s)</th>
+                        <th width="80">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody formArrayName="subjects_taught">
+                      <tr *ngFor="let subject of subjectsTaughtArray.controls; let i = index" [formGroupName]="i">
+                        <td>
+                          <input formControlName="general_education_subjects" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="general_units" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="professional_subjects_1" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="professional_units_1" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="professional_subjects_2" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td>
+                          <input formControlName="professional_units_2" class="form-control" type="text" placeholder="">
+                        </td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-danger btn-sm" (click)="removeSubjectsTaughtRow(i)"
+                                  [disabled]="subjectsTaughtArray.length <= 1">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="text-end mt-2">
+                    <button type="button" class="btn btn-success btn-sm" (click)="addSubjectsTaughtRow()">
+                      <i class="fas fa-plus"></i> Add Row
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </form>
         </div>
