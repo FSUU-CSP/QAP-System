@@ -1,6 +1,6 @@
 export interface UserProfile {
   id?: number;
-  userId?: string;
+  user_id?: string;
   name?: string;
   email?: string;
   phone_number?: string;
@@ -40,6 +40,26 @@ export interface UserProfile {
   qualifications?: any[];
   teaching_fsuu?: any[];
   teaching_outside?: any[];
-  createdAt?: string;
-  updatedAt?: string;
+  professional_experience?: any[];
+  examinations_passed?: any[];
+  productive_scholarships?: any[];
+  seminars_training?: any[];
+  honors_awards?: any[];
+  professional_organizations?: any[];
+  scholarship_activities?: any[];
+  paper_presentations?: any[];
+  publications?: any[];
+  community_on_campus?: any[];
+  community_off_campus?: any[];
+  subjects_taught?: any[];
+  short_courses?: any[];
+  // Semester and School Year
+  semester?: string;
+  school_year?: string;
+  // Hyperlink settings
+  undergraduate_degree_hyperlink?: string;
+  graduate_degree_hyperlink?: string;
+  post_graduate_degree_hyperlink?: string;
+  created_at?: string;
+  updated_at?: string;
 } 

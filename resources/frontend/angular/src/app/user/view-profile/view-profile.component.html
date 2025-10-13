@@ -10,391 +10,832 @@
           </div>
           <div class="col-6">
             <ul class="breadcrumb-list">
-      
+              <li>
+                <button class="btn btn-primary btn-lg d-flex align-items-center" (click)="generateProfile()" [disabled]="isGeneratingProfile">
+                  <span *ngIf="!isGeneratingProfile" class="material-icons me-2" style="font-size: 1.5rem;">description</span>
+                  <span *ngIf="isGeneratingProfile" class="me-2">
+                    <mat-spinner diameter="24" strokeWidth="3"></mat-spinner>
+                  </span>
+                  <span>{{ isGeneratingProfile ? ('GENERATING' | translate) : ('GENERATE_PROFILE' | translate) }}</span>
+                </button>
+              </li>
             </ul>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="d-flex justify-content-end mb-3">
-      <button class="btn btn-primary btn-lg d-flex align-items-center" (click)="generateProfile()" [disabled]="isGeneratingProfile">
-        <span *ngIf="!isGeneratingProfile" class="material-icons me-2" style="font-size: 1.5rem;">description</span>
-        <span *ngIf="isGeneratingProfile" class="me-2">
-          <mat-spinner diameter="24" strokeWidth="3"></mat-spinner>
-        </span>
-        <span>{{ isGeneratingProfile ? ('GENERATING' | translate) : ('GENERATE_PROFILE' | translate) }}</span>
-      </button>
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="text-center my-4">
+      <mat-spinner></mat-spinner>
     </div>
 
-    <div class="row" *ngIf="!isLoading">
+    <!-- Profile Content -->
+    <div class="row" *ngIf="!isLoading && userProfile">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <!-- A. Personal Data Section -->
-        <div class="card" *ngIf="userProfile">
-          <div class="card-header">
-            <h5>A. Personal Data</h5>
+        <div class="profile-form-section refined-profile-form">
+          <div class="section-header-blue">
+            <i class="fas fa-user-circle section-icon"></i>
+            <h3 class="section-title">A. Personal Data</h3>
           </div>
-          <div class="card-body">
-            <div class="row align-items-start">
-               <div class="col-md-3" *ngIf="userProfile.profile_picture">
-                 <div class="form-group text-center">
-                   <img [src]="userProfile.profile_picture" alt="Profile Picture" class="profile-picture mb-3" style="max-width: 100%; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);" />
-                 </div>
-               </div>
-              <div class="col-md-9">
-                <!-- Personal data fields -->
-                <div class="row">
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">Name</label>
-                      <div class="form-control-static">{{userProfile.name || 'N/A'}}</div>
-                    </div>
-                  </div>
-                  <div class="col-md-3">
-                    <div class="form-group">
-                      <label class="form-label">Rank</label>
-                      <div class="form-control-static">{{userProfile.rank || 'N/A'}}</div>
-                    </div>
-                  </div>
-                  <div class="col-md-3">
-                    <div class="form-group">
-                      <label class="form-label">Position</label>
-                      <div class="form-control-static">{{userProfile.position || 'N/A'}}</div>
-                    </div>
+
+          <div class="row">
+            <div class="col-md-8">
+              <!-- Name field - full width -->
+              <div class="form-group">
+                <label>Name</label>
+                <div class="form-control-static">{{userProfile.name || 'N/A'}}</div>
+              </div>
+
+              <!-- Rank and Position on same row -->
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Rank</label>
+                    <div class="form-control-static">{{userProfile.rank || 'N/A'}}</div>
                   </div>
                 </div>
-                <div class="row">
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">Program/Office</label>
-                      <div class="form-control-static">{{userProfile.program_office || 'N/A'}}</div>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">Place of Birth</label>
-                      <div class="form-control-static">{{userProfile.place_of_birth || 'N/A'}}</div>
-                    </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Position</label>
+                    <div class="form-control-static">{{userProfile.position || 'N/A'}}</div>
                   </div>
                 </div>
-                <div class="row">
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">Date of Birth</label>
-                      <div class="form-control-static">{{userProfile.date_of_birth || 'N/A'}}</div>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">Home Address</label>
-                      <div class="form-control-static">{{userProfile.home_address || 'N/A'}}</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">Telephone #</label>
-                      <div class="form-control-static">{{userProfile.telephone || 'N/A'}}</div>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">Email Address</label>
-                      <div class="form-control-static">{{userProfile.email || 'N/A'}}</div>
-                    </div>
+              </div>
+
+              <!-- Program/Office - full width -->
+              <div class="form-group">
+                <label>Program/Office</label>
+                <div class="form-control-static">{{userProfile.program_office || 'N/A'}}</div>
+              </div>
+
+              <!-- Place of Birth and Date of Birth on same row -->
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Place of Birth</label>
+                    <div class="form-control-static">{{userProfile.place_of_birth || 'N/A'}}</div>
                   </div>
                 </div>
-                <div class="row">
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">Cellphone #</label>
-                      <div class="form-control-static">{{userProfile.phone_number || 'N/A'}}</div>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">Civil Status</label>
-                      <div class="form-control-static">{{userProfile.civil_status || 'N/A'}}</div>
-                    </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Date of Birth</label>
+                    <div class="form-control-static">{{userProfile.date_of_birth || 'N/A'}}</div>
                   </div>
                 </div>
-                
+              </div>
+
+              <!-- Home Address - full width -->
+              <div class="form-group">
+                <label>Home Address</label>
+                <div class="form-control-static">{{userProfile.home_address || 'N/A'}}</div>
+              </div>
+
+              <!-- Telephone # and Cellphone # on same row -->
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Telephone #</label>
+                    <div class="form-control-static">{{userProfile.telephone || 'N/A'}}</div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Cellphone #</label>
+                    <div class="form-control-static">{{userProfile.phone_number || 'N/A'}}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Email Address and Civil Status on same row -->
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Email Address</label>
+                    <div class="form-control-static">{{userProfile.email || 'N/A'}}</div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Civil Status</label>
+                    <div class="form-control-static">{{userProfile.civil_status || 'N/A'}}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 d-flex flex-column align-items-center justify-content-start">
+              <div class="profile-photo-container">
+                <div class="photo-box-border">
+                  <ng-container *ngIf="userProfile.profile_picture; else photoPlaceholder">
+                    <img [src]="userProfile.profile_picture" alt="Profile Picture" class="profile-photo-image">
+                  </ng-container>
+                  <ng-template #photoPlaceholder>
+                    <div class="photo-placeholder">
+                      <i class="fas fa-user placeholder-icon"></i>
+                    </div>
+                  </ng-template>
+                </div>
+                <div class="photo-label">Photo</div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- B. Academic Degrees Section -->
-        <div class="card mt-3" *ngIf="userProfile">
-          <div class="card-header">
-            <h5>B. Academic Degrees</h5>
+        <div class="profile-form-section refined-profile-form">
+          <div class="section-header-blue">
+            <i class="fas fa-graduation-cap section-icon"></i>
+            <h3 class="section-title">B. Academic Degrees</h3>
           </div>
-          <div class="card-body">
-            <!-- Undergraduate Section -->
-            <div class="academic-section mb-4">
-              <h6 class="subsection-title">a. Undergraduate</h6>
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="form-label">i. Degree</label>
-                                          <div class="form-control-static">{{userProfile.undergraduate_degree || 'N/A'}}</div>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="form-label">ii. Major/minor</label>
-                                          <div class="form-control-static">{{userProfile.undergraduate_major_minor || 'N/A'}}</div>
-                  </div>
+
+          <!-- Undergraduate Section -->
+          <div class="academic-section mb-4">
+            <h4 class="subsection-title">a. Undergraduate</h4>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>i. Degree</label>
+                  <div class="form-control-static">{{userProfile.undergraduate_degree || 'N/A'}}</div>
                 </div>
               </div>
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="form-label">iii. School Attended</label>
-                                          <div class="form-control-static">{{userProfile.undergraduate_school || 'N/A'}}</div>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="form-label">iv. Year Graduated</label>
-                                          <div class="form-control-static">{{userProfile.undergraduate_year_graduated || 'N/A'}}</div>
-                  </div>
-                </div>
-              </div>
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="form-label">v. Awards Received</label>
-                                          <div class="form-control-static">{{userProfile.undergraduate_awards || 'N/A'}}</div>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="form-label">vi. Special Order no</label>
-                                          <div class="form-control-static">{{userProfile.undergraduate_special_order || 'N/A'}}</div>
-                  </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>ii. Major/minor</label>
+                  <div class="form-control-static">{{userProfile.undergraduate_major_minor || 'N/A'}}</div>
                 </div>
               </div>
             </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>iii. School Attended</label>
+                  <div class="form-control-static">{{userProfile.undergraduate_school || 'N/A'}}</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>iv. Year Graduated</label>
+                  <div class="form-control-static">{{userProfile.undergraduate_year_graduated || 'N/A'}}</div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>v. Awards Received</label>
+                  <div class="form-control-static">{{userProfile.undergraduate_awards || 'N/A'}}</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>vi. Special Order no</label>
+                  <div class="form-control-static">{{userProfile.undergraduate_special_order || 'N/A'}}</div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-            <!-- Graduate Studies Section -->
-            <div class="academic-section">
-              <h6 class="subsection-title">b. Graduate Studies</h6>
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="form-label">i. Degree</label>
-                                          <div class="form-control-static">{{userProfile.graduate_degree || 'N/A'}}</div>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">ii. Major/minor</label>
-                      <div class="form-control-static">{{userProfile.graduate_major_minor || 'N/A'}}</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">iii. School Attended</label>
-                      <div class="form-control-static">{{userProfile.graduate_school || 'N/A'}}</div>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">iv. Year Graduated</label>
-                      <div class="form-control-static">{{userProfile.graduate_year_graduated || 'N/A'}}</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">v. Awards Received</label>
-                      <div class="form-control-static">{{userProfile.graduate_awards || 'N/A'}}</div>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">vi. Special Order no</label>
-                      <div class="form-control-static">{{userProfile.graduate_special_order || 'N/A'}}</div>
-                    </div>
-                  </div>
+          <!-- Graduate Studies Section -->
+          <div class="academic-section mb-4">
+            <h4 class="subsection-title">b. Graduate Studies</h4>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>i. Degree</label>
+                  <div class="form-control-static">{{userProfile.graduate_degree || 'N/A'}}</div>
                 </div>
               </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>ii. Major/minor</label>
+                  <div class="form-control-static">{{userProfile.graduate_major_minor || 'N/A'}}</div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>iii. School Attended</label>
+                  <div class="form-control-static">{{userProfile.graduate_school || 'N/A'}}</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>iv. Year Graduated</label>
+                  <div class="form-control-static">{{userProfile.graduate_year_graduated || 'N/A'}}</div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>v. Awards Received</label>
+                  <div class="form-control-static">{{userProfile.graduate_awards || 'N/A'}}</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>vi. Special Order no</label>
+                  <div class="form-control-static">{{userProfile.graduate_special_order || 'N/A'}}</div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-              <!-- Post Graduate Section -->
-              <div class="academic-section mb-4">
-                <h6 class="subsection-title">c. Post Graduate Studies</h6>
-                <div class="row">
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">i. Degree</label>
-                      <div class="form-control-static">{{userProfile.post_graduate_degree || 'N/A'}}</div>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">ii. Major/minor</label>
-                      <div class="form-control-static">{{userProfile.post_graduate_major_minor || 'N/A'}}</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">iii. School Attended</label>
-                      <div class="form-control-static">{{userProfile.post_graduate_school || 'N/A'}}</div>
-                    </div>
-                  </div>
-                                     <div class="col-md-6">
-                     <div class="form-group">
-                       <label class="form-label">iv. Year Graduated</label>
-                       <div class="form-control-static">{{userProfile.post_graduate_year_graduated || 'N/A'}}</div>
-                     </div>
-                   </div>
-                </div>
-                <div class="row">
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">v. Awards Received</label>
-                      <div class="form-control-static">{{userProfile.post_graduate_awards || 'N/A'}}</div>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="form-group">
-                      <label class="form-label">vi. Special Order no</label>
-                      <div class="form-control-static">{{userProfile.post_graduate_special_order || 'N/A'}}</div>
-                    </div>
-                  </div>
+          <!-- Post Graduate Section -->
+          <div class="academic-section mb-4">
+            <h4 class="subsection-title">c. Post Graduate Studies</h4>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>i. Degree</label>
+                  <div class="form-control-static">{{userProfile.post_graduate_degree || 'N/A'}}</div>
                 </div>
               </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>ii. Major/minor</label>
+                  <div class="form-control-static">{{userProfile.post_graduate_major_minor || 'N/A'}}</div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>iii. School Attended</label>
+                  <div class="form-control-static">{{userProfile.post_graduate_school || 'N/A'}}</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>iv. Year Graduated</label>
+                  <div class="form-control-static">{{userProfile.post_graduate_year_graduated || 'N/A'}}</div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>v. Awards Received</label>
+                  <div class="form-control-static">{{userProfile.post_graduate_awards || 'N/A'}}</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>vi. Special Order no</label>
+                  <div class="form-control-static">{{userProfile.post_graduate_special_order || 'N/A'}}</div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-            <!-- Other Qualifications Section -->
-            <div class="academic-section">
-              <h6 class="subsection-title">d. Other Qualifications (Proficiency, Vocational, Technical, etc.)</h6>
-              <div class="table-responsive" *ngIf="userProfile.qualifications && userProfile.qualifications.length > 0">
-                <table class="table table-bordered">
-                  <thead>
-                    <tr>
-                      <th>Title</th>
-                      <th>School Attended</th>
-                      <th>Year/Date</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let qual of userProfile.qualifications">
-                      <td>{{qual.title || 'N/A'}}</td>
-                      <td>{{qual.school || 'N/A'}}</td>
-                      <td>{{qual.yearOrDate || 'N/A'}}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div *ngIf="!userProfile.qualifications || userProfile.qualifications.length === 0" class="alert alert-info">
-                <i class="fas fa-info-circle"></i>
-                No qualifications data available.
-              </div>
+          <!-- Other Qualifications Section -->
+          <div class="academic-section">
+            <h4 class="subsection-title">d. Other Qualifications (Proficiency, Vocational, Technical, etc.)</h4>
+            <div class="table-responsive" *ngIf="userProfile.qualifications && userProfile.qualifications.length > 0">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>School Attended</th>
+                    <th>Year/Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let qual of userProfile.qualifications">
+                    <td>{{qual.title || 'N/A'}}</td>
+                    <td>{{qual.school || 'N/A'}}</td>
+                    <td>{{qual.yearOrDate || 'N/A'}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div *ngIf="!userProfile.qualifications || userProfile.qualifications.length === 0" class="alert alert-info">
+              <i class="fas fa-info-circle"></i>
+              No qualifications data available.
             </div>
           </div>
         </div>
 
         <!-- C. Educational and Professional Training Section -->
-        <div class="card mt-3" *ngIf="userProfile">
-          <div class="card-header">
-            <h5>C. Educational and Professional Training</h5>
+        <div class="profile-form-section refined-profile-form">
+          <div class="section-header-blue">
+            <i class="fas fa-chalkboard-teacher section-icon"></i>
+            <h3 class="section-title">C. Educational and Professional Training</h3>
           </div>
-          <div class="card-body">
-            <!-- Teaching Experience FSUU -->
-            <div class="training-section mb-4">
-              <h6 class="subsection-title">1. Teaching Experience (FSUU)</h6>
-              <div class="table-responsive" *ngIf="userProfile.teaching_fsuu && userProfile.teaching_fsuu.length > 0">
-                <table class="table table-bordered">
-                  <thead>
-                    <tr>
-                      <th>Rank/Position</th>
-                      <th>Institution</th>
-                      <th>Date/s</th>
-                      <th>No. of Years</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                                         <tr *ngFor="let teaching of userProfile.teaching_fsuu">
-                       <td>{{teaching.rank_position || 'N/A'}}</td>
-                       <td>{{teaching.institution || 'N/A'}}</td>
-                       <td>{{teaching.dates || 'N/A'}}</td>
-                       <td>{{teaching.years || 'N/A'}}</td>
-                     </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div *ngIf="!userProfile.teaching_fsuu || userProfile.teaching_fsuu.length === 0" class="alert alert-info">
-                <i class="fas fa-info-circle"></i>
-                No FSUU teaching experience data available.
-              </div>
+
+          <!-- Teaching Experience FSUU -->
+          <div class="teaching-section mb-4">
+            <h4 class="subsection-title">1. Teaching Experience (FSUU)</h4>
+            <div class="table-responsive" *ngIf="userProfile.teaching_fsuu && userProfile.teaching_fsuu.length > 0">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>Rank/Position</th>
+                    <th>Institution</th>
+                    <th>Date/s</th>
+                    <th>No. of Years</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let teaching of userProfile.teaching_fsuu">
+                    <td>{{teaching.rankPosition || teaching.rank_position || 'N/A'}}</td>
+                    <td>{{teaching.institution || 'N/A'}}</td>
+                    <td>{{teaching.dates || 'N/A'}}</td>
+                    <td>{{teaching.years || 'N/A'}}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-
-            <!-- Teaching Experience Outside FSUU -->
-            <div class="training-section">
-              <h6 class="subsection-title">2. Teaching Experience (Outside FSUU)</h6>
-              <div class="table-responsive" *ngIf="userProfile.teaching_outside && userProfile.teaching_outside.length > 0">
-                <table class="table table-bordered">
-                  <thead>
-                    <tr>
-                      <th>Rank/Position</th>
-                      <th>Institution</th>
-                      <th>Date/s</th>
-                      <th>No. of Years</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                                         <tr *ngFor="let teaching of userProfile.teaching_outside">
-                       <td>{{teaching.rank_position || 'N/A'}}</td>
-                       <td>{{teaching.institution || 'N/A'}}</td>
-                       <td>{{teaching.dates || 'N/A'}}</td>
-                       <td>{{teaching.years || 'N/A'}}</td>
-                     </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div *ngIf="!userProfile.teaching_outside || userProfile.teaching_outside.length === 0" class="alert alert-info">
-                <i class="fas fa-info-circle"></i>
-                No outside FSUU teaching experience data available.
-              </div>
-            </div>
-          </div>
-        </div>
-
-        
-
-        <!-- No Profile Data Message -->
-        <div class="card" *ngIf="!userProfile">
-          <div class="card-header">
-            <h5>{{'CREDENTIAL_PROFILE' | translate}}</h5>
-          </div>
-          <div class="card-body">
-            <div class="alert alert-info">
+            <div *ngIf="!userProfile.teaching_fsuu || userProfile.teaching_fsuu.length === 0" class="alert alert-info">
               <i class="fas fa-info-circle"></i>
-              {{'NO_CREDENTIAL_PROFILE_DATA' | translate}}
+              No FSUU teaching experience data available.
+            </div>
+          </div>
+
+          <!-- Teaching Experience Outside FSUU -->
+          <div class="teaching-section mb-4">
+            <h4 class="subsection-title">2. Teaching Experience (Outside FSUU)</h4>
+            <div class="table-responsive" *ngIf="userProfile.teaching_outside && userProfile.teaching_outside.length > 0">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>Rank/Position</th>
+                    <th>Institution</th>
+                    <th>Date/s</th>
+                    <th>No. of Years</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let teaching of userProfile.teaching_outside">
+                    <td>{{teaching.rankPosition || teaching.rank_position || 'N/A'}}</td>
+                    <td>{{teaching.institution || 'N/A'}}</td>
+                    <td>{{teaching.dates || 'N/A'}}</td>
+                    <td>{{teaching.years || 'N/A'}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div *ngIf="!userProfile.teaching_outside || userProfile.teaching_outside.length === 0" class="alert alert-info">
+              <i class="fas fa-info-circle"></i>
+              No outside FSUU teaching experience data available.
+            </div>
+          </div>
+
+          <!-- Professional Experience -->
+          <div class="teaching-section">
+            <h4 class="subsection-title">3. Professional Experience (Other Than Teaching)</h4>
+            <div class="table-responsive" *ngIf="userProfile.professional_experience && userProfile.professional_experience.length > 0">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>Rank/Position</th>
+                    <th>Institution</th>
+                    <th>Date/s</th>
+                    <th>No. of Years</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let exp of userProfile.professional_experience">
+                    <td>{{exp.rankPosition || exp.rank_position || 'N/A'}}</td>
+                    <td>{{exp.institution || 'N/A'}}</td>
+                    <td>{{exp.dates || 'N/A'}}</td>
+                    <td>{{exp.years || 'N/A'}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div *ngIf="!userProfile.professional_experience || userProfile.professional_experience.length === 0" class="alert alert-info">
+              <i class="fas fa-info-circle"></i>
+              No professional experience data available.
             </div>
           </div>
         </div>
 
-        <!-- Additional Notes Section -->
-        <div class="card mt-3" *ngIf="userProfile && userProfile.additional_notes">
-          <div class="card-header">
-            <h5>Additional Notes</h5>
+        <!-- D. Examinations Passed Section -->
+        <div class="profile-form-section refined-profile-form">
+          <div class="section-header-blue">
+            <i class="fas fa-clipboard-check section-icon"></i>
+            <h3 class="section-title">D. Examination/s Passed</h3>
           </div>
-          <div class="card-body">
-            <div class="form-group">
-              <div class="form-control-static">{{userProfile.additional_notes}}</div>
+
+          <div class="table-responsive" *ngIf="userProfile.examinations_passed && userProfile.examinations_passed.length > 0">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Rating</th>
+                  <th>Year/Date</th>
+                  <th>License No.</th>
+                  <th>Validity</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let exam of userProfile.examinations_passed">
+                  <td>{{exam.title || 'N/A'}}</td>
+                  <td>{{exam.rating || 'N/A'}}</td>
+                  <td>{{exam.yearDate || exam.year_date || 'N/A'}}</td>
+                  <td>{{exam.licenseNo || exam.license_no || 'N/A'}}</td>
+                  <td>{{exam.validity || 'N/A'}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div *ngIf="!userProfile.examinations_passed || userProfile.examinations_passed.length === 0" class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            No examinations passed data available.
+          </div>
+        </div>
+
+        <!-- E. Productive Scholarships Section -->
+        <div class="profile-form-section refined-profile-form">
+          <div class="section-header-blue">
+            <i class="fas fa-graduation-cap section-icon"></i>
+            <h3 class="section-title">E. Productive Scholarships</h3>
+          </div>
+
+          <!-- Seminars and Training Subsection -->
+          <div class="academic-section mb-4">
+            <h4 class="subsection-title">SEMINARS AND TRAININGS ATTENDED (2019-2026)</h4>
+
+            <div class="table-responsive" *ngIf="hasArrayData(userProfile.seminars_training)">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Activity/Event</th>
+                    <th>Sponsor</th>
+                    <th>Venue and Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let seminar of userProfile.seminars_training">
+                    <td>{{seminar.title || 'N/A'}}</td>
+                    <td>{{seminar.activityEvent || seminar.activity_event || 'N/A'}}</td>
+                    <td>{{seminar.sponsor || 'N/A'}}</td>
+                    <td>{{seminar.venueDate || seminar.venue_date || 'N/A'}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div *ngIf="!hasArrayData(userProfile.seminars_training)" class="alert alert-info">
+              <i class="fas fa-info-circle"></i>
+              No seminars and training data available.
+            </div>
+          </div>
+
+          <!-- Productive Scholarships Subsection (if exists) -->
+          <div class="academic-section" *ngIf="hasArrayData(userProfile.productive_scholarships)">
+            <h4 class="subsection-title">PRODUCTIVE SCHOLARSHIPS</h4>
+
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Activity/Event</th>
+                    <th>Sponsor</th>
+                    <th>Venue and Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let scholarship of userProfile.productive_scholarships">
+                    <td>{{scholarship.title || 'N/A'}}</td>
+                    <td>{{scholarship.activityEvent || scholarship.activity_event || 'N/A'}}</td>
+                    <td>{{scholarship.sponsor || 'N/A'}}</td>
+                    <td>{{scholarship.venueDate || scholarship.venue_date || 'N/A'}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div *ngIf="!hasArrayData(userProfile.seminars_training) && !hasArrayData(userProfile.productive_scholarships)" class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            No productive scholarships or seminars data available.
+          </div>
+        </div>
+
+        <!-- F. Short Courses Section -->
+        <div class="profile-form-section refined-profile-form">
+          <div class="section-header-blue">
+            <i class="fas fa-certificate section-icon"></i>
+            <h3 class="section-title">Short Courses (2019 - 2023)</h3>
+          </div>
+
+          <div class="table-responsive" *ngIf="userProfile.short_courses && userProfile.short_courses.length > 0">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Course Title</th>
+                  <th>Institution</th>
+                  <th>Date Finished</th>
+                  <th>Venue/Platform</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let course of userProfile.short_courses">
+                  <td>{{course.courseTitle || course.course_title || 'N/A'}}</td>
+                  <td>{{course.institution || 'N/A'}}</td>
+                  <td>{{course.dateFinished || course.date_finished || 'N/A'}}</td>
+                  <td>{{course.venuePlatform || course.venue_platform || 'N/A'}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div *ngIf="!userProfile.short_courses || userProfile.short_courses.length === 0" class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            No short courses data available.
+          </div>
+        </div>
+
+        <!-- G. Honors and Awards Section -->
+        <div class="profile-form-section refined-profile-form">
+          <div class="section-header-blue">
+            <i class="fas fa-award section-icon"></i>
+            <h3 class="section-title">Honors and Awards</h3>
+          </div>
+
+          <div class="table-responsive" *ngIf="userProfile.honors_awards && userProfile.honors_awards.length > 0">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Activity/Event</th>
+                  <th>Sponsor</th>
+                  <th>Venue and Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let honor of userProfile.honors_awards">
+                  <td>{{honor.title || 'N/A'}}</td>
+                  <td>{{honor.activityEvent || honor.activity_event || 'N/A'}}</td>
+                  <td>{{honor.sponsor || 'N/A'}}</td>
+                  <td>{{honor.venueDate || honor.venue_date || 'N/A'}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div *ngIf="!userProfile.honors_awards || userProfile.honors_awards.length === 0" class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            No honors and awards data available.
+          </div>
+        </div>
+
+        <!-- H. Professional Organizations Section -->
+        <div class="profile-form-section refined-profile-form">
+          <div class="section-header-blue">
+            <i class="fas fa-handshake section-icon"></i>
+            <h3 class="section-title">Membership in Professional Organizations</h3>
+          </div>
+
+          <div class="table-responsive" *ngIf="userProfile.professional_organizations && userProfile.professional_organizations.length > 0">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Organization</th>
+                  <th>Designation</th>
+                  <th>Inclusive Dates</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let org of userProfile.professional_organizations">
+                  <td>{{org.organization || 'N/A'}}</td>
+                  <td>{{org.designation || 'N/A'}}</td>
+                  <td>{{org.inclusiveDates || org.inclusive_dates || 'N/A'}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div *ngIf="!userProfile.professional_organizations || userProfile.professional_organizations.length === 0" class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            No professional organizations data available.
+          </div>
+        </div>
+
+        <!-- I. Scholarship Activities Section -->
+        <div class="profile-form-section refined-profile-form">
+          <div class="section-header-blue">
+            <i class="fas fa-lightbulb section-icon"></i>
+            <h3 class="section-title">Scholarship Activities and Creative Efforts (2019 - 2026)</h3>
+          </div>
+
+          <div class="table-responsive" *ngIf="userProfile.scholarship_activities && userProfile.scholarship_activities.length > 0">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Title/Topic/Activity</th>
+                  <th>Designation/Role</th>
+                  <th>Inclusive Date/s</th>
+                  <th>Venue</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let activity of userProfile.scholarship_activities">
+                  <td>{{activity.titleTopicActivity || activity.title_topic_activity || 'N/A'}}</td>
+                  <td>{{activity.designationRole || activity.designation_role || 'N/A'}}</td>
+                  <td>{{activity.inclusiveDates || activity.inclusive_dates || 'N/A'}}</td>
+                  <td>{{activity.venue || 'N/A'}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div *ngIf="!userProfile.scholarship_activities || userProfile.scholarship_activities.length === 0" class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            No scholarship activities data available.
+          </div>
+        </div>
+
+        <!-- J. Paper Presentations Section -->
+        <div class="profile-form-section refined-profile-form">
+          <div class="section-header-blue">
+            <i class="fas fa-presentation section-icon"></i>
+            <h3 class="section-title">Paper Presentations (2019 - 2026)</h3>
+          </div>
+
+          <div class="table-responsive" *ngIf="userProfile.paper_presentations && userProfile.paper_presentations.length > 0">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Title of Paper</th>
+                  <th>Conference/Organizer</th>
+                  <th>Venue and Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let paper of userProfile.paper_presentations">
+                  <td>{{paper.titleOfPaper || paper.title_of_paper || 'N/A'}}</td>
+                  <td>{{paper.conferenceOrganizer || paper.conference_organizer || 'N/A'}}</td>
+                  <td>{{paper.venueDate || paper.venue_date || 'N/A'}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div *ngIf="!userProfile.paper_presentations || userProfile.paper_presentations.length === 0" class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            No paper presentations data available.
+          </div>
+        </div>
+
+        <!-- K. Publications Section -->
+        <div class="profile-form-section refined-profile-form">
+          <div class="section-header-blue">
+            <i class="fas fa-book section-icon"></i>
+            <h3 class="section-title">List of Publications (2019 - 2026)</h3>
+          </div>
+
+          <div class="table-responsive" *ngIf="userProfile.publications && userProfile.publications.length > 0">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Author/s</th>
+                  <th>Title</th>
+                  <th>Publication</th>
+                  <th>Year Published</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let publication of userProfile.publications">
+                  <td>{{publication.authors || 'N/A'}}</td>
+                  <td>{{publication.title || 'N/A'}}</td>
+                  <td>{{publication.publication || 'N/A'}}</td>
+                  <td>{{publication.yearPublished || publication.year_published || 'N/A'}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div *ngIf="!userProfile.publications || userProfile.publications.length === 0" class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            No publications data available.
+          </div>
+        </div>
+
+        <!-- L. Community Involvement Section -->
+        <div class="profile-form-section refined-profile-form">
+          <div class="section-header-blue">
+            <i class="fas fa-users section-icon"></i>
+            <h3 class="section-title">F. Involvement in Community, Business and Industry (2019 - 2026)</h3>
+          </div>
+
+          <!-- On Campus -->
+          <div class="community-section mb-4">
+            <h4 class="subsection-title">1. On Campus</h4>
+            <div class="table-responsive" *ngIf="userProfile.community_on_campus && userProfile.community_on_campus.length > 0">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>Name of Activity</th>
+                    <th>Role</th>
+                    <th>Inclusive Date/s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let activity of userProfile.community_on_campus">
+                    <td>{{activity.nameOfActivity || activity.name_of_activity || 'N/A'}}</td>
+                    <td>{{activity.role || 'N/A'}}</td>
+                    <td>{{activity.inclusiveDates || activity.inclusive_dates || 'N/A'}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div *ngIf="!userProfile.community_on_campus || userProfile.community_on_campus.length === 0" class="alert alert-info">
+              <i class="fas fa-info-circle"></i>
+              No on campus community involvement data available.
+            </div>
+          </div>
+
+          <!-- Off Campus -->
+          <div class="community-section">
+            <h4 class="subsection-title">2. Off Campus</h4>
+            <div class="table-responsive" *ngIf="userProfile.community_off_campus && userProfile.community_off_campus.length > 0">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>Name of Activity</th>
+                    <th>Name of Agency/Organization/Institution</th>
+                    <th>Nature of Activity</th>
+                    <th>Role</th>
+                    <th>Inclusive Dates</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let activity of userProfile.community_off_campus">
+                    <td>{{activity.nameOfActivity || activity.name_of_activity || 'N/A'}}</td>
+                    <td>{{activity.agencyOrganization || activity.agency_organization || 'N/A'}}</td>
+                    <td>{{activity.natureOfActivity || activity.nature_of_activity || 'N/A'}}</td>
+                    <td>{{activity.role || 'N/A'}}</td>
+                    <td>{{activity.inclusiveDates || activity.inclusive_dates || 'N/A'}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div *ngIf="!userProfile.community_off_campus || userProfile.community_off_campus.length === 0" class="alert alert-info">
+              <i class="fas fa-info-circle"></i>
+              No off campus community involvement data available.
             </div>
           </div>
         </div>
+
+        <!-- M. Subjects/Units Taught Section -->
+        <div class="profile-form-section refined-profile-form">
+          <div class="section-header-blue">
+            <i class="fas fa-chalkboard-teacher section-icon"></i>
+            <h3 class="section-title">Subjects/Units Taught</h3>
+          </div>
+
+          <!-- Semester and School Year Fields -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Semester</label>
+                <div class="form-control-static">{{userProfile.semester || 'N/A'}}</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>School Year</label>
+                <div class="form-control-static">{{userProfile.school_year || 'N/A'}}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subjects Table -->
+          <div class="table-responsive" *ngIf="userProfile.subjects_taught && userProfile.subjects_taught.length > 0">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>General Education Subjects</th>
+                  <th>Unit(s)</th>
+                  <th>Professional Subjects</th>
+                  <th>Unit(s)</th>
+                  <th>Professional Subjects</th>
+                  <th>Unit(s)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let subject of userProfile.subjects_taught">
+                  <td>{{subject.generalEducationSubjects || subject.general_education_subjects || 'N/A'}}</td>
+                  <td>{{subject.generalUnits || subject.general_units || 'N/A'}}</td>
+                  <td>{{subject.professionalSubjects1 || subject.professional_subjects_1 || 'N/A'}}</td>
+                  <td>{{subject.professionalUnits1 || subject.professional_units_1 || 'N/A'}}</td>
+                  <td>{{subject.professionalSubjects2 || subject.professional_subjects_2 || 'N/A'}}</td>
+                  <td>{{subject.professionalUnits2 || subject.professional_units_2 || 'N/A'}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+
+          <div *ngIf="!userProfile.subjects_taught || userProfile.subjects_taught.length === 0" class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            No subjects taught data available.
+          </div>
+        </div>
+
       </div>
     </div>
+
   </div>
 </section>
 
