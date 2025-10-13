@@ -10,6 +10,36 @@ import { UserService } from '../user.service';
 import { CommonDialogService } from '@core/common-dialog/common-dialog.service';
 import { HttpClient } from '@angular/common/http';
 
+// Import export libraries
+import {
+  Document as DocxDocument,
+  Packer,
+  Paragraph,
+  HeadingLevel,
+  TextRun,
+  Table,
+  TableRow,
+  TableCell,
+  WidthType,
+  AlignmentType,
+  VerticalAlign,
+  TabStopType,
+  Media,
+  BorderStyle,
+  Header,
+  ImageRun,
+  HorizontalPositionRelativeFrom,
+  VerticalPositionRelativeFrom,
+  TextWrappingType,
+  convertInchesToTwip,
+  Numbering,
+  LevelFormat,
+  LevelSuffix,
+  Tab,
+  PageBreak,
+  ExternalHyperlink,
+} from 'docx';
+
 @Component({
   selector: 'app-view-profile',
   templateUrl: './view-profile.component.html',
@@ -149,7 +179,7 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
             },
             error: (error) => {
               console.error('Error loading profile:', error);
-              this.isLoading = false;
+        this.isLoading = false;
               this.toastrService.error('Error loading user profile');
             }
           });
@@ -173,37 +203,360 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     );
   }
 
-  generateProfile(): void {
+  async exportToWord() {
+    try {
     if (!this.user || !this.userProfile) {
-      this.toastrService.error('No user profile data to generate.');
+        this.toastrService.error('No user profile data to export.');
       return;
     }
+
     const name = `${this.user.firstName || ''} ${this.user.lastName || ''}`.trim();
-    const title = 'Generate Profile';
-    const message = `Are you sure you want to generate ${name ? name + "'s" : 'this'} profile?`;
-    this.commonDialogService.confirmDialog(title, message, 'Generate', 'Cancel').subscribe(result => {
+      const title = 'Export Profile';
+      const message = `Are you sure you want to export ${name ? name + "'s" : 'this'} profile?`;
+      this.commonDialogService.confirmDialog(title, message, 'Export', 'Cancel').subscribe(async result => {
       if (result === true) {
         this.isGeneratingProfile = true;
-        setTimeout(() => {
-          const profileData = {
-            user: this.user,
-            userProfile: this.userProfile
-          };
-          const json = JSON.stringify(profileData, null, 2);
-          const blob = new Blob([json], { type: 'application/json' });
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `user-profile-${this.user.userName || this.user.id}.json`;
-          document.body.appendChild(a);
-          a.click();
-          window.URL.revokeObjectURL(url);
-          document.body.removeChild(a);
+
+          try {
+            // Create header with logo
+            const header = await this.createHeaderWithLogo();
+
+            // Create document sections using userProfile data
+            const personalDataTable = await this.createPersonalDataTable(this.userProfile);
+            const academicDegreesSection = this.createAcademicDegreesSection(this.userProfile);
+            const trainingSection = this.createTrainingSection(this.userProfile);
+            const examinationsSection = this.createExaminationsSection(this.userProfile);
+            const scholarshipsSection = this.createScholarshipsSection(this.userProfile);
+            const shortCoursesSection = this.createShortCoursesSection(this.userProfile);
+            const honorsSection = this.createHonorsSection(this.userProfile);
+            const organizationsSection = this.createOrganizationsSection(this.userProfile);
+            const activitiesSection = this.createActivitiesSection(this.userProfile);
+            const presentationsSection = this.createPresentationsSection(this.userProfile);
+            const publicationsSection = this.createPublicationsSection(this.userProfile);
+            const communitySection = this.createCommunitySection(this.userProfile);
+            const subjectsSection = this.createSubjectsSection(this.userProfile);
+
+            // Create document with logo in header
+            const doc = new DocxDocument({
+              styles: {
+                default: {
+                  document: {
+                    run: {
+                      font: 'Calibri',
+                      size: 22, // 11pt
+                      color: '000000',
+                    },
+                    paragraph: {
+                      border: undefined,
+                    },
+                  },
+                },
+              },
+              defaultTabStop: convertInchesToTwip(0.25),
+              numbering: {
+                config: [
+                  {
+                    reference: 'alphaTop',
+                    levels: [
+                      {
+                        level: 0,
+                        format: LevelFormat.UPPER_LETTER,
+                        text: '%1.',
+                        start: 1,
+                        alignment: AlignmentType.LEFT,
+                        style: {
+                          run: { bold: true, font: 'Calibri', size: 22, color: '000000' },
+                          paragraph: { indent: { start: convertInchesToTwip(0.5), hanging: convertInchesToTwip(0.25) } },
+                        },
+                        suffix: LevelSuffix.SPACE,
+                      },
+                    ],
+                  },
+                ],
+              },
+              sections: [
+                {
+                  properties: {
+                    page: {
+                      size: {
+                        width: 12240, // 8.5 inches in twips
+                        height: 20160, // 14 inches in twips
+                      },
+                      margin: {
+                        top: 1440, // 1 inch
+                        right: 1152, // 0.8 inch
+                        bottom: 2160, // 1.5 inch
+                        left: 1152, // 0.8 inch
+                        header: convertInchesToTwip(0.5),
+                        footer: convertInchesToTwip(0.5),
+                      },
+                    },
+                  },
+                  headers: {
+                    default: header,
+                  },
+                  children: [
+                    // Personal Data Section
+                    new Paragraph({
+                      numbering: { reference: 'alphaTop', level: 0 },
+                      style: 'Normal',
+                      children: [
+                        new TextRun({ text: 'PERSONAL DATA', bold: true, font: 'Calibri', size: 22, color: '000000' }),
+                      ],
+                      spacing: { before: 400, after: 400 },
+                    }),
+                    personalDataTable,
+
+                    // Academic Degrees Section
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 0 },
+                    }),
+
+                    new Paragraph({
+                      numbering: { reference: 'alphaTop', level: 0 },
+                      style: 'Normal',
+                      children: [
+                        new TextRun({ text: 'ACADEMIC DEGREES', bold: true, font: 'Calibri', size: 22, color: '000000' }),
+                      ],
+                      spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+                      alignment: AlignmentType.JUSTIFIED,
+                    }),
+                    ...academicDegreesSection,
+
+                    // Educational and Professional Training Section
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 0 },
+                    }),
+                    new Paragraph({
+                      numbering: { reference: 'alphaTop', level: 0 },
+                      style: 'Normal',
+                      children: [
+                        new TextRun({ text: 'EDUCATIONAL AND PROFESSIONAL TRAINING', bold: true, font: 'Calibri', size: 22, color: '000000' }),
+                      ],
+                      spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+                    }),
+                    ...trainingSection,
+
+                    // Examinations Passed Section
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 0 },
+                    }),
+                    new Paragraph({
+                      numbering: { reference: 'alphaTop', level: 0 },
+                      style: 'Normal',
+                      children: [
+                        new TextRun({ text: 'EXAMINATION/S PASSED', bold: true, font: 'Calibri', size: 22, color: '000000' }),
+                      ],
+                      spacing: { before: 0, after: 0 },
+                    }),
+                    ...examinationsSection,
+
+                    // Productive Scholarships Section
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 0 },
+                    }),
+                    new Paragraph({
+                      numbering: { reference: 'alphaTop', level: 0 },
+                      style: 'Normal',
+                      children: [
+                        new TextRun({ text: 'PRODUCTIVE SCHOLARSHIPS', bold: true, font: 'Calibri', size: 22, color: '000000' }),
+                      ],
+                      spacing: { before: 0, after: 0 },
+                    }),
+
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 200 },
+                    }),
+
+                    ...scholarshipsSection,
+
+                    // Short Courses Section
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 200 },
+                    }),
+                    new Paragraph({
+                      children: [new TextRun({ text: '\t\tSHORT COURSES (2019 - 2023)', font: 'Calibri', size: 22, bold: true })],
+                      spacing: { before: 0, after: 0 },
+                    }),
+
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 200 },
+                    }),
+
+                    ...shortCoursesSection,
+
+                    // Honors and Awards Section
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 200 },
+                    }),
+                    new Paragraph({
+                      children: [new TextRun({ text: '\t\tHONORS AND AWARDS', font: 'Calibri', size: 22, bold: true })],
+                      spacing: { before: 0, after: 0 },
+                    }),
+
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 200 },
+                    }),
+
+                    ...honorsSection,
+
+                    // Professional Organizations Section
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 0 },
+                    }),
+                    new Paragraph({
+                      children: [new TextRun({ text: '\t\tMEMBERSHIP IN PROFESSIONAL ORGANIZATIONS', font: 'Calibri', size: 22, bold: true })],
+                      spacing: { before: 0, after: 0 },
+                    }),
+
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 200 },
+                    }),
+
+                    ...organizationsSection,
+
+                    // Scholarship Activities Section
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 0 },
+                    }),
+                    new Paragraph({
+                      children: [new TextRun({ text: '\t\tSCHOLARSHIP ACTIVITIES AND CREATIVE EFFORTS (2019 - 2026)', font: 'Calibri', size: 22, bold: true })],
+                      spacing: { before: 0, after: 0 },
+                    }),
+
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 200 },
+                    }),
+
+                    ...activitiesSection,
+
+                    // Paper Presentations Section
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 0 },
+                    }),
+                    new Paragraph({
+                      children: [new TextRun({ text: '\t\tPAPER PRESENTATIONS (2019 - 2026)', font: 'Calibri', size: 22, bold: true })],
+                      spacing: { before: 0, after: 0 },
+                    }),
+
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 200 },
+                    }),
+
+                    ...presentationsSection,
+
+                    // Publications Section
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 0 },
+                    }),
+                    new Paragraph({
+                      children: [new TextRun({ text: '\t\tLIST OF PUBLICATIONS (2019 - 2026)', font: 'Calibri', size: 22, bold: true })],
+                      spacing: { before: 0, after: 0 },
+                    }),
+
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 200 },
+                    }),
+
+                    ...publicationsSection,
+
+                    // Community Involvement Section
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 0 },
+                    }),
+                    new Paragraph({
+                      children: [new TextRun({ text: '\tF. INVOLVEMENT IN COMMUNITY, BUSINESS AND INDUSTRY (2019 - 2026)', font: 'Calibri', size: 22, bold: true })],
+                      spacing: { before: 0, after: 0 },
+                    }),
+
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 200 },
+                    }),
+
+                    ...communitySection,
+
+                    // Subjects Taught Section
+                    new Paragraph({
+                      text: '',
+                      spacing: { before: 0, after: 0 },
+                    }),
+                    new Paragraph({
+                      children: [
+                        new TextRun({
+                          text: 'SUBJECTS/ UNITS TAUGHT: Semester ',
+                          font: 'Calibri',
+                          size: 22,
+                          bold: true
+                        }),
+                        new TextRun({
+                          text: this.userProfile?.semester ? `_____${this.userProfile.semester}_____` : '_____________',
+                          font: 'Calibri',
+                          size: 22,
+                          italics: true
+                        }),
+                        new TextRun({
+                          text: ' School Year ',
+                          font: 'Calibri',
+                          size: 22,
+                          bold: true
+                        }),
+                        new TextRun({
+                          text: this.userProfile?.school_year ? `_____${this.userProfile.school_year}_____` : '_____________',
+                          font: 'Calibri',
+                          size: 22,
+                          italics: true
+                        })
+                      ],
+                      spacing: { after: 200 },
+                      alignment: AlignmentType.LEFT,
+                    }),
+                    ...subjectsSection,
+                  ],
+                },
+              ],
+            });
+
+            const blob = await Packer.toBlob(doc);
+            const displayName = this.getDisplayName(this.userProfile.name || `${this.user.firstName} ${this.user.lastName}`);
+            const currentDate = new Date();
+            const monthYear = this.formatMonthYear(currentDate);
+            this.downloadBlob(blob, `Profile_${displayName}_${monthYear}.docx`);
+            this.toastrService.success('FSUU Personnel Profile exported successfully');
+          } catch (error) {
+            console.error('Word export error:', error);
+            this.toastrService.error('Error exporting Word document');
+          } finally {
           this.isGeneratingProfile = false;
-          this.toastrService.success(this.translationService.getValue('PROFILE_DOWNLOADED_SUCCESSFULLY'));
-        }, 800);
-      }
-    });
+          }
+        }
+      });
+    } catch (error) {
+      this.isGeneratingProfile = false;
+      this.toastrService.error('Error preparing export');
+    }
+  }
+
+  generateProfile(): void {
+    this.exportToWord();
   }
 
   goBack(): void {
@@ -240,5 +593,1254 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
         value !== false
       );
     });
+  }
+
+  // Create header with logo and university branding
+  private async createHeaderWithLogo(): Promise<Header> {
+    try {
+      // Try different asset paths for the built Angular app
+      const candidates = [
+        '/assets/angular/assets/images/headerlogo.png',
+        '/assets/images/headerlogo.png',
+        'assets/images/headerlogo.png'
+      ];
+      let blob: Blob | null = null;
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: 'no-cache' });
+          if (res.ok) { blob = await res.blob(); break; }
+        } catch (_) { /* try next */ }
+      }
+      if (!blob) throw new Error('Logo not found via asset paths');
+
+      const arrayBuffer = await blob.arrayBuffer();
+      const imageData = new Uint8Array(arrayBuffer);
+
+      // Create image using ImageRun
+      const image = new ImageRun({
+        data: imageData,
+        transformation: { width: Math.round(0.7 * 96), height: Math.round(0.75 * 96) },
+        type: 'png',
+        floating: {
+          horizontalPosition: {
+            relative: HorizontalPositionRelativeFrom.COLUMN,
+            offset: Math.round(1.33 * 914400),
+          },
+          verticalPosition: {
+            relative: VerticalPositionRelativeFrom.PARAGRAPH,
+            offset: Math.round(-0.1 * 914400),
+          },
+          wrap: { type: TextWrappingType.NONE },
+          behindDocument: true,
+          allowOverlap: true,
+        },
+      });
+
+      return new Header({
+        children: [
+          // Logo and university name side by side
+          new Paragraph({
+            children: [
+              image,
+              new TextRun({
+                text: '    Father Saturnino Urios University',
+                font: 'Calibri',
+                size: 22, // 11pt
+              }),
+            ],
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          }),
+
+          // University city
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: 'Butuan City',
+                font: 'Calibri',
+                size: 22, // 11pt
+              }),
+            ],
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          }),
+
+          // Extra blank line
+          new Paragraph({
+            text: '',
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          }),
+
+          // Blank line (double space) before accreditation
+          new Paragraph({
+            text: '',
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          }),
+
+          // Accreditation line
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: 'Accreditation: Philippine Accrediting Association of Schools, Colleges and Universities (PAASCU)',
+                font: 'Calibri',
+                size: 20, // 10pt
+              }),
+            ],
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          }),
+
+          // Separator line
+          new Paragraph({
+            children: [new TextRun({ text: ' ' })],
+            border: {
+              bottom: {
+                color: '000000',
+                style: BorderStyle.SINGLE,
+                size: 8, // 1pt
+                space: 1,
+              },
+            },
+            indent: { start: 0, end: 0 },
+            spacing: { before: 0, after: 0 },
+          }),
+        ],
+      });
+    } catch (error) {
+      console.error('Error loading logo:', error);
+      // Fallback to text-based header if image loading fails
+      return new Header({
+        children: [
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: 'Father Saturnino Urios University',
+                font: 'Calibri',
+                size: 22, // 11pt
+              }),
+            ],
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: 'Butuan City',
+                font: 'Calibri',
+                size: 22, // 11pt
+              }),
+            ],
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: 'Accreditation: Philippine Accrediting Association of Schools, Colleges and Universities (PAASCU)',
+                font: 'Calibri',
+                size: 20, // 10pt
+              }),
+            ],
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: '________________________________________________________________________________',
+                size: 48,
+                bold: true,
+              })
+            ],
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          }),
+        ],
+      });
+    }
+  }
+
+  // Create personal data form using clean table structure with tabs and underlines
+  private async createPersonalDataTable(profileData: any): Promise<Table> {
+    // Attempt to resolve a 2x2in (192x192px) profile picture
+    const photoParagraphs: Paragraph[] = [];
+    try {
+      let blob: Blob | null = null;
+      if (profileData.profile_picture) {
+        const response = await fetch(profileData.profile_picture, { cache: 'no-cache' });
+        if (response.ok) {
+          blob = await response.blob();
+        }
+      }
+
+      if (blob) {
+        const buffer = await blob.arrayBuffer();
+        const mime = (blob as any).type || '';
+        const imgType: 'jpg' | 'png' | 'gif' | 'bmp' | 'svg' =
+          mime.includes('png') ? 'png' :
+          (mime.includes('jpeg') || mime.includes('jpg')) ? 'jpg' :
+          mime.includes('gif') ? 'gif' :
+          mime.includes('bmp') ? 'bmp' : 'png';
+        const imageRun = new ImageRun({
+          data: new Uint8Array(buffer),
+          transformation: { width: 192, height: 192 },
+          type: imgType,
+        });
+        photoParagraphs.push(new Paragraph({
+          children: [imageRun],
+          alignment: AlignmentType.CENTER,
+        }));
+      }
+    } catch (_) {
+      // Fallback to placeholder if loading fails
+    }
+
+    if (photoParagraphs.length === 0) {
+      photoParagraphs.push(
+        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Photo", size: 22 })] }),
+        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: '2" x 2"', size: 22 })] })
+      );
+    }
+
+    return new Table({
+      width: {
+        size: 100,
+        type: WidthType.PERCENTAGE,
+      },
+      margins: { left: 360 }, // Indent to align with "A. " from numbering
+      borders: {
+        top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        insideHorizontal: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        insideVertical: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+      },
+      rows: [
+        // Name row
+        new TableRow({
+          children: [
+            new TableCell({
+              width: { size: 70, type: WidthType.PERCENTAGE },
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Name:", size: 22 }),
+                    new TextRun({ text: "\t\t\t\t" }),
+                    new TextRun({
+                    text: profileData.name || "________________________________",
+                    bold: true,
+                    }),
+                  ],
+                }),
+              ],
+            }),
+            new TableCell({
+              width: { size: 30, type: WidthType.PERCENTAGE },
+              rowSpan: 7,
+              children: photoParagraphs,
+              borders: photoParagraphs.length === 1 ? {
+                top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+                bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+                left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+                right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+              } : {
+                top: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+                bottom: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+                left: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+                right: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+              },
+            }),
+          ],
+        }),
+
+        // Rank row
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Rank:", size: 22 }),
+                    new TextRun({ text: "\t\t\t\t" }),
+                    new TextRun({
+                      text: profileData.rank || "________________________________",
+                      bold: true,
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Position row
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Position:", size: 22 }),
+                    new TextRun({ text: "\t\t\t" }),
+                    new TextRun({
+                      text: profileData.position || "________________________________",
+                      bold: true,
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Program/Office row
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Program/Office:", size: 22 }),
+                    new TextRun({ text: "\t" }),
+                    new TextRun({
+                      text: profileData.program_office || "________________________________",
+                      bold: true,
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Place of Birth row
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Place of Birth:", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: profileData.place_of_birth || "________________________________",
+                      bold: true,
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Date of Birth row
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Date of Birth:", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: this.formatDateForWord(profileData.date_of_birth) || "________________________________",
+                      bold: true,
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+         // Home Address row (single cell with multiple lines)
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Home Address:", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: profileData.home_address || "________________________________",
+                      bold: true,
+                    }),
+                  ],
+                }),
+                new Paragraph({
+                  spacing: { after: 200 },
+                  children: [
+                    new TextRun({ text: "", size: 22 }),
+                    new TextRun({ text: "\t\t\t\t\t" }),
+                    new TextRun({
+                      text: "________________________________",
+                      bold: true,
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+
+        // Telephone row
+        new TableRow({
+          children: [
+            new TableCell({
+              columnSpan: 4,
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Telephone #:", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: profileData.telephone || "_____________________",
+                      bold: true,
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Cellphone row
+        new TableRow({
+          children: [
+            new TableCell({
+              columnSpan: 4,
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Cellphone #:", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: profileData.phone_number || "_____________________",
+                      bold: true,
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Email Address row
+        new TableRow({
+          children: [
+            new TableCell({
+              columnSpan: 4,
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Email Address:", size: 22 }),
+                    new TextRun({ text: "\t\t" }),
+                    new TextRun({
+                      text: profileData.email || "_____________________",
+                      bold: true,
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+
+        // Civil Status row
+        new TableRow({
+          children: [
+            new TableCell({
+              columnSpan: 4,
+              children: [
+                new Paragraph({
+                  spacing: { after: 100 },
+                  children: [
+                    new TextRun({ text: "Civil Status:", size: 22 }),
+                    new TextRun({ text: "\t\t\t" }),
+                    new TextRun({
+                      text: profileData.civil_status || "_____________________",
+                      bold: true,
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+      ],
+    });
+  }
+
+  // Create academic degrees section
+  private createAcademicDegreesSection(profileData: any) {
+    const sections = [];
+
+    // Undergraduate section
+    sections.push(
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: 'a. Undergraduate',
+            font: 'Calibri',
+            size: 22, // 11pt
+            bold: false,
+          }),
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.5) },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: 'i. Degree: ',
+            bold: false,
+            font: 'Calibri',
+            size: 22, // 11pt
+          }),
+          new TextRun({ text: "\t\t\t\t" }),
+          new TextRun({
+            text: profileData.undergraduate_degree || '_____________________________',
+            font: 'Calibri',
+            size: 22, // 11pt
+            bold: true,
+          })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: 'ii. Major/minor: ', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t\t" }),
+          new TextRun({ text: profileData.undergraduate_major_minor || '_____________________________', font: 'Calibri', size: 22, bold: true })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: 'iii. School Attended: ', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t" }),
+          new TextRun({ text: profileData.undergraduate_school || '_____________________________', font: 'Calibri', size: 22, bold: true })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: 'iv. Year Graduated: ', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t" }),
+          new TextRun({ text: profileData.undergraduate_year_graduated || '_____________________________', font: 'Calibri', size: 22, bold: true })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+    );
+
+    // Add spacing after undergraduate section
+    sections.push(
+      new Paragraph({
+        text: '',
+        spacing: { before: 200, after: 0 },
+      }),
+    );
+
+    // Graduate section
+    sections.push(
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: 'b. Graduate Studies',
+            font: 'Calibri',
+            size: 22, // 11pt
+            bold: false,
+          }),
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.5) },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: 'i. Degree :', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t\t\t" }),
+          new TextRun({
+            text: profileData.graduate_degree || '_____________________________',
+            font: 'Calibri',
+            size: 22,
+            bold: true,
+          })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: 'ii. Major/minor:', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t\t" }),
+          new TextRun({ text: profileData.graduate_major_minor || '_____________________________', font: 'Calibri', size: 22, bold: true })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: 'iii. School Attended:', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t" }),
+          new TextRun({ text: profileData.graduate_school || '_____________________________', font: 'Calibri', size: 22, bold: true })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: 'iv. Year Graduated:', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t" }),
+          new TextRun({ text: profileData.graduate_year_graduated || '_____________________________', font: 'Calibri', size: 22, bold: true })
+        ],
+        spacing: { before: 0, after: 0, line: 360 },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+    );
+
+    return sections;
+  }
+
+  // Create training section (teaching experience)
+  private createTrainingSection(profileData: any) {
+    const sections = [];
+
+    // Teaching FSUU
+    if (this.hasArrayData(profileData.teaching_fsuu)) {
+      sections.push(
+        new Paragraph({
+          children: [new TextRun({ text: '\t\t1. TEACHING EXPERIENCE (FSUU)', font: 'Calibri', size: 22, bold: true })],
+          spacing: { before: 0, after: 0 },
+        }),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+        this.createTableFromArray(
+          ['Rank/Position', 'Institution', 'Date/s', 'No. of Years'],
+          profileData.teaching_fsuu.map((t: any) => [t.rankPosition || t.rank_position || '', t.institution || '', t.dates || '', t.years || '']),
+          0.5
+        ),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+      );
+    }
+
+    // Teaching Outside FSUU
+    if (this.hasArrayData(profileData.teaching_outside)) {
+      sections.push(
+        new Paragraph({
+          children: [new TextRun({ text: '\t\t2. TEACHING EXPERIENCE (OUTSIDE FSUU)', font: 'Calibri', size: 22, bold: true })],
+          spacing: { before: 0, after: 0 },
+        }),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+        this.createTableFromArray(
+          ['Rank/Position', 'Institution', 'Date/s', 'No. of Years'],
+          profileData.teaching_outside.map((t: any) => [t.rankPosition || t.rank_position || '', t.institution || '', t.dates || '', t.years || '']),
+          0.5
+        ),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+      );
+    }
+
+    // Professional Experience
+    if (this.hasArrayData(profileData.professional_experience)) {
+      sections.push(
+        new Paragraph({
+          children: [new TextRun({ text: '\t\t3. PROFESSIONAL EXPERIENCE (OTHER THAN TEACHING)', font: 'Calibri', size: 22, bold: true })],
+          spacing: { before: 0, after: 0 },
+        }),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+        this.createTableFromArray(
+          ['Rank/Position', 'Institution', 'Date/s', 'No. of Years'],
+          profileData.professional_experience.map((exp: any) => [exp.rankPosition || exp.rank_position || '', exp.institution || '', exp.dates || '', exp.years || '']),
+          0.5
+        ),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+      );
+    }
+
+    return sections;
+  }
+
+  // Create examinations section
+  private createExaminationsSection(profileData: any) {
+    if (!this.hasArrayData(profileData.examinations_passed)) {
+      return [];
+    }
+
+    return [
+      new Paragraph({
+        text: '',
+        spacing: { before: 0, after: 200 },
+      }),
+      this.createTableFromArray(
+        ['Title', 'Rating', 'Year/Date', 'License No.', 'Validity'],
+        profileData.examinations_passed.map((exam: any) => [exam.title || '', exam.rating || '', exam.yearDate || exam.year_date || '', exam.licenseNo || exam.license_no || '', exam.validity || '']),
+        0.5
+      ),
+    ];
+  }
+
+  // Create scholarships section (includes both productive scholarships and seminars)
+  private createScholarshipsSection(profileData: any) {
+    const sections = [];
+
+    // Productive Scholarships
+    if (this.hasArrayData(profileData.productive_scholarships)) {
+      sections.push(
+        new Paragraph({
+          children: [new TextRun({ text: '\t\tPRODUCTIVE SCHOLARSHIPS', font: 'Calibri', size: 22, bold: true })],
+          spacing: { before: 0, after: 0 },
+        }),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+        this.createTableFromArray(
+          ['Title', 'Activity/Event', 'Sponsor', 'Venue and Date'],
+          profileData.productive_scholarships.map((scholarship: any) => [scholarship.title || '', scholarship.activityEvent || scholarship.activity_event || '', scholarship.sponsor || '', scholarship.venueDate || scholarship.venue_date || '']),
+          0.5
+        ),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+      );
+    }
+
+    // Seminars and Training
+    if (this.hasArrayData(profileData.seminars_training)) {
+      sections.push(
+        new Paragraph({
+          children: [new TextRun({ text: '\t\tSEMINARS AND TRAINING ATTENDED (2019 - 2026)', font: 'Calibri', size: 22, bold: true })],
+          spacing: { before: 0, after: 0 },
+        }),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+        this.createTableFromArray(
+          ['Title', 'Activity/Event', 'Sponsor', 'Venue and Date'],
+          profileData.seminars_training.map((seminar: any) => [seminar.title || '', seminar.activityEvent || seminar.activity_event || '', seminar.sponsor || '', seminar.venueDate || seminar.venue_date || '']),
+          0.5
+        ),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+      );
+    }
+
+    return sections;
+  }
+
+  // Create short courses section
+  private createShortCoursesSection(profileData: any) {
+    if (!this.hasArrayData(profileData.short_courses)) {
+      return [];
+    }
+
+    return [
+      this.createTableFromArray(
+        ['Course Title', 'Institution', 'Date Finished', 'Venue/Platform'],
+        profileData.short_courses.map((course: any) => [course.courseTitle || course.course_title || '', course.institution || '', course.dateFinished || course.date_finished || '', course.venuePlatform || course.venue_platform || '']),
+        0.5
+      ),
+    ];
+  }
+
+  // Create honors section
+  private createHonorsSection(profileData: any) {
+    if (!this.hasArrayData(profileData.honors_awards)) {
+      return [];
+    }
+
+    return [
+      this.createTableFromArray(
+        ['Title', 'Activity/Event', 'Sponsor', 'Venue and Date'],
+        profileData.honors_awards.map((honor: any) => [honor.title || '', honor.activityEvent || honor.activity_event || '', honor.sponsor || '', honor.venueDate || honor.venue_date || '']),
+        0.5
+      ),
+    ];
+  }
+
+  // Create organizations section
+  private createOrganizationsSection(profileData: any) {
+    if (!this.hasArrayData(profileData.professional_organizations)) {
+      return [];
+    }
+
+    return [
+      this.createTableFromArray(
+        ['Organization', 'Designation', 'Inclusive Dates'],
+        profileData.professional_organizations.map((org: any) => [org.organization || '', org.designation || '', org.inclusiveDates || org.inclusive_dates || '']),
+        0.5
+      ),
+    ];
+  }
+
+  // Create activities section
+  private createActivitiesSection(profileData: any) {
+    if (!this.hasArrayData(profileData.scholarship_activities)) {
+      return [];
+    }
+
+    return [
+      this.createTableFromArray(
+        ['Title/Topic/Activity', 'Designation/Role', 'Inclusive Date/s', 'Venue'],
+        profileData.scholarship_activities.map((activity: any) => [activity.titleTopicActivity || activity.title_topic_activity || '', activity.designationRole || activity.designation_role || '', activity.inclusiveDates || activity.inclusive_dates || '', activity.venue || '']),
+        0.5
+      ),
+    ];
+  }
+
+  // Create presentations section
+  private createPresentationsSection(profileData: any) {
+    if (!this.hasArrayData(profileData.paper_presentations)) {
+      return [];
+    }
+
+    return [
+      this.createTableFromArray(
+        ['Title of Paper', 'Conference/Organizer', 'Venue and Date'],
+        profileData.paper_presentations.map((paper: any) => [paper.titleOfPaper || paper.title_of_paper || '', paper.conferenceOrganizer || paper.conference_organizer || '', paper.venueDate || paper.venue_date || '']),
+        0.5
+      ),
+    ];
+  }
+
+  // Create publications section
+  private createPublicationsSection(profileData: any) {
+    if (!this.hasArrayData(profileData.publications)) {
+      return [];
+    }
+
+    return [
+      this.createTableFromArray(
+        ['Author/s', 'Title', 'Publication', 'Year Published'],
+        profileData.publications.map((publication: any) => [publication.authors || '', publication.title || '', publication.publication || '', publication.yearPublished || publication.year_published || '']),
+        0.5
+      ),
+    ];
+  }
+
+  // Create community section
+  private createCommunitySection(profileData: any) {
+    const sections = [];
+
+    // On Campus
+    if (this.hasArrayData(profileData.community_on_campus)) {
+      sections.push(
+        new Paragraph({
+          children: [new TextRun({ text: '\t\t1. ON CAMPUS', font: 'Calibri', size: 22, bold: true })],
+          spacing: { before: 0, after: 0 },
+        }),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+        this.createTableFromArray(
+          ['Name of Activity', 'Role', 'Inclusive Date/s'],
+          profileData.community_on_campus.map((activity: any) => [activity.nameOfActivity || activity.name_of_activity || '', activity.role || '', activity.inclusiveDates || activity.inclusive_dates || '']),
+          0.5
+        ),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+      );
+    }
+
+    // Off Campus
+    if (this.hasArrayData(profileData.community_off_campus)) {
+      sections.push(
+        new Paragraph({
+          children: [new TextRun({ text: '\t\t2. OFF CAMPUS', font: 'Calibri', size: 22, bold: true })],
+          spacing: { before: 0, after: 0 },
+        }),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+        this.createTableFromArray(
+          ['Name of Activity', 'Name of Agency/Organization/Institution', 'Nature of Activity', 'Role', 'Inclusive Dates'],
+          profileData.community_off_campus.map((activity: any) => [activity.nameOfActivity || activity.name_of_activity || '', activity.agencyOrganization || activity.agency_organization || '', activity.natureOfActivity || activity.nature_of_activity || '', activity.role || '', activity.inclusiveDates || activity.inclusive_dates || '']),
+          0.5
+        ),
+        new Paragraph({
+          text: '',
+          spacing: { before: 0, after: 200 },
+        }),
+      );
+    }
+
+    return sections;
+  }
+
+  // Create subjects section
+  private createSubjectsSection(profileData: any) {
+    if (!this.hasArrayData(profileData.subjects_taught)) {
+      return [];
+    }
+
+    return [
+      this.createSubjectsTable(profileData),
+    ];
+  }
+
+  // Create table from array data
+  private createTableFromArray(headers: string[], rows: string[][], indent?: number) {
+    const headerRow = new TableRow({
+      children: headers.map(h => new TableCell({
+        width: { size: 100 / headers.length, type: WidthType.PERCENTAGE },
+        children: [new Paragraph({
+          children: [new TextRun({
+            text: h,
+            bold: true,
+            font: 'Calibri',
+            size: 22, // 11pt
+          })],
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 0, after: 0 },
+        })],
+        margins: { top: 100, bottom: 100, left: 100, right: 100 },
+      })),
+    });
+
+    // Create 3 empty rows for data entry (matching the template)
+    const emptyRows = Array(3).fill(null).map(() =>
+      new TableRow({
+        children: headers.map(() => new TableCell({
+          children: [new Paragraph({
+            children: [new TextRun({
+              text: '',
+              font: 'Calibri',
+              size: 22, // 11pt
+            })],
+            spacing: { before: 0, after: 0 },
+          })],
+          margins: { top: 100, bottom: 100, left: 100, right: 100 },
+        })),
+      })
+    );
+
+    // If we have actual data, replace empty rows
+    const bodyRows = rows.length > 0
+      ? rows.map(r =>
+          new TableRow({
+            children: r.map(cell =>
+              new TableCell({
+                children: [new Paragraph({
+                  children: [new TextRun({
+                    text: cell || '',
+                    font: 'Calibri',
+                    size: 22, // 11pt
+                  })],
+                  spacing: { before: 0, after: 0 },
+                })],
+                margins: { top: 100, bottom: 100, left: 100, right: 100 },
+              })
+            ),
+          })
+        )
+      : emptyRows;
+
+    return new Table({
+      width: { size: 93, type: WidthType.PERCENTAGE },
+      rows: [headerRow, ...bodyRows],
+      indent: {
+        size: indent ? convertInchesToTwip(indent) : 0,
+        type: WidthType.DXA
+      },
+      borders: {
+        top: { style: BorderStyle.SINGLE, size: 1 },
+        bottom: { style: BorderStyle.SINGLE, size: 1 },
+        left: { style: BorderStyle.SINGLE, size: 1 },
+        right: { style: BorderStyle.SINGLE, size: 1 },
+        insideHorizontal: { style: BorderStyle.SINGLE, size: 1 },
+        insideVertical: { style: BorderStyle.SINGLE, size: 1 },
+      },
+    });
+  }
+
+  // Create subjects taught table with complex header
+  private createSubjectsTable(formValue?: any) {
+    const subjectsData = formValue?.subjects_taught || [];
+
+    const headerRow = new TableRow({
+      children: [
+        new TableCell({
+          width: { size: 25, type: WidthType.PERCENTAGE },
+          children: [new Paragraph({
+            children: [new TextRun({
+              text: 'General Education Subjects',
+              bold: true,
+              font: 'Calibri',
+              size: 22, // 11pt
+            })],
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          })],
+          margins: { top: 100, bottom: 100, left: 100, right: 100 },
+        }),
+        new TableCell({
+          width: { size: 12.5, type: WidthType.PERCENTAGE },
+          children: [new Paragraph({
+            children: [new TextRun({
+              text: 'Unit(s)',
+              bold: true,
+              font: 'Calibri',
+              size: 22, // 11pt
+            })],
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          })],
+          margins: { top: 100, bottom: 100, left: 100, right: 100 },
+        }),
+        new TableCell({
+          width: { size: 25, type: WidthType.PERCENTAGE },
+          children: [new Paragraph({
+            children: [new TextRun({
+              text: 'Professional Subjects',
+              bold: true,
+              font: 'Calibri',
+              size: 22, // 11pt
+            })],
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          })],
+          margins: { top: 100, bottom: 100, left: 100, right: 100 },
+        }),
+        new TableCell({
+          width: { size: 12.5, type: WidthType.PERCENTAGE },
+          children: [new Paragraph({
+            children: [new TextRun({
+              text: 'Unit(s)',
+              bold: true,
+              font: 'Calibri',
+              size: 22, // 11pt
+            })],
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          })],
+          margins: { top: 100, bottom: 100, left: 100, right: 100 },
+        }),
+        new TableCell({
+          width: { size: 25, type: WidthType.PERCENTAGE },
+          children: [new Paragraph({
+            children: [new TextRun({
+              text: 'Professional Subjects',
+              bold: true,
+              font: 'Calibri',
+              size: 22, // 11pt
+            })],
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          })],
+          margins: { top: 100, bottom: 100, left: 100, right: 100 },
+        }),
+        new TableCell({
+          width: { size: 12.5, type: WidthType.PERCENTAGE },
+          children: [new Paragraph({
+            children: [new TextRun({
+              text: 'Unit(s)',
+              bold: true,
+              font: 'Calibri',
+              size: 22, // 11pt
+            })],
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+          })],
+          margins: { top: 100, bottom: 100, left: 100, right: 100 },
+        }),
+      ],
+    });
+
+    const dataRow = new TableRow({
+      children: [
+        new TableCell({
+          children: [new Paragraph({
+            children: [new TextRun({
+              text: subjectsData[0]?.generalEducationSubjects || subjectsData[0]?.general_education_subjects || '',
+              font: 'Calibri',
+              size: 22, // 11pt
+            })],
+            spacing: { before: 0, after: 0 },
+          })],
+          margins: { top: 100, bottom: 100, left: 100, right: 100 },
+        }),
+        new TableCell({
+          children: [new Paragraph({
+            children: [new TextRun({
+              text: subjectsData[0]?.generalUnits || subjectsData[0]?.general_units || '',
+              font: 'Calibri',
+              size: 22, // 11pt
+            })],
+            spacing: { before: 0, after: 0 },
+          })],
+          margins: { top: 100, bottom: 100, left: 100, right: 100 },
+        }),
+        new TableCell({
+          children: [new Paragraph({
+            children: [new TextRun({
+              text: subjectsData[0]?.professionalSubjects1 || subjectsData[0]?.professional_subjects_1 || '',
+              font: 'Calibri',
+              size: 22, // 11pt
+            })],
+            spacing: { before: 0, after: 0 },
+          })],
+          margins: { top: 100, bottom: 100, left: 100, right: 100 },
+        }),
+        new TableCell({
+          children: [new Paragraph({
+            children: [new TextRun({
+              text: subjectsData[0]?.professionalUnits1 || subjectsData[0]?.professional_units_1 || '',
+              font: 'Calibri',
+              size: 22, // 11pt
+            })],
+            spacing: { before: 0, after: 0 },
+          })],
+          margins: { top: 100, bottom: 100, left: 100, right: 100 },
+        }),
+        new TableCell({
+          children: [new Paragraph({
+            children: [new TextRun({
+              text: subjectsData[0]?.professionalSubjects2 || subjectsData[0]?.professional_subjects_2 || '',
+              font: 'Calibri',
+              size: 22, // 11pt
+            })],
+            spacing: { before: 0, after: 0 },
+          })],
+          margins: { top: 100, bottom: 100, left: 100, right: 100 },
+        }),
+        new TableCell({
+          children: [new Paragraph({
+            children: [new TextRun({
+              text: subjectsData[0]?.professionalUnits2 || subjectsData[0]?.professional_units_2 || '',
+              font: 'Calibri',
+              size: 22, // 11pt
+            })],
+            spacing: { before: 0, after: 0 },
+          })],
+          margins: { top: 100, bottom: 100, left: 100, right: 100 },
+        }),
+      ],
+    });
+
+    return new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [headerRow, dataRow],
+      margins: { top: 200, bottom: 400 },
+      borders: {
+        top: { style: BorderStyle.SINGLE, size: 1 },
+        bottom: { style: BorderStyle.SINGLE, size: 1 },
+        left: { style: BorderStyle.SINGLE, size: 1 },
+        right: { style: BorderStyle.SINGLE, size: 1 },
+        insideHorizontal: { style: BorderStyle.SINGLE, size: 1 },
+        insideVertical: { style: BorderStyle.SINGLE, size: 1 },
+      },
+    });
+  }
+
+  // Helper function to format date for Word document (MM/DD/YYYY → Month Day, Year)
+  private formatDateForWord(dateString: string): string {
+    if (!dateString) return "";
+
+    try {
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return dateString; // Return original if invalid date
+
+      const months = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+
+      const month = months[date.getMonth()];
+      const day = date.getDate();
+      const year = date.getFullYear();
+
+      return `${month} ${day}, ${year}`;
+    } catch (error) {
+      return dateString; // Return original if formatting fails
+    }
+  }
+
+  private formatMonthYear(date: Date): string {
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    const month = months[date.getMonth()];
+    const year = date.getFullYear();
+
+    return `${month} ${year}`;
+  }
+
+  private getDisplayName(name: string): string {
+    if (!name) return 'Unknown';
+
+    // Remove only invalid filename characters, keep spaces and normal punctuation
+    const sanitized = name
+      .trim()
+      .replace(/[<>:"/\\|?*]/g, '') // Remove invalid filename characters
+      .replace(/\s+/g, ' '); // Normalize multiple spaces to single spaces
+
+    return sanitized || 'Unknown';
+  }
+
+  private downloadBlob(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   }
 } 

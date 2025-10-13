@@ -366,6 +366,7 @@
   "IS_RTL": "Is RTL",
   "VIEW_PROFILE": "View Profile",
   "GENERATE_PROFILE": "Generate Profile",
+  "EXPORT_FSUU_PROFILE": "Export FSUU Profile",
   "VIEW_USER_PROFILE": "View User Profile",
   "GENERATE_USER_PROFILE": "Generate User Profile",
   "USER_INFORMATION": "User Information",

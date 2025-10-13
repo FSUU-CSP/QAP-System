@@ -11,12 +11,12 @@
           <div class="col-6">
             <ul class="breadcrumb-list">
               <li>
-                <button class="btn btn-primary btn-lg d-flex align-items-center" (click)="generateProfile()" [disabled]="isGeneratingProfile">
-                  <span *ngIf="!isGeneratingProfile" class="material-icons me-2" style="font-size: 1.5rem;">description</span>
+                <button class="btn btn-outline-secondary btn-sm m-r-10" (click)="generateProfile()" [disabled]="isGeneratingProfile">
+                  <i *ngIf="!isGeneratingProfile" class="fas fa-file-word"></i>
                   <span *ngIf="isGeneratingProfile" class="me-2">
-                    <mat-spinner diameter="24" strokeWidth="3"></mat-spinner>
+                    <mat-spinner diameter="16" strokeWidth="2"></mat-spinner>
                   </span>
-                  <span>{{ isGeneratingProfile ? ('GENERATING' | translate) : ('GENERATE_PROFILE' | translate) }}</span>
+                  {{ isGeneratingProfile ? ('GENERATING' | translate) : ('EXPORT_FSUU_PROFILE' | translate) }}
                 </button>
               </li>
             </ul>
