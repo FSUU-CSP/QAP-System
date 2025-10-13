@@ -20,7 +20,6 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { HyperlinkModalComponent } from '../../shared/hyperlink-modal/hyperlink-modal.component';
 
 // Import export libraries
-import jsPDF from 'jspdf';
 import {
   Document as DocxDocument,
   Packer,
@@ -63,7 +62,6 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   profilePictureUrl: SafeUrl | string = '';
   selectedProfilePicture: File = null;
   isLoading: boolean = false;
-  isExporting: boolean = false;
   lastSavedHyperlinks = {
     undergraduate_degree_hyperlink: '',
     graduate_degree_hyperlink: '',
@@ -629,6 +627,9 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             undergraduate_degree_hyperlink: profileData.undergraduateDegreeHyperlink || '',
             graduate_degree_hyperlink: profileData.graduateDegreeHyperlink || '',
             post_graduate_degree_hyperlink: profileData.postGraduateDegreeHyperlink || '',
+            // Subjects Taught fields
+            semester: profileData.semester || '',
+            school_year: profileData.school_year || profileData.schoolYear || '',
           });
 
           console.log('Form values after patchValue:', this.extendedUserForm.value);
@@ -1271,209 +1272,6 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     }
   }
 
-  // Export functionality
-  async exportToPDF() {
-    this.isExporting = true;
-    try {
-      // Auto-save before export to ensure hyperlinks are persisted
-      await this.saveBeforeExportIfNeeded();
-
-      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
-      let y = 48;
-      
-      // Title
-      doc.setFontSize(16);
-      doc.text('Personnel Profile', 48, y);
-      y += 24;
-
-      // Personal Data Section
-      doc.setFontSize(13);
-      doc.text('A. Personal Data', 48, y);
-      y += 18;
-      
-      const formValue = this.extendedUserForm.value;
-             const personalData = [
-        ['Name', formValue.name || ''],
-        ['Rank', formValue.rank || ''],
-        ['Position', formValue.position || ''],
-         ['Program/Office', formValue.program_office || ''],
-        ['Place of Birth', formValue.place_of_birth || ''],
-        ['Date of Birth', formValue.date_of_birth || ''],
-        ['Home Address', formValue.home_address || ''],
-        ['Telephone #', formValue.telephone || ''],
-        ['Cellphone #', formValue.phone_number || ''],
-        ['Email Address', formValue.email || ''],
-        ['Civil Status', formValue.civil_status || ''],
-      ];
-
-      personalData.forEach(([label, value]) => {
-        doc.setFontSize(11);
-        const text = `${label}: ${value}`;
-        const split = doc.splitTextToSize(text, 500);
-        doc.text(split, 48, y);
-        y += split.length * 14;
-        if (y > 770) { doc.addPage(); y = 48; }
-      });
-
-      // Academic Degrees Section
-      doc.setFontSize(13);
-      doc.text('B. Academic Degrees', 48, y);
-      y += 18;
-      
-      // Undergraduate
-      y = this.addDegreeSectionToPDF(doc, y, 'a. Undergraduate', {
-        degree: formValue.undergraduate_degree,
-        majorMinor: formValue.undergraduate_major_minor,
-        school: formValue.undergraduate_school,
-        yearGraduated: formValue.undergraduate_year_graduated,
-        awards: formValue.undergraduate_awards,
-        specialOrder: formValue.undergraduate_special_order,
-      });
-
-      // Graduate
-      y = this.addDegreeSectionToPDF(doc, y, 'b. Graduate Studies', {
-        degree: formValue.graduate_degree,
-        majorMinor: formValue.graduate_major_minor,
-        school: formValue.graduate_school,
-        yearGraduated: formValue.graduate_year_graduated,
-        awards: formValue.graduate_awards,
-        specialOrder: formValue.graduate_special_order,
-      });
-
-      // Add Post Graduate Studies (PDF)
-      doc.setFontSize(12);
-      doc.text('c. Post Graduate Studies', 48, y);
-      y += 16;
-      const pgLines: [string, string][] = [
-        ['i. Degree', formValue.post_graduate_degree],
-        ['ii. Major/minor', formValue.post_graduate_major_minor],
-        ['iii. School Attended', formValue.post_graduate_school],
-        ['iv. Year Graduated', formValue.post_graduate_year_graduated],
-      ];
-      pgLines.forEach(([label, value]) => {
-        const chunk = doc.splitTextToSize(`${label}: ${value || ''}`, 500);
-        doc.text(chunk, 48, y);
-        y += chunk.length * 14;
-        if (y > 770) { doc.addPage(); y = 48; }
-      });
-
-      // Other Qualifications
-      doc.setFontSize(12);
-      doc.text('d. Other Qualifications', 48, y);
-      y += 16;
-
-      (formValue.qualifications || []).forEach((qual: any) => {
-        const text = `â€¢ ${qual.title || ''} - School: ${qual.school || ''} | Year/Date: ${qual.yearOrDate || ''}`;
-        const split = doc.splitTextToSize(text, 500);
-        doc.text(split, 48, y);
-        y += split.length * 14;
-        if (y > 770) { doc.addPage(); y = 48; }
-      });
-
-      // Teaching Experience
-      doc.setFontSize(13);
-      doc.text('C. Educational and Professional Training', 48, y);
-      y += 16;
-      
-      doc.setFontSize(12);
-      doc.text('1. Teaching Experience (FSUU)', 48, y);
-      y += 16;
-      
-      (formValue.teaching_fsuu || []).forEach((teaching: any) => {
-        const text = `â€¢ ${teaching.rank_position || ''} - ${teaching.institution || ''} | ${teaching.dates || ''} | ${teaching.years || ''} years`;
-        const split = doc.splitTextToSize(text, 500);
-        doc.text(split, 48, y);
-        y += split.length * 14;
-        if (y > 770) { doc.addPage(); y = 48; }
-      });
-
-      doc.text('2. Teaching Experience (Outside FSUU)', 48, y);
-      y += 16;
-      
-      (formValue.teaching_outside || []).forEach((teaching: any) => {
-        const text = `â€¢ ${teaching.rank_position || ''} - ${teaching.institution || ''} | ${teaching.dates || ''} | ${teaching.years || ''} years`;
-        const split = doc.splitTextToSize(text, 500);
-        doc.text(split, 48, y);
-        y += split.length * 14;
-        if (y > 770) { doc.addPage(); y = 48; }
-      });
-
-      // Professional Experience
-      doc.setFontSize(12);
-      doc.text('3. Professional Experience (Other than Teaching)', 48, y);
-      y += 16;
-
-      (formValue.professional_experience || []).forEach((exp: any) => {
-        const text = `â€¢ ${exp.rank_position || ''} - ${exp.institution || ''} | ${exp.dates || ''} | ${exp.years || ''} years`;
-        const split = doc.splitTextToSize(text, 500);
-        doc.text(split, 48, y);
-        y += split.length * 14;
-        if (y > 770) { doc.addPage(); y = 48; }
-      });
-
-      // Examinations Passed
-      doc.setFontSize(12);
-      doc.text('D. Examinations Passed', 48, y);
-      y += 16;
-
-      (formValue.examinations_passed || []).forEach((exam: any) => {
-        const text = `â€¢ ${exam.title || ''} - Rating: ${exam.rating || ''} | ${exam.year_date || ''} | License: ${exam.license_no || ''} | Validity: ${exam.validity || ''}`;
-        const split = doc.splitTextToSize(text, 500);
-        doc.text(split, 48, y);
-        y += split.length * 14;
-        if (y > 770) { doc.addPage(); y = 48; }
-      });
-
-      // Productive Scholarships
-      doc.setFontSize(12);
-      doc.text('E. Productive Scholarships (within the last 5 years)', 48, y);
-      y += 16;
-
-      (formValue.productive_scholarships || []).forEach((scholarship: any) => {
-        const text = `â€¢ ${scholarship.title || ''} - ${scholarship.activity_event || ''} | Sponsor: ${scholarship.sponsor || ''} | ${scholarship.venue_date || ''}`;
-        const split = doc.splitTextToSize(text, 500);
-        doc.text(split, 48, y);
-        y += split.length * 14;
-        if (y > 770) { doc.addPage(); y = 48; }
-      });
-
-      // Seminars and Training
-      doc.setFontSize(12);
-      doc.text('Seminars and Training Attended (2019 - 2026)', 48, y);
-      y += 16;
-
-      (formValue.seminars_training || []).forEach((seminar: any) => {
-        const text = `â€¢ ${seminar.title || ''} - ${seminar.activity_event || ''} | Sponsor: ${seminar.sponsor || ''} | ${seminar.venue_date || ''}`;
-        const split = doc.splitTextToSize(text, 500);
-        doc.text(split, 48, y);
-        y += split.length * 14;
-        if (y > 770) { doc.addPage(); y = 48; }
-      });
-
-      // Short Courses
-      doc.setFontSize(12);
-      doc.text('Short Courses (2019 - 2023)', 48, y);
-      y += 16;
-
-      (formValue.short_courses || []).forEach((course: any) => {
-        const text = `â€¢ ${course.course_title || ''} - ${course.institution || ''} | ${course.date_finished || ''} | ${course.venue_platform || ''}`;
-        const split = doc.splitTextToSize(text, 500);
-        doc.text(split, 48, y);
-        y += split.length * 14;
-        if (y > 770) { doc.addPage(); y = 48; }
-      });
-
-      // Save PDF
-      const safeName = this.getSafeFileName(formValue.name);
-      doc.save(`${safeName}-personnel-profile.pdf`);
-      this.toastrService.success('PDF exported successfully');
-    } catch (error) {
-      console.error('PDF export error:', error);
-      this.toastrService.error('Error exporting PDF');
-    } finally {
-      this.isExporting = false;
-    }
-  }
 
   // Create header with logo and university branding
   private async createHeaderWithLogo(): Promise<Header> {
@@ -1643,7 +1441,6 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   async exportToWord() {
-    this.isExporting = true;
     try {
       // Auto-save before export to ensure hyperlinks are persisted
       await this.saveBeforeExportIfNeeded();
@@ -2176,7 +1973,32 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
               // Subjects Taught Section
               new Paragraph({
-                children: [new TextRun({ text: '\t\tSUBJECTS/ UNITS TAUGHT: Semester _____________ School Year ______________', font: 'Calibri', size: 22, bold: true })],
+                children: [
+                  new TextRun({
+                    text: '\t\tSUBJECTS/ UNITS TAUGHT: Semester ',
+                    font: 'Calibri',
+                    size: 22,
+                    bold: true
+                  }),
+                  new TextRun({
+                    text: formValue?.semester ? `_____${formValue.semester}_____` : '_____________',
+                    font: 'Calibri',
+                    size: 22,
+                    italics: true
+                  }),
+                  new TextRun({
+                    text: ' School Year ',
+                    font: 'Calibri',
+                    size: 22,
+                    bold: true
+                  }),
+                  new TextRun({
+                    text: formValue?.school_year ? `_____${formValue.school_year}_____` : '_____________',
+                    font: 'Calibri',
+                    size: 22,
+                    italics: true
+                  })
+                ],
                 spacing: { after: 200 },
                 alignment: AlignmentType.LEFT,
               }),
@@ -2189,41 +2011,17 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       });
 
       const blob = await Packer.toBlob(doc);
-      const safeName = this.getSafeFileName(formValue.name);
-      this.downloadBlob(blob, `${safeName}-FSUU-Personnel-Profile.docx`);
+      const displayName = this.getDisplayName(formValue.name);
+      const currentDate = new Date();
+      const monthYear = this.formatMonthYear(currentDate);
+      this.downloadBlob(blob, `Profile_${displayName}_${monthYear}.docx`);
       this.toastrService.success('FSUU Personnel Profile exported successfully');
     } catch (error) {
       console.error('Word export error:', error);
       this.toastrService.error('Error exporting Word document');
-    } finally {
-      this.isExporting = false;
     }
   }
 
-  // Helper methods for PDF export
-  private addDegreeSectionToPDF(doc: jsPDF, y: number, title: string, degree: any): number {
-    doc.setFontSize(12);
-    doc.text(title, 48, y);
-    y += 14;
-    
-    const lines: [string, string][] = [
-      ['Degree', degree.degree],
-      ['Major/minor', degree.majorMinor],
-      ['School Attended', degree.school],
-      ['Year Graduated', degree.yearGraduated],
-      ['Awards Received', degree.awards],
-      ['Special Order no.', degree.specialOrder],
-    ];
-    
-    lines.forEach(([key, value]) => {
-      const chunk = doc.splitTextToSize(`${key}: ${value || ''}`, 500);
-      doc.text(chunk, 48, y);
-      y += chunk.length * 14;
-      if (y > 770) { doc.addPage(); y = 48; }
-    });
-    
-    return y;
-  }
 
 
 
@@ -2280,11 +2078,13 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     console.log(`All form values:`, this.extendedUserForm.value);
 
     const dialogRef = this.dialog.open(HyperlinkModalComponent, {
-      width: '400px',
+      width: '500px',
+      maxWidth: '90vw',
       data: {
-        title: `Add Hyperlink for ${degreeType.replace('_', ' ').toUpperCase()}`,
+        title: this.formatDegreeTypeTitle(degreeType),
         currentUrl: currentUrl
-      }
+      },
+      panelClass: 'hyperlink-modal-panel'
     });
 
     dialogRef.afterClosed().subscribe(result => {
@@ -2967,6 +2767,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
   // Create subjects taught table with complex header
   private createSubjectsTable(formValue?: any) {
+
     const headerRow = new TableRow({
       children: [
         new TableCell({
@@ -3143,5 +2944,39 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         insideVertical: { style: BorderStyle.SINGLE, size: 1 },
       },
     });
+  }
+
+  private formatDegreeTypeTitle(degreeType: string): string {
+    const degreeTypeMap: { [key: string]: string } = {
+      'undergraduate_degree': 'Undergraduate Degree',
+      'graduate_degree': 'Graduate Degree',
+      'post_graduate_degree': 'Post Graduate Degree'
+    };
+
+    return `Add Hyperlink for ${degreeTypeMap[degreeType] || degreeType.replace('_', ' ').toLowerCase()}`;
+  }
+
+  private formatMonthYear(date: Date): string {
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    const month = months[date.getMonth()];
+    const year = date.getFullYear();
+
+    return `${month} ${year}`;
+  }
+
+  private getDisplayName(name: string): string {
+    if (!name) return 'Unknown';
+
+    // Remove only invalid filename characters, keep spaces and normal punctuation
+    const sanitized = name
+      .trim()
+      .replace(/[<>:"/\\|?*]/g, '') // Remove invalid filename characters
+      .replace(/\s+/g, ' '); // Normalize multiple spaces to single spaces
+
+    return sanitized || 'Unknown';
   }
 }

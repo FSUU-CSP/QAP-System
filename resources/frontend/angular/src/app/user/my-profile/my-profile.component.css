@@ -26,14 +26,14 @@
 
 .academic-section {
   padding: 1rem;
-  background: #f8f9fc;
+  background: #FFFFFF;
   border-radius: 0.25rem;
   border-left: 4px solid #4e73df;
 }
 
 .teaching-section {
   padding: 1rem;
-  background: #f8f9fc;
+  background: #FFFFFF;
   border-radius: 0.25rem;
   border-left: 4px solid #1cc88a;
 }
@@ -83,6 +83,10 @@
 /* Table Styling */
 .table {
   margin-bottom: 0;
+  background-color: #fff;
+  border-radius: 0.35rem;
+  overflow: hidden;
+  box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
 }
 
 .table th {
@@ -92,24 +96,35 @@
   font-weight: 600;
   font-size: 0.9rem;
   padding: 0.75rem;
+  text-align: center;
+  border: 1px solid #e3e6f0;
 }
 
 .table td {
   border-color: #e3e6f0;
   padding: 0.75rem;
   vertical-align: middle;
+  background-color: #fff;
 }
 
 .table input {
   border: 1px solid #d1d3e2;
-  border-radius: 0.25rem;
-  padding: 0.375rem 0.5rem;
-  font-size: 0.85rem;
+  border-radius: 0.35rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  background-color: #fff;
+  transition: all 0.15s ease-in-out;
 }
 
 .table input:focus {
   border-color: #bac8f3;
   box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+  background-color: #f8f9fc;
+}
+
+.table input::placeholder {
+  color: #858796;
+  font-style: italic;
 }
 
 /* Button Styling */
@@ -157,30 +172,192 @@
   border-color: #858796;
 }
 
-/* Profile Photo Styling */
-.profile-photo-box {
-  width: 150px;
-  height: 150px;
-  border: 2px dashed #d1d3e2;
+/* Section Header with Blue Background */
+.section-header-blue {
+  background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 0.35rem 0.35rem 0 0;
+  margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.section-icon {
+  font-size: 1.5rem;
+  color: white;
+}
+
+.section-header-blue .section-title {
+  color: white;
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Profile Photo Styling - Updated for exact design match */
+.profile-photo-container {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.photo-box-border {
+  width: 160px;
+  height: 160px;
+  border: 2px solid #e3e6f0;
   border-radius: 0.35rem;
   background-color: #f8f9fc;
-  transition: border-color 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.5rem auto;
+  position: relative;
+  overflow: hidden;
 }
 
-.profile-photo-box:hover {
-  border-color: #4e73df;
+.profile-photo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0.35rem;
 }
 
-.photo-placeholder-text {
+.photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f8f9fc;
   color: #858796;
+}
+
+.placeholder-icon {
+  font-size: 4rem;
+  color: #d1d3e2;
+}
+
+.photo-label {
   font-size: 0.9rem;
-  line-height: 1.2;
+  color: #5a5c69;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.photo-size-text {
+  font-size: 0.8rem;
+  color: #858796;
+  margin-bottom: 0.75rem;
+}
+
+.file-input-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.file-input {
+  display: none;
+}
+
+.file-input-label {
+  cursor: pointer;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8rem;
+  border-radius: 0.25rem;
+}
+
+.file-size-text {
+  font-size: 0.75rem;
+  color: #858796;
 }
 
 /* Form Actions */
 .profile-form-actions {
   padding: 1rem 0;
   border-top: 1px solid #e3e6f0;
+}
+
+/* Add Row Button Styling - Enhanced */
+.btn-success {
+  background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%) !important;
+  border-color: #1cc88a !important;
+  color: white !important;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: 0.35rem;
+  transition: all 0.15s ease-in-out;
+}
+
+.btn-success:hover {
+  background: linear-gradient(135deg, #17a673 0%, #117a4a 100%) !important;
+  border-color: #169b6b !important;
+  transform: translateY(-1px);
+  box-shadow: 0 0.15rem 1.75rem 0 rgba(28, 200, 138, 0.3);
+}
+
+/* Link Button Styling */
+.link-button {
+  background: transparent !important;
+  border: 1px solid #d1d3e2 !important;
+ 
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  padding: 0.375rem 0.75rem !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  border-radius: 0.25rem !important;
+  transition: all 0.15s ease-in-out !important;
+  white-space: nowrap !important;
+}
+
+.link-button:hover {
+  background: #4e73df !important;
+  color: white !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 0.15rem 1.75rem 0 rgba(78, 115, 223, 0.3) !important;
+}
+
+.link-button:disabled {
+  background: transparent !important;
+  border-color: #6c757d !important;
+  color: #6c757d !important;
+  opacity: 0.65 !important;
+  cursor: not-allowed !important;
+}
+
+.link-icon {
+  width: 14px !important;
+  height: 14px !important;
+  font-size: 0.875rem !important;
+}
+
+.link-text {
+  font-size: 0.875rem !important;
+  line-height: 1 !important;
+}
+
+/* Delete Button Styling - Enhanced */
+.btn-danger {
+  background: linear-gradient(135deg, #e74a3b 0%, #cb2d3e 100%) !important;
+  border-color: #e74a3b !important;
+  color: white !important;
+  font-weight: 600;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.35rem;
+  transition: all 0.15s ease-in-out;
+}
+
+.btn-danger:hover {
+  background: linear-gradient(135deg, #be2617 0%, #a91e2c 100%) !important;
+  border-color: #a01f15 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 0.15rem 1.75rem 0 rgba(231, 74, 59, 0.3);
 }
 
 /* Responsive Design */

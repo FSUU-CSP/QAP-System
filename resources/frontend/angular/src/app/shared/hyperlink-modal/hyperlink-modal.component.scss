@@ -1,5 +1,23 @@
 .hyperlink-modal {
-  min-width: 400px;
+  min-width: 500px;
+  max-width: 600px;
+  overflow: hidden;
+
+  // Remove any scrollbars from the modal
+  ::ng-deep .mat-dialog-container {
+    overflow: hidden !important;
+  }
+
+  // Custom panel class to remove scrollbars
+  ::ng-deep .hyperlink-modal-panel .mat-dialog-container {
+    overflow: hidden !important;
+    max-height: none !important;
+  }
+
+  ::ng-deep .hyperlink-modal-panel .mat-dialog-content {
+    overflow: hidden !important;
+    max-height: none !important;
+  }
 
   .form-group {
     margin-bottom: 1rem;
@@ -8,19 +26,26 @@
       display: block;
       margin-bottom: 0.5rem;
       font-weight: 500;
+      color: #333;
+      font-size: 14px;
     }
 
     .form-control {
       width: 100%;
-      padding: 0.5rem;
+      padding: 0.75rem;
       border: 1px solid #ddd;
       border-radius: 4px;
       font-size: 14px;
+      background-color: #fff;
 
       &:focus {
         outline: none;
         border-color: #007bff;
         box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+      }
+
+      &::placeholder {
+        color: #999;
       }
     }
   }
@@ -28,5 +53,7 @@
   mat-dialog-actions {
     padding: 1rem 0 0 0;
     margin-bottom: 0;
+    justify-content: flex-end;
+    gap: 0.5rem;
   }
 }

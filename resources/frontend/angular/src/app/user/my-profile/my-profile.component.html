@@ -12,11 +12,8 @@
             <ul class="breadcrumb-list">
               <!-- Export buttons -->
               <li *ngIf="!isSuperAdmin">
-                <button class="btn btn-outline-secondary btn-sm m-r-10" (click)="exportToPDF()" [disabled]="isExporting">
-                  <i class="fas fa-file-pdf"></i> {{isExporting ? 'Exporting...' : 'Export PDF'}}
-                </button>
-                <button class="btn btn-outline-secondary btn-sm m-r-10" (click)="exportToWord()" [disabled]="isExporting">
-                  <i class="fas fa-file-word"></i> {{isExporting ? 'Exporting...' : 'Export FSUU Profile'}}
+                <button class="btn btn-outline-secondary btn-sm m-r-10" (click)="exportToWord()">
+                  <i class="fas fa-file-word"></i> Export FSUU Profile
                 </button>
               </li>
             </ul>
@@ -94,74 +91,117 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">A. PERSONAL DATA</h3>
+          <div class="section-header-blue">
+            <i class="fas fa-user-circle section-icon"></i>
+            <h3 class="section-title">A. Personal Data</h3>
+          </div>
           <form [formGroup]="extendedUserForm">
             <div class="row">
               <div class="col-md-8">
+                <!-- Name field - full width -->
+                <div class="form-group">
+                  <label>Name</label>
+                  <input formControlName="name" class="form-control" type="text" placeholder="Enter full name">
+                </div>
+
+                <!-- Rank and Position on same row -->
                 <div class="row">
                   <div class="col-md-6">
-                    <div class="form-group underline-group">
-                      <label>Name</label>
-                      <input formControlName="name" class="form-control underline-input" type="text" placeholder="">
-                    </div>
-                    <div class="form-group underline-group">
+                    <div class="form-group">
                       <label>Rank</label>
-                      <input formControlName="rank" class="form-control underline-input" type="text" placeholder="">
-                    </div>
-                    <div class="form-group underline-group">
-                      <label>Position</label>
-                      <input formControlName="position" class="form-control underline-input" type="text" placeholder="">
-                    </div>
-                    <div class="form-group underline-group">
-                      <label>Program/Office</label>
-                      <input formControlName="program_office" class="form-control underline-input" type="text" placeholder="">
-                    </div>
-                    <div class="form-group underline-group">
-                      <label>Place of Birth</label>
-                      <input formControlName="place_of_birth" class="form-control underline-input" type="text" placeholder="">
-                    </div>
-                    <div class="form-group underline-group">
-                      <label>Date of Birth</label>
-                      <input formControlName="date_of_birth" class="form-control underline-input" type="date" placeholder="">
-                    </div>
-                    <div class="form-group underline-group">
-                      <label>Home Address</label>
-                      <input formControlName="home_address" class="form-control underline-input" type="text" placeholder="">
+                      <input formControlName="rank" class="form-control" type="text" placeholder="e.g. Staff 2">
                     </div>
                   </div>
                   <div class="col-md-6">
-                    <div class="form-group underline-group">
+                    <div class="form-group">
+                      <label>Position</label>
+                      <input formControlName="position" class="form-control" type="text" placeholder="e.g. Director">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Program/Office - full width -->
+                <div class="form-group">
+                  <label>Program/Office</label>
+                  <input formControlName="program_office" class="form-control" type="text" placeholder="Enter program or office">
+                </div>
+
+                <!-- Place of Birth and Date of Birth on same row -->
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Place of Birth</label>
+                      <input formControlName="place_of_birth" class="form-control" type="text" placeholder="City, Province">
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Date of Birth</label>
+                      <input formControlName="date_of_birth" class="form-control" type="date" placeholder="mm/dd/yyyy">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Home Address - full width -->
+                <div class="form-group">
+                  <label>Home Address</label>
+                  <input formControlName="home_address" class="form-control" type="text" placeholder="Complete home address">
+                </div>
+
+                <!-- Telephone # and Cellphone # on same row -->
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
                       <label>Telephone #</label>
-                      <input formControlName="telephone" class="form-control underline-input" type="text" placeholder="">
+                      <input formControlName="telephone" class="form-control" type="text" placeholder="Landline number">
                     </div>
-                    <div class="form-group underline-group">
-                      <label>Email Address</label>
-                      <input formControlName="email" class="form-control underline-input" type="email" placeholder="">
-                    </div>
-                    <div class="form-group underline-group">
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
                       <label>Cellphone #</label>
-                      <input formControlName="phone_number" class="form-control underline-input" type="text" placeholder="">
+                      <input formControlName="phone_number" class="form-control" type="text" placeholder="Mobile number">
                     </div>
-                    <div class="form-group underline-group">
+                  </div>
+                </div>
+
+                <!-- Email Address and Civil Status on same row -->
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Email Address</label>
+                      <input formControlName="email" class="form-control" type="email" placeholder="email@example.com">
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
                       <label>Civil Status</label>
-                      <input formControlName="civil_status" class="form-control underline-input" type="text" placeholder="">
+                      <input formControlName="civil_status" class="form-control" type="text" placeholder="e.g. Single, Married">
                     </div>
                   </div>
                 </div>
               </div>
               <div class="col-md-4 d-flex flex-column align-items-center justify-content-start">
-                <div class="profile-photo-box refined-photo-box mb-2 d-flex align-items-center justify-content-center">
-                  <ng-container *ngIf="profilePictureUrl; else photoPlaceholder">
-                    <img [src]="profilePictureUrl" alt="Profile Picture" style="width: 150px; height: 150px; object-fit: cover; border: 1px solid #222;">
-                  </ng-container>
-                  <ng-template #photoPlaceholder>
-                    <div class="photo-placeholder-text text-center">
-                      Photo<br>2" x 2"
-                    </div>
-                  </ng-template>
+                <div class="profile-photo-container">
+                  <div class="photo-box-border">
+                    <ng-container *ngIf="profilePictureUrl; else photoPlaceholder">
+                      <img [src]="profilePictureUrl" alt="Profile Picture" class="profile-photo-image">
+                    </ng-container>
+                    <ng-template #photoPlaceholder>
+                      <div class="photo-placeholder">
+                        <i class="fas fa-user placeholder-icon"></i>
+                      </div>
+                    </ng-template>
+                  </div>
+                  <div class="photo-label">Photo</div>
+                  
                 </div>
-                <input type="file" accept="image/*" (change)="onProfilePictureChange($event)" class="form-control-file" id="profilePictureInput">
-                <small class="text-muted">2x2 picture (max 2MB)</small>
+                <div class="file-input-container">
+                  <input type="file" accept="image/*" (change)="onProfilePictureChange($event)" class="file-input" id="profilePictureInput">
+                  <label for="profilePictureInput" class="btn btn-outline-secondary btn-sm file-input-label">
+                    Choose File
+                  </label>
+                  <small class="file-size-text">2x2 picture (max 2MB)</small>
+                </div>
               </div>
             </div>
           </form>
@@ -173,49 +213,53 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">B. ACADEMIC DEGREES</h3>
+          <div class="section-header-blue">
+            <i class="fas fa-graduation-cap section-icon"></i>
+            <h3 class="section-title">B. Academic Degrees</h3>
+          </div>
           <form [formGroup]="extendedUserForm">
             <!-- Undergraduate Section -->
             <div class="academic-section">
-              <h4 class="subsection-title">a. UNDERGRADUATE</h4>
+              <h4 class="subsection-title">a. Undergraduate</h4>
               <div class="row">
                 <div class="col-md-6">
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>i. Degree</label>
-                    <div class="d-flex align-items-center">
-                      <input formControlName="undergraduate_degree" class="form-control underline-input flex-grow-1" type="text" placeholder="">
-                      <div class="ml-3 d-flex align-items-center">
+                    <div class="d-flex align-items-center justify-content-between" style="gap: 1rem;">
+                      <input formControlName="undergraduate_degree" class="form-control flex-grow-1" type="text" placeholder="e.g. Bachelor of Arts">
+                      <div class="d-flex align-items-center">
                         <button
                           type="button"
-                          class="btn btn-outline-primary btn-sm"
+                          class="btn btn-outline-primary btn-sm link-button"
                           (click)="openHyperlinkModal('undergraduate_degree')"
                           [disabled]="!extendedUserForm.get('undergraduate_degree').value">
-                          <i class="fas fa-link"></i> {{hasUndergraduateHyperlink() ? 'Edit Link' : 'Add Link'}}
+                          <i class="fas fa-link link-icon"></i>
+                          <span class="link-text">{{hasUndergraduateHyperlink() ? 'Edit Link' : 'Add Link'}}</span>
                         </button>
                       </div>
                     </div>
                   </div>
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>ii. Major/minor</label>
-                    <input formControlName="undergraduate_major_minor" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="undergraduate_major_minor" class="form-control" type="text" placeholder="e.g. Sociology">
                   </div>
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>iii. School Attended</label>
-                    <input formControlName="undergraduate_school" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="undergraduate_school" class="form-control" type="text" placeholder="University name">
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>iv. Year Graduated</label>
-                    <input formControlName="undergraduate_year_graduated" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="undergraduate_year_graduated" class="form-control" type="text" placeholder="e.g. 2003">
                   </div>
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>v. Awards Received</label>
-                    <input formControlName="undergraduate_awards" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="undergraduate_awards" class="form-control" type="text" placeholder="Awards or honors">
                   </div>
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>vi. Special Order no</label>
-                    <input formControlName="undergraduate_special_order" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="undergraduate_special_order" class="form-control" type="text" placeholder="SO number">
                   </div>
                 </div>
               </div>
@@ -223,45 +267,46 @@
 
             <!-- Graduate Studies Section -->
             <div class="academic-section mt-4">
-              <h4 class="subsection-title">b. GRADUATE STUDIES</h4>
+              <h4 class="subsection-title">b. Graduate Studies</h4>
               <div class="row">
                 <div class="col-md-6">
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>i. Degree</label>
-                    <div class="d-flex align-items-center">
-                      <input formControlName="graduate_degree" class="form-control underline-input flex-grow-1" type="text" placeholder="">
-                      <div class="ml-3 d-flex align-items-center">
+                    <div class="d-flex align-items-center justify-content-between" style="gap: 1rem;">
+                      <input formControlName="graduate_degree" class="form-control flex-grow-1" type="text" placeholder="e.g. Master of Arts">
+                      <div class="d-flex align-items-center">
                         <button
                           type="button"
-                          class="btn btn-outline-primary btn-sm"
+                          class="btn btn-outline-primary btn-sm link-button"
                           (click)="openHyperlinkModal('graduate_degree')"
                           [disabled]="!extendedUserForm.get('graduate_degree').value">
-                          <i class="fas fa-link"></i> {{hasGraduateHyperlink() ? 'Edit Link' : 'Add Link'}}
+                          <i class="fas fa-link link-icon"></i>
+                          <span class="link-text">{{hasGraduateHyperlink() ? 'Edit Link' : 'Add Link'}}</span>
                         </button>
                       </div>
                     </div>
                   </div>
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>ii. Major/minor</label>
-                    <input formControlName="graduate_major_minor" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="graduate_major_minor" class="form-control" type="text" placeholder="Field of study">
                   </div>
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>iii. School Attended</label>
-                    <input formControlName="graduate_school" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="graduate_school" class="form-control" type="text" placeholder="University name">
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>iv. Year Graduated</label>
-                    <input formControlName="graduate_year_graduated" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="graduate_year_graduated" class="form-control" type="text" placeholder="Year">
                   </div>
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>v. Awards Received</label>
-                    <input formControlName="graduate_awards" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="graduate_awards" class="form-control" type="text" placeholder="Awards or honors">
                   </div>
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>vi. Special Order no</label>
-                    <input formControlName="graduate_special_order" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="graduate_special_order" class="form-control" type="text" placeholder="SO number">
                   </div>
                 </div>
               </div>
@@ -269,45 +314,46 @@
 
             <!-- Post Graduate Studies Section -->
             <div class="academic-section mt-4">
-              <h4 class="subsection-title">c. POST GRADUATE STUDIES</h4>
+              <h4 class="subsection-title">c. Post Graduate Studies</h4>
               <div class="row">
                 <div class="col-md-6">
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>i. Degree</label>
-                    <div class="d-flex align-items-center">
-                      <input formControlName="post_graduate_degree" class="form-control underline-input flex-grow-1" type="text" placeholder="">
-                      <div class="ml-3 d-flex align-items-center">
+                    <div class="d-flex align-items-center justify-content-between" style="gap: 1rem;">
+                      <input formControlName="post_graduate_degree" class="form-control flex-grow-1" type="text" placeholder="e.g. PhD">
+                      <div class="d-flex align-items-center">
                         <button
                           type="button"
-                          class="btn btn-outline-primary btn-sm"
+                          class="btn btn-outline-primary btn-sm link-button"
                           (click)="openHyperlinkModal('post_graduate_degree')"
                           [disabled]="!extendedUserForm.get('post_graduate_degree').value">
-                          <i class="fas fa-link"></i> {{hasPostGraduateHyperlink() ? 'Edit Link' : 'Add Link'}}
+                          <i class="fas fa-link link-icon"></i>
+                          <span class="link-text">{{hasPostGraduateHyperlink() ? 'Edit Link' : 'Add Link'}}</span>
                         </button>
                       </div>
                     </div>
                   </div>
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>ii. Major/minor</label>
-                    <input formControlName="post_graduate_major_minor" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="post_graduate_major_minor" class="form-control" type="text" placeholder="Field of study">
                   </div>
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>iii. School Attended</label>
-                    <input formControlName="post_graduate_school" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="post_graduate_school" class="form-control" type="text" placeholder="University name">
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>iv. Year Graduated</label>
-                    <input formControlName="post_graduate_year_graduated" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="post_graduate_year_graduated" class="form-control" type="text" placeholder="Year">
                   </div>
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>v. Awards Received</label>
-                    <input formControlName="post_graduate_awards" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="post_graduate_awards" class="form-control" type="text" placeholder="Awards or honors">
                   </div>
-                  <div class="form-group underline-group">
+                  <div class="form-group">
                     <label>vi. Special Order no</label>
-                    <input formControlName="post_graduate_special_order" class="form-control underline-input" type="text" placeholder="">
+                    <input formControlName="post_graduate_special_order" class="form-control" type="text" placeholder="SO number">
                   </div>
                 </div>
               </div>
@@ -363,7 +409,10 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">C. EDUCATIONAL AND PROFESSIONAL TRAINING</h3>
+          <div class="section-header-blue">
+            <i class="fas fa-chalkboard-teacher section-icon"></i>
+            <h3 class="section-title">C. Educational and Professional Training</h3>
+          </div>
           <form [formGroup]="extendedUserForm">
             <!-- FSUU Teaching Experience -->
             <div class="teaching-section">
@@ -382,16 +431,16 @@
                   <tbody formArrayName="teaching_fsuu">
                     <tr *ngFor="let teaching of teachingFsuuArray.controls; let i = index" [formGroupName]="i">
                       <td>
-                        <input formControlName="rank_position" class="form-control" type="text" placeholder="">
+                        <input formControlName="rank_position" class="form-control" type="text" placeholder="Position">
                       </td>
                       <td>
-                        <input formControlName="institution" class="form-control" type="text" placeholder="">
+                        <input formControlName="institution" class="form-control" type="text" placeholder="Institution name">
                       </td>
                       <td>
-                        <input formControlName="dates" class="form-control" type="text" placeholder="">
+                        <input formControlName="dates" class="form-control" type="text" placeholder="Date range">
                       </td>
                       <td>
-                        <input formControlName="years" class="form-control" type="text" placeholder="">
+                        <input formControlName="years" class="form-control" type="text" placeholder="Years">
                       </td>
                       <td class="text-center">
                         <button type="button" class="btn btn-danger btn-sm" (click)="removeTeachingFsuuRow(i)"
@@ -427,16 +476,16 @@
                   <tbody formArrayName="teaching_outside">
                     <tr *ngFor="let teaching of teachingOutsideArray.controls; let i = index" [formGroupName]="i">
                       <td>
-                        <input formControlName="rank_position" class="form-control" type="text" placeholder="">
+                        <input formControlName="rank_position" class="form-control" type="text" placeholder="Position">
                       </td>
                       <td>
-                        <input formControlName="institution" class="form-control" type="text" placeholder="">
+                        <input formControlName="institution" class="form-control" type="text" placeholder="Institution name">
                       </td>
                       <td>
-                        <input formControlName="dates" class="form-control" type="text" placeholder="">
+                        <input formControlName="dates" class="form-control" type="text" placeholder="Date range">
                       </td>
                       <td>
-                        <input formControlName="years" class="form-control" type="text" placeholder="">
+                        <input formControlName="years" class="form-control" type="text" placeholder="Years">
                       </td>
                       <td class="text-center">
                         <button type="button" class="btn btn-danger btn-sm" (click)="removeTeachingOutsideRow(i)"
@@ -472,16 +521,16 @@
                   <tbody formArrayName="professional_experience">
                     <tr *ngFor="let exp of professionalExperienceArray.controls; let i = index" [formGroupName]="i">
                       <td>
-                        <input formControlName="rank_position" class="form-control" type="text" placeholder="">
+                        <input formControlName="rank_position" class="form-control" type="text" placeholder="Position">
                       </td>
                       <td>
-                        <input formControlName="institution" class="form-control" type="text" placeholder="">
+                        <input formControlName="institution" class="form-control" type="text" placeholder="Institution name">
                       </td>
                       <td>
-                        <input formControlName="dates" class="form-control" type="text" placeholder="">
+                        <input formControlName="dates" class="form-control" type="text" placeholder="Date range">
                       </td>
                       <td>
-                        <input formControlName="years" class="form-control" type="text" placeholder="">
+                        <input formControlName="years" class="form-control" type="text" placeholder="Years">
                       </td>
                       <td class="text-center">
                         <button type="button" class="btn btn-danger btn-sm" (click)="removeProfessionalExperienceRow(i)"
@@ -509,7 +558,10 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">D. EXAMINATIONS PASSED</h3>
+          <div class="section-header-blue">
+            <i class="fas fa-clipboard-check section-icon"></i>
+            <h3 class="section-title">D. Examinations Passed</h3>
+          </div>
           <form [formGroup]="extendedUserForm">
             <div class="row">
               <div class="col-md-12">
@@ -568,7 +620,10 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">E. PRODUCTIVE SCHOLARSHIPS</h3>
+          <div class="section-header-blue">
+            <i class="fas fa-award section-icon"></i>
+            <h3 class="section-title">E. Productive Scholarships</h3>
+          </div>
           <form [formGroup]="extendedUserForm">
             <!-- Seminars and Training subsection -->
             <div class="teaching-section">
@@ -623,7 +678,10 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">SHORT COURSES (2019 - 2023)</h3>
+          <div class="section-header-blue">
+            <i class="fas fa-book-open section-icon"></i>
+            <h3 class="section-title">Short Courses (2019 - 2023)</h3>
+          </div>
           <form [formGroup]="extendedUserForm">
             <div class="row">
               <div class="col-md-12">
@@ -678,7 +736,10 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">HONORS AND AWARDS</h3>
+          <div class="section-header-blue">
+            <i class="fas fa-trophy section-icon"></i>
+            <h3 class="section-title">Honors and Awards</h3>
+          </div>
           <form [formGroup]="extendedUserForm">
             <div class="row">
               <div class="col-md-12">
@@ -733,7 +794,10 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">MEMBERSHIP IN PROFESSIONAL ORGANIZATIONS</h3>
+          <div class="section-header-blue">
+            <i class="fas fa-users section-icon"></i>
+            <h3 class="section-title">Membership in Professional Organizations</h3>
+          </div>
           <form [formGroup]="extendedUserForm">
             <div class="row">
               <div class="col-md-12">
@@ -784,7 +848,10 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">SCHOLARSHIP ACTIVITIES AND CREATIVE EFFORTS (2019 - 2026)</h3>
+          <div class="section-header-blue">
+            <i class="fas fa-lightbulb section-icon"></i>
+            <h3 class="section-title">Scholarship Activities and Creative Efforts (2019 - 2026)</h3>
+          </div>
           <form [formGroup]="extendedUserForm">
             <div class="row">
               <div class="col-md-12">
@@ -839,7 +906,10 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">PAPER PRESENTATIONS (2019 - 2026)</h3>
+          <div class="section-header-blue">
+            <i class="fas fa-presentation section-icon"></i>
+            <h3 class="section-title">Paper Presentations (2019 - 2026)</h3>
+          </div>
           <form [formGroup]="extendedUserForm">
             <div class="row">
               <div class="col-md-12">
@@ -890,7 +960,10 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">LIST OF PUBLICATIONS (2019 - 2026)</h3>
+          <div class="section-header-blue">
+            <i class="fas fa-book section-icon"></i>
+            <h3 class="section-title">List of Publications (2019 - 2026)</h3>
+          </div>
           <form [formGroup]="extendedUserForm">
             <div class="row">
               <div class="col-md-12">
@@ -945,7 +1018,10 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">F. INVOLVEMENT IN COMMUNITY, BUSINESS AND INDUSTRY (2019 - 2026)</h3>
+          <div class="section-header-blue">
+            <i class="fas fa-handshake section-icon"></i>
+            <h3 class="section-title">F. Involvement in Community, Business and Industry (2019 - 2026)</h3>
+          </div>
           <form [formGroup]="extendedUserForm">
             <!-- On Campus -->
             <div class="community-section">
@@ -1045,17 +1121,20 @@
     <div class="row" *ngIf="!isSuperAdmin && !isLoading && extendedUserForm">
       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
         <div class="profile-form-section refined-profile-form">
-          <h3 class="section-title">Subjects/Units Taught</h3>
+          <div class="section-header-blue">
+            <i class="fas fa-chalkboard section-icon"></i>
+            <h3 class="section-title">Subjects/Units Taught</h3>
+          </div>
           <form [formGroup]="extendedUserForm">
             <div class="row">
               <div class="col-md-12">
-                <div class="form-group underline-group mb-3">
+                <div class="form-group mb-3">
                   <label>Semester</label>
-                  <input formControlName="semester" class="form-control underline-input" type="text" placeholder="">
+                  <input formControlName="semester" class="form-control" type="text" placeholder="e.g. 1st Semester">
                 </div>
-                <div class="form-group underline-group mb-3">
+                <div class="form-group mb-3">
                   <label>School Year</label>
-                  <input formControlName="school_year" class="form-control underline-input" type="text" placeholder="">
+                  <input formControlName="school_year" class="form-control" type="text" placeholder="e.g. 2023-2024">
                 </div>
                 <div class="table-responsive">
                   <table class="table table-bordered">
