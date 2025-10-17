@@ -21,7 +21,7 @@ import { HyperlinkModalComponent } from '../../shared/hyperlink-modal/hyperlink-
 import { CommonDialogService } from '@core/common-dialog/common-dialog.service';
 import { DocumentLibraryService } from '../../document-library/document-library.service';
 import { DocumentResource } from '@core/domain-classes/document-resource';
-import { forkJoin, of } from 'rxjs';
+import { forkJoin, of, firstValueFrom } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { DocumentVersion } from '@core/domain-classes/documentVersion';
 import { CommonService } from '@core/services/common.service';
@@ -56,6 +56,7 @@ import {
   PageBreak,
   ExternalHyperlink,
 } from 'docx';
+// (duplicates removed)
 
 @Component({
   selector: 'app-my-profile',
@@ -1682,6 +1683,9 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       // Prebuild async blocks
       const personalDataTable = await this.createPersonalDataTable(formValue);
 
+      // Pre-fetch tokens for linked versions to make public links work from DOCX
+      const tokenMap = await this.buildVersionTokenMap(formValue.seminars_training || []);
+
       // Create document with logo in header
       const doc = new DocxDocument({
         styles: {
@@ -1985,7 +1989,23 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
               this.createTableFromArray(
                 ['Title', 'Activity/Event', 'Sponsor', 'Venue and Date'],
-                (formValue.seminars_training || []).map((seminar: any) => [seminar.title || '', seminar.activity_event || '', seminar.sponsor || '', seminar.venue_date || '']),
+                (formValue.seminars_training || []).map((seminar: any) => {
+                  const raw = seminar?.linkedVersionId ?? seminar?.linked_version_id ?? '';
+                  const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+                  if (versionId) {
+                    const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+                    const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+                    const base = '/';
+                    const token = tokenMap[versionId] || 'PUBLIC_TOKEN';
+                    const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+                    const hyperlink = new ExternalHyperlink({
+                      children: [new TextRun({ text: seminar.title || '', color: '0563C1', underline: {} })],
+                      link: url,
+                    });
+                    return [hyperlink as any, seminar.activity_event || '', seminar.sponsor || '', seminar.venue_date || ''];
+                  }
+                  return [seminar.title || '', seminar.activity_event || '', seminar.sponsor || '', seminar.venue_date || ''];
+                }),
                 0.5
               ),
 
@@ -2919,8 +2939,8 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     ];
   }
 
-  // Create table with proper headers and empty rows for data entry
-  private createTableFromArray(headers: string[], rows: string[][], indent?: number) {
+  // Create table with proper headers and support hyperlinks in cell content
+  private createTableFromArray(headers: string[], rows: (string | ExternalHyperlink)[][], indent?: number) {
     const headerRow = new TableRow({
       children: headers.map(h => new TableCell({
         width: { size: 100 / headers.length, type: WidthType.PERCENTAGE },
@@ -2962,11 +2982,11 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             children: r.map(cell =>
               new TableCell({
                 children: [new Paragraph({
-                  children: [new TextRun({
-                    text: cell || '',
-                    font: 'Calibri',
-                    size: 22, // 11pt
-                  })],
+                  children: [
+                    typeof cell === 'string'
+                      ? new TextRun({ text: cell || '', font: 'Calibri', size: 22 })
+                      : (cell as ExternalHyperlink),
+                  ],
                   spacing: { before: 0, after: 0 },
                 })],
                 margins: { top: 100, bottom: 100, left: 100, right: 100 },
@@ -3207,5 +3227,27 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       .replace(/\s+/g, ' '); // Normalize multiple spaces to single spaces
 
     return sanitized || 'Unknown';
+  }
+
+  private async buildVersionTokenMap(seminars: any[]): Promise<Record<string,string>> {
+    const map: Record<string, string> = {};
+    const versionIds = (seminars || [])
+      .map(s => s?.linkedVersionId ?? s?.linked_version_id)
+      .map(v => Array.isArray(v) ? (v[0] || '') : (v || ''))
+      .filter(v => !!v);
+    const unique = Array.from(new Set(versionIds));
+    if (unique.length === 0) return map;
+
+    try {
+      const tasks = unique.map(id => this.commonService.getDocumentToken(id).pipe(catchError(() => of({ result: '' } as any))));
+      const results = await firstValueFrom(forkJoin(tasks));
+      unique.forEach((id, idx) => {
+        const token = (results[idx] && (results[idx] as any)['result']) || '';
+        if (token) map[id] = token;
+      });
+    } catch {
+      // ignore
+    }
+    return map;
   }
 }

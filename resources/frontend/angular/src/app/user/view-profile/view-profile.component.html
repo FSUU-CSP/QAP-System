@@ -156,7 +156,16 @@
               <div class="col-md-6">
                 <div class="form-group">
                   <label>i. Degree</label>
-                  <div class="form-control-static">{{userProfile.undergraduate_degree || 'N/A'}}</div>
+                  <div class="form-control-static">
+                    <ng-container *ngIf="userProfile.undergraduate_degree_hyperlink; else ugDegreeText">
+                      <a [href]="userProfile.undergraduate_degree_hyperlink" target="_blank" rel="noopener">
+                        {{ userProfile.undergraduate_degree || 'N/A' }}
+                      </a>
+                    </ng-container>
+                    <ng-template #ugDegreeText>
+                      {{ userProfile.undergraduate_degree || 'N/A' }}
+                    </ng-template>
+                  </div>
                 </div>
               </div>
               <div class="col-md-6">
@@ -203,7 +212,16 @@
               <div class="col-md-6">
                 <div class="form-group">
                   <label>i. Degree</label>
-                  <div class="form-control-static">{{userProfile.graduate_degree || 'N/A'}}</div>
+                  <div class="form-control-static">
+                    <ng-container *ngIf="userProfile.graduate_degree_hyperlink; else gradDegreeText">
+                      <a [href]="userProfile.graduate_degree_hyperlink" target="_blank" rel="noopener">
+                        {{ userProfile.graduate_degree || 'N/A' }}
+                      </a>
+                    </ng-container>
+                    <ng-template #gradDegreeText>
+                      {{ userProfile.graduate_degree || 'N/A' }}
+                    </ng-template>
+                  </div>
                 </div>
               </div>
               <div class="col-md-6">
@@ -250,7 +268,16 @@
               <div class="col-md-6">
                 <div class="form-group">
                   <label>i. Degree</label>
-                  <div class="form-control-static">{{userProfile.post_graduate_degree || 'N/A'}}</div>
+                  <div class="form-control-static">
+                    <ng-container *ngIf="userProfile.post_graduate_degree_hyperlink; else pgDegreeText">
+                      <a [href]="userProfile.post_graduate_degree_hyperlink" target="_blank" rel="noopener">
+                        {{ userProfile.post_graduate_degree || 'N/A' }}
+                      </a>
+                    </ng-container>
+                    <ng-template #pgDegreeText>
+                      {{ userProfile.post_graduate_degree || 'N/A' }}
+                    </ng-template>
+                  </div>
                 </div>
               </div>
               <div class="col-md-6">
@@ -513,7 +540,11 @@
                 </thead>
                 <tbody>
                   <tr *ngFor="let scholarship of userProfile.productive_scholarships">
-                    <td>{{scholarship.title || 'N/A'}}</td>
+                    <td>
+                      <span [class.preview-link]="scholarship.linkedVersionId">
+                        {{scholarship.title || 'N/A'}}
+                      </span>
+                    </td>
                     <td>{{scholarship.activityEvent || scholarship.activity_event || 'N/A'}}</td>
                     <td>{{scholarship.sponsor || 'N/A'}}</td>
                     <td>{{scholarship.venueDate || scholarship.venue_date || 'N/A'}}</td>

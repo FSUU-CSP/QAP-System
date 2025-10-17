@@ -13,6 +13,9 @@ use App\Repositories\Contracts\UserNotificationRepositoryInterface;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 use Ramsey\Uuid\Uuid;
+use Illuminate\Support\Facades\Request as StaticRequest;
+use Carbon\Carbon;
+use App\Models\DocumentPublicAuditLogs;
 
 class DocumentController extends Controller
 {
@@ -48,6 +51,7 @@ class DocumentController extends Controller
 
     public function officeviewer(Request $request, $id)
     {
+        // Public endpoint: validate token against parent document id even when a version id is provided
         $isTokenAvailable = $this->documenTokenRepository->getDocumentPathByToken($id, $request);
 
         if ($isTokenAvailable == false) {
@@ -55,6 +59,23 @@ class DocumentController extends Controller
                 'message' => 'Document Not Found.',
             ], 404);
         }
+
+        // Log public view
+        try {
+            $docIdForAudit = $id;
+            // For version ids, we still store the id provided; repository already resolves
+            $log = new DocumentPublicAuditLogs();
+            $log->documentId = $docIdForAudit;
+            $log->operationName = 'PublicRead';
+            $log->ip = StaticRequest::ip();
+            $log->userAgent = StaticRequest::userAgent();
+            $log->token = $request->input('token');
+            $log->createdDate = Carbon::now();
+            $log->save();
+        } catch (\Throwable $e) {
+            // ignore logging errors
+        }
+
         return $this->downloadDocument($id, $request->input('isVersion'));
     }
 

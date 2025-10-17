@@ -3,6 +3,8 @@
 namespace App\Repositories\Implementation;
 
 use App\Models\DocumentTokens;
+use App\Models\Documents;
+use App\Models\DocumentVersions;
 use Carbon\Carbon;
 use Ramsey\Uuid\Uuid;
 use App\Repositories\Implementation\BaseRepository;
@@ -35,20 +37,35 @@ class DocumentTokenRepository extends BaseRepository implements DocumentTokenRep
 
     public function getDocumentToken($id)
     {
-        $token = Uuid::uuid4();
-        $model = DocumentTokens::find($id);
-        if ($model == null) {
-            $model = DocumentTokens::create([
-                'documentId' => $id,
-                'createdDate' => Carbon::now(),
-                'token' => $token,
-            ]);
-            $model->save();
-        } else {
-            $token =  $model->token;
+        // Resolve provided id to a parent document id (supports version id or document id)
+        $documentId = $id;
+        if (!Documents::where('id', $documentId)->exists()) {
+            $version = DocumentVersions::where('id', $documentId)->first();
+            if ($version) {
+                $documentId = $version->documentId;
+            }
         }
 
-        return $token->ToString();
+        // If after resolution the document still doesn't exist, fail gracefully
+        if (!Documents::where('id', $documentId)->exists()) {
+            return null;
+        }
+
+        // Reuse existing non-expiring token, otherwise create one
+        $existing = DocumentTokens::where('documentId', $documentId)->first();
+        if ($existing) {
+            return (string) $existing->token;
+        }
+
+        $token = Uuid::uuid4();
+        $model = DocumentTokens::create([
+            'documentId' => $documentId,
+            'createdDate' => Carbon::now(),
+            'token' => $token,
+        ]);
+        $model->save();
+
+        return $token->toString();
     }
 
     public function deleteDocumentToken($token)
@@ -63,12 +80,26 @@ class DocumentTokenRepository extends BaseRepository implements DocumentTokenRep
 
     public function getDocumentPathByToken($id, $request)
     {
-        $model = DocumentTokens::where('token', '=', $request->input('token'))
-            ->where('documentId', '=', $id);
-        if (is_null($model)) {
+        $token = $request->input('token');
+        if (!$token) {
             return false;
-        } else {
-            return true;
         }
+
+        // Accept either a document id or a version id and resolve to the parent document id
+        $documentId = $id;
+        if (!Documents::where('id', $documentId)->exists()) {
+            $version = DocumentVersions::where('id', $documentId)->first();
+            if ($version) {
+                $documentId = $version->documentId;
+            }
+        }
+
+        if (!Documents::where('id', $documentId)->exists()) {
+            return false;
+        }
+
+        return DocumentTokens::where('token', '=', $token)
+            ->where('documentId', '=', $documentId)
+            ->exists();
     }
 }

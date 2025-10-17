@@ -61,6 +61,7 @@ Route::controller(EmailVerificationController::class)->group(function () {
     Route::post('auth/resend-verification', 'resendVerification');
 });
 
+// Public office viewer endpoint: accepts document id or version id and a token
 Route::get('document/{id}/officeviewer', [DocumentController::class, 'officeviewer']);
 Route::get('/companyProfile', [CompanyProfileController::class, 'getCompanyProfile']);
 Route::get('/departments/public', [UserController::class, 'getPublicDepartments']);

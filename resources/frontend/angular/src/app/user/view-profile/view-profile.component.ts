@@ -10,6 +10,10 @@ import { BaseComponent } from 'src/app/base.component';
 import { UserService } from '../user.service';
 import { CommonDialogService } from '@core/common-dialog/common-dialog.service';
 import { HttpClient } from '@angular/common/http';
+import { CommonService } from '@core/services/common.service';
+import { environment } from '@environments/environment';
+import { forkJoin, of, firstValueFrom } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { OverlayPanel } from '@shared/overlay-panel/overlay-panel.service';
 import { BasePreviewComponent } from '@shared/base-preview/base-preview.component';
 
@@ -62,6 +66,7 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     private translationService: TranslationService,
     private commonDialogService: CommonDialogService,
     private http: HttpClient,
+    private commonService: CommonService,
     private overlay: OverlayPanel
   ) {
     super();
@@ -239,7 +244,9 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
             const academicDegreesSection = this.createAcademicDegreesSection(this.userProfile);
             const trainingSection = this.createTrainingSection(this.userProfile);
             const examinationsSection = this.createExaminationsSection(this.userProfile);
-            const scholarshipsSection = this.createScholarshipsSection(this.userProfile);
+            // Build token map for public hyperlinks (versionId -> token)
+            const tokenMap = await this.buildVersionTokenMap(this.userProfile?.seminars_training || []);
+            const scholarshipsSection = this.createScholarshipsSection(this.userProfile, tokenMap);
             const shortCoursesSection = this.createShortCoursesSection(this.userProfile);
             const honorsSection = this.createHonorsSection(this.userProfile);
             const organizationsSection = this.createOrganizationsSection(this.userProfile);
@@ -1127,12 +1134,26 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
             size: 22, // 11pt
           }),
           new TextRun({ text: "\t\t\t\t" }),
-          new TextRun({
-            text: profileData.undergraduate_degree || '_____________________________',
-            font: 'Calibri',
-            size: 22, // 11pt
-            bold: true,
-          })
+          profileData.undergraduate_degree_hyperlink
+            ? new ExternalHyperlink({
+                children: [
+                  new TextRun({
+                    text: profileData.undergraduate_degree || '_____________________________',
+                    font: 'Calibri',
+                    size: 22, // 11pt
+                    bold: true,
+                    color: '0563C1',
+                    underline: {},
+                  }),
+                ],
+                link: profileData.undergraduate_degree_hyperlink,
+              })
+            : new TextRun({
+                text: profileData.undergraduate_degree || '_____________________________',
+                font: 'Calibri',
+                size: 22, // 11pt
+                bold: true,
+              })
         ],
         spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
         alignment: AlignmentType.JUSTIFIED,
@@ -1197,12 +1218,26 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
         children: [
           new TextRun({ text: 'i. Degree :', bold: false, font: 'Calibri', size: 22 }),
           new TextRun({ text: "\t\t\t\t" }),
-          new TextRun({
-            text: profileData.graduate_degree || '_____________________________',
-            font: 'Calibri',
-            size: 22,
-            bold: true,
-          })
+          profileData.graduate_degree_hyperlink
+            ? new ExternalHyperlink({
+                children: [
+                  new TextRun({
+                    text: profileData.graduate_degree || '_____________________________',
+                    font: 'Calibri',
+                    size: 22,
+                    bold: true,
+                    color: '0563C1',
+                    underline: {},
+                  }),
+                ],
+                link: profileData.graduate_degree_hyperlink,
+              })
+            : new TextRun({
+                text: profileData.graduate_degree || '_____________________________',
+                font: 'Calibri',
+                size: 22,
+                bold: true,
+              })
         ],
         spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
         alignment: AlignmentType.JUSTIFIED,
@@ -1235,6 +1270,90 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
           new TextRun({ text: profileData.graduate_year_graduated || '_____________________________', font: 'Calibri', size: 22, bold: true })
         ],
         spacing: { before: 0, after: 0, line: 360 },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+    );
+
+    // Add spacing after graduate section
+    sections.push(
+      new Paragraph({
+        text: '',
+        spacing: { before: 200, after: 0 },
+      }),
+    );
+
+    // Post Graduate section
+    sections.push(
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: 'c. Post Graduate Studies',
+            font: 'Calibri',
+            size: 22, // 11pt
+            bold: false,
+          }),
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.5) },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: 'i. Degree:', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t\t\t" }),
+          profileData.post_graduate_degree_hyperlink
+            ? new ExternalHyperlink({
+                children: [
+                  new TextRun({
+                    text: profileData.post_graduate_degree || '_____________________________',
+                    font: 'Calibri',
+                    size: 22,
+                    bold: true,
+                    color: '0563C1',
+                    underline: {},
+                  }),
+                ],
+                link: profileData.post_graduate_degree_hyperlink,
+              })
+            : new TextRun({
+                text: profileData.post_graduate_degree || '_____________________________',
+                font: 'Calibri',
+                size: 22,
+                bold: true,
+              })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: 'ii. Major/minor:', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t\t" }),
+          new TextRun({ text: profileData.post_graduate_major_minor || '_____________________________', font: 'Calibri', size: 22, bold: true })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: 'iii. School Attended:', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t" }),
+          new TextRun({ text: profileData.post_graduate_school || '_____________________________', font: 'Calibri', size: 22, bold: true })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { start: convertInchesToTwip(0.9) },
+      }),
+      new Paragraph({
+        children: [
+          new TextRun({ text: 'iv. Year Graduated:', bold: false, font: 'Calibri', size: 22 }),
+          new TextRun({ text: "\t\t" }),
+          new TextRun({ text: profileData.post_graduate_year_graduated || '_____________________________', font: 'Calibri', size: 22, bold: true })
+        ],
+        spacing: { before: 0, after: 0, line: 360, lineRule: 'auto' },
         alignment: AlignmentType.JUSTIFIED,
         indent: { start: convertInchesToTwip(0.9) },
       }),
@@ -1339,7 +1458,29 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
   }
 
   // Create scholarships section (includes both productive scholarships and seminars)
-  private createScholarshipsSection(profileData: any) {
+  private async buildVersionTokenMap(seminars: any[]): Promise<Record<string,string>> {
+    const map: Record<string, string> = {};
+    const versionIds = (seminars || [])
+      .map(s => s?.linkedVersionId ?? s?.linked_version_id)
+      .map(v => Array.isArray(v) ? (v[0] || '') : (v || ''))
+      .filter(v => !!v);
+    const unique = Array.from(new Set(versionIds));
+    if (unique.length === 0) return map;
+
+    try {
+      const tasks = unique.map(id => this.commonService.getDocumentToken(id).pipe(catchError(() => of({ result: '' } as any))));
+      const results = await firstValueFrom(forkJoin(tasks));
+      unique.forEach((id, idx) => {
+        const token = (results[idx] && (results[idx] as any)['result']) || '';
+        if (token) map[id] = token;
+      });
+    } catch {
+      // ignore failures; links will fallback to placeholder
+    }
+    return map;
+  }
+
+  private createScholarshipsSection(profileData: any, tokenMap?: Record<string,string>) {
     const sections = [];
 
     // Productive Scholarships
@@ -1378,7 +1519,23 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
         }),
         this.createTableFromArray(
           ['Title', 'Activity/Event', 'Sponsor', 'Venue and Date'],
-          profileData.seminars_training.map((seminar: any) => [seminar.title || '', seminar.activityEvent || seminar.activity_event || '', seminar.sponsor || '', seminar.venueDate || seminar.venue_date || '']),
+          profileData.seminars_training.map((seminar: any) => {
+            const raw = seminar?.linkedVersionId ?? seminar?.linked_version_id ?? '';
+            const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+            if (versionId) {
+              const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+              const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+              const base = '/';
+              const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+              const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+              const hyperlink = new ExternalHyperlink({
+                children: [new TextRun({ text: seminar.title || '', style: undefined, color: '0563C1', underline: {} })],
+                link: url,
+              });
+              return [hyperlink as any, seminar.activityEvent || seminar.activity_event || '', seminar.sponsor || '', seminar.venueDate || seminar.venue_date || ''];
+            }
+            return [seminar.title || '', seminar.activityEvent || seminar.activity_event || '', seminar.sponsor || '', seminar.venueDate || seminar.venue_date || ''];
+          }),
           0.5
         ),
         new Paragraph({
@@ -1546,7 +1703,7 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
   }
 
   // Create table from array data
-  private createTableFromArray(headers: string[], rows: string[][], indent?: number) {
+  private createTableFromArray(headers: string[], rows: (string | ExternalHyperlink)[][], indent?: number) {
     const headerRow = new TableRow({
       children: headers.map(h => new TableCell({
         width: { size: 100 / headers.length, type: WidthType.PERCENTAGE },
@@ -1582,17 +1739,17 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     );
 
     // If we have actual data, replace empty rows
-    const bodyRows = rows.length > 0
+    const bodyRows = rows.length > 0 
       ? rows.map(r =>
           new TableRow({
             children: r.map(cell =>
               new TableCell({
                 children: [new Paragraph({
-                  children: [new TextRun({
-                    text: cell || '',
-                    font: 'Calibri',
-                    size: 22, // 11pt
-                  })],
+                  children: [
+                    typeof cell === 'string'
+                      ? new TextRun({ text: cell || '', font: 'Calibri', size: 22 })
+                      : (cell as ExternalHyperlink),
+                  ],
                   spacing: { before: 0, after: 0 },
                 })],
                 margins: { top: 100, bottom: 100, left: 100, right: 100 },
