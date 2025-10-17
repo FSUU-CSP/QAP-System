@@ -14,7 +14,10 @@ return new class extends Migration
     public function up()
     {
         Schema::table('user_profiles', function (Blueprint $table) {
-            $table->dropColumn('degree_hyperlink_url');
+            // Check if the column exists before trying to drop it
+            if (Schema::hasColumn('user_profiles', 'degree_hyperlink_url')) {
+                $table->dropColumn('degree_hyperlink_url');
+            }
         });
     }
 

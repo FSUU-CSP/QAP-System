@@ -15,9 +15,17 @@ import { ToastrService } from 'ngx-toastr';
 import { BaseComponent } from 'src/app/base.component';
 import { ChangePasswordComponent } from '../change-password/change-password.component';
 import { UserService } from '../user.service';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { HyperlinkModalComponent } from '../../shared/hyperlink-modal/hyperlink-modal.component';
+import { CommonDialogService } from '@core/common-dialog/common-dialog.service';
+import { DocumentLibraryService } from '../../document-library/document-library.service';
+import { DocumentResource } from '@core/domain-classes/document-resource';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { DocumentVersion } from '@core/domain-classes/documentVersion';
+import { CommonService } from '@core/services/common.service';
+import { DocumentInfo } from '@core/domain-classes/document-info';
 
 // Import export libraries
 import {
@@ -62,22 +70,55 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   profilePictureUrl: SafeUrl | string = '';
   selectedProfilePicture: File = null;
   isLoading: boolean = false;
+  isLoadingScholarshipOptions: boolean = false;
   lastSavedHyperlinks = {
     undergraduate_degree_hyperlink: '',
     graduate_degree_hyperlink: '',
     post_graduate_degree_hyperlink: ''
   };
 
+  // Dropdown options for "E. Productive Scholarships" header
+  scholarshipDocOptions: Array<{
+    id: string;
+    label: string;
+    categoryName: string;
+    documentId: string;
+    url: string;
+    modifiedDate?: string | Date;
+    hostOrganizer?: string;
+    eventDates?: string;
+    venue?: string;
+  }> = [];
+  scholarshipDocDisplayOptions: Array<{
+    isHeader: boolean;
+    id?: string;
+    label?: string;
+    categoryName?: string;
+    documentId?: string;
+    url?: string;
+    modifiedDate?: string | Date;
+    hostOrganizer?: string;
+    eventDates?: string;
+    venue?: string;
+  }> = [];
+
+  private scholarshipDocMetaById: { [id: string]: { originalName: string; hostOrganizer?: string; eventDates?: string; venue?: string } } = {};
+  private processedScholarshipDocIds: Set<string> = new Set<string>();
+  selectedScholarshipDocId: string | null = null;
+
   constructor(
     private router: Router,
     private fb: UntypedFormBuilder,
     private userService: UserService,
     private toastrService: ToastrService,
+    private commonDialogService: CommonDialogService,
     private dialog: MatDialog,
     private securityService: SecurityService,
     private translationService: TranslationService,
     private http: HttpClient,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private documentLibraryService: DocumentLibraryService,
+    private commonService: CommonService
   ) {
     super();
   }
@@ -90,6 +131,9 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     setTimeout(() => {
       this.loadExtendedProfile();
     }, 100);
+
+    // Load options for the Productive Scholarships dropdown
+    this.loadScholarshipDocOptions();
   }
 
   checkUserRole() {
@@ -170,6 +214,8 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       school_year: [''],
       // Short Courses
       short_courses: this.fb.array([]),
+      // Selected scholarship-related document versions (dropdown)
+      selectedScholarshipDocs: [[]],
     });
 
     // Initialize with default rows
@@ -298,6 +344,217 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     return this.extendedUserForm.get('post_graduate_degree_hyperlink')?.value || '';
   }
 
+  // Generic delete confirmation helper for form-array rows
+  private confirmDeleteRow(
+    formArray: UntypedFormArray,
+    index: number,
+    sectionLabel: string
+  ): void {
+    this.commonDialogService
+      .confirmDialog(
+        'Delete row?',
+        `Are you sure you want to delete this ${sectionLabel} entry? This action cannot be undone.`,
+        'Delete',
+        'Cancel'
+      )
+      .subscribe((result: boolean) => {
+        if (result === true && formArray.length > 1) {
+          formArray.removeAt(index);
+        }
+      });
+  }
+
+  // Build dropdown with user's uploaded document versions grouped by category name
+  private loadScholarshipDocOptions(): void {
+    const currentUser = this.securityService.getUserDetail();
+    const currentUserId = currentUser?.user?.id;
+    if (!currentUserId) {
+      return;
+    }
+
+    this.isLoadingScholarshipOptions = true;
+    const resource = new DocumentResource();
+    resource.pageSize = 1000; // fetch as many as reasonable
+    resource.skip = 0;
+
+    this.documentLibraryService.getDocuments(resource).subscribe({
+      next: (resp) => {
+        let documents: DocumentInfo[] = [];
+        const maybeHttp = resp as HttpResponse<DocumentInfo[]>;
+        if (maybeHttp && (maybeHttp as any).body) {
+          documents = maybeHttp.body || [];
+        }
+
+        const versionRequests = documents.map((doc) =>
+          this.commonService
+            .getDocumentVersions(doc.id)
+            .pipe(catchError(() => of([] as DocumentVersion[])))
+        );
+
+        if (versionRequests.length === 0) {
+          this.scholarshipDocOptions = [];
+          this.isLoadingScholarshipOptions = false;
+          return;
+        }
+
+        forkJoin(versionRequests).subscribe({
+          next: (versionsPerDoc) => {
+            const items: Array<{
+              id: string;
+              label: string;
+              categoryName: string;
+              documentId: string;
+              url: string;
+              modifiedDate?: string | Date;
+              hostOrganizer?: string;
+              eventDates?: string;
+              venue?: string;
+            }> = [];
+
+            documents.forEach((doc, idx) => {
+              const versions = (versionsPerDoc[idx] || []) as DocumentVersion[];
+              const mine = versions.filter((v) => (v as any).createdBy === currentUserId);
+              mine.forEach((v) => {
+                items.push({
+                  id: v.id,
+                  label: v.originalName || v.url || 'File',
+                  categoryName: doc.categoryName || 'Uncategorized',
+                  documentId: doc.id,
+                  url: v.url,
+                  modifiedDate: v.modifiedDate as any,
+                  hostOrganizer: v.hostOrganizer || '',
+                  eventDates: v.eventDates || '',
+                  venue: v.venue || '',
+                });
+                this.scholarshipDocMetaById[v.id] = {
+                  originalName: v.originalName || v.url || 'File',
+                  hostOrganizer: v.hostOrganizer || '',
+                  eventDates: v.eventDates || '',
+                  venue: v.venue || '',
+                };
+              });
+            });
+
+            // Sort by category then by label
+            this.scholarshipDocOptions = items.sort((a, b) => {
+              const c = (a.categoryName || '').localeCompare(b.categoryName || '');
+              if (c !== 0) return c;
+              return (a.label || '').localeCompare(b.label || '');
+            });
+
+            // Build display list with bold category headers followed by indented items
+            const groups = this.scholarshipDocOptions.reduce((acc, cur) => {
+              const key = cur.categoryName || 'Uncategorized';
+              if (!acc[key]) acc[key] = [] as Array<{
+                id: string;
+                label: string;
+                categoryName: string;
+                documentId: string;
+                url: string;
+                modifiedDate?: string | Date;
+                hostOrganizer?: string;
+                eventDates?: string;
+                venue?: string;
+              }>;
+              acc[key].push(cur);
+              return acc;
+            }, {} as { [category: string]: Array<{
+              id: string;
+              label: string;
+              categoryName: string;
+              documentId: string;
+              url: string;
+              modifiedDate?: string | Date;
+              hostOrganizer?: string;
+              eventDates?: string;
+              venue?: string;
+            }> });
+
+            const display: Array<{
+              isHeader: boolean;
+              id?: string;
+              label?: string;
+              categoryName?: string;
+              documentId?: string;
+              url?: string;
+              modifiedDate?: string | Date;
+            }> = [];
+            Object.keys(groups)
+              .sort((a, b) => a.localeCompare(b))
+              .forEach((category) => {
+                display.push({ isHeader: true, categoryName: category });
+                groups[category]
+                  .sort((a, b) => (a.label || '').localeCompare(b.label || ''))
+                  .forEach((it) => display.push({ ...it, isHeader: false }));
+              });
+            this.scholarshipDocDisplayOptions = display;
+            this.isLoadingScholarshipOptions = false;
+          },
+          error: () => {
+            this.isLoadingScholarshipOptions = false;
+          },
+        });
+      },
+      error: () => (this.isLoadingScholarshipOptions = false),
+    });
+  }
+
+  onScholarshipDocChange(_: any) {
+    const selected: string[] = this.extendedUserForm.get('selectedScholarshipDocs')?.value || [];
+    // Add newly selected items as table rows
+    selected
+      .filter((id) => !!id && !this.processedScholarshipDocIds.has(id))
+      .forEach((id) => {
+        const meta = this.scholarshipDocMetaById[id];
+        if (meta) {
+          this.addSeminarTrainingFromMeta(meta);
+        }
+        this.processedScholarshipDocIds.add(id);
+      });
+  }
+
+  private addSeminarTrainingFromMeta(meta: { originalName: string; hostOrganizer?: string; eventDates?: string; venue?: string }) {
+    // Try to fill the first empty row if available; otherwise add a new row
+    const emptyRowIndex = this.seminarsTrainingArray.controls.findIndex((ctrl) => {
+      const g = ctrl as UntypedFormGroup;
+      return (
+        (g.get('title')?.value || '').trim() === '' &&
+        (g.get('activity_event')?.value || '').trim() === '' &&
+        (g.get('sponsor')?.value || '').trim() === '' &&
+        (g.get('venue_date')?.value || '').trim() === '' &&
+        (g.get('linkedVersionId')?.value || '').trim() === ''
+      );
+    });
+
+    const values = {
+      title: meta.originalName || '',
+      activity_event: meta.hostOrganizer || '',
+      sponsor: meta.eventDates || '',
+      venue_date: meta.venue || '',
+    };
+
+    if (emptyRowIndex >= 0) {
+      (this.seminarsTrainingArray.at(emptyRowIndex) as UntypedFormGroup).patchValue({
+        ...values,
+        linkedVersionId: this.findVersionIdByMeta(meta),
+      });
+    } else {
+      const seminarGroup = this.fb.group({
+        title: [values.title],
+        activity_event: [values.activity_event],
+        sponsor: [values.sponsor],
+        venue_date: [values.venue_date],
+        linkedVersionId: this.findVersionIdByMeta(meta),
+      });
+      this.seminarsTrainingArray.push(seminarGroup);
+    }
+  }
+
+  private findVersionIdByMeta(meta: { originalName: string; hostOrganizer?: string; eventDates?: string; venue?: string }): string {
+    const match = Object.entries(this.scholarshipDocMetaById).find(([_id, m]) => m.originalName === meta.originalName);
+    return match ? match[0] : '';
+  }
+
   // Add/remove qualification rows
   addQualificationRow() {
     const qualificationGroup = this.fb.group({
@@ -309,9 +566,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removeQualificationRow(index: number) {
-    if (this.qualificationsArray.length > 1) {
-      this.qualificationsArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.qualificationsArray, index, 'qualification');
   }
 
   // Add/remove teaching FSUU rows
@@ -326,9 +581,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removeTeachingFsuuRow(index: number) {
-    if (this.teachingFsuuArray.length > 1) {
-      this.teachingFsuuArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.teachingFsuuArray, index, 'FSUU teaching experience');
   }
 
   // Add/remove teaching outside rows
@@ -343,9 +596,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removeTeachingOutsideRow(index: number) {
-    if (this.teachingOutsideArray.length > 1) {
-      this.teachingOutsideArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.teachingOutsideArray, index, 'outside FSUU teaching experience');
   }
 
   // Add/remove professional experience rows
@@ -360,9 +611,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removeProfessionalExperienceRow(index: number) {
-    if (this.professionalExperienceArray.length > 1) {
-      this.professionalExperienceArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.professionalExperienceArray, index, 'professional experience');
   }
 
   // Add/remove examination passed rows
@@ -378,9 +627,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removeExaminationPassedRow(index: number) {
-    if (this.examinationsPassedArray.length > 1) {
-      this.examinationsPassedArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.examinationsPassedArray, index, 'examination');
   }
 
   // Add/remove productive scholarship rows
@@ -395,9 +642,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removeProductiveScholarshipRow(index: number) {
-    if (this.productiveScholarshipsArray.length > 1) {
-      this.productiveScholarshipsArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.productiveScholarshipsArray, index, 'productive scholarship');
   }
 
   // Add/remove seminar training rows
@@ -407,14 +652,13 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       activity_event: [''],
       sponsor: [''],
       venue_date: [''],
+      linkedVersionId: '',
     });
     this.seminarsTrainingArray.push(seminarGroup);
   }
 
   removeSeminarTrainingRow(index: number) {
-    if (this.seminarsTrainingArray.length > 1) {
-      this.seminarsTrainingArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.seminarsTrainingArray, index, 'seminar/training');
   }
 
   // Add/remove honor award rows
@@ -429,9 +673,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removeHonorAwardRow(index: number) {
-    if (this.honorsAwardsArray.length > 1) {
-      this.honorsAwardsArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.honorsAwardsArray, index, 'honor/award');
   }
 
   // Add/remove professional organization rows
@@ -445,9 +687,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removeProfessionalOrganizationRow(index: number) {
-    if (this.professionalOrganizationsArray.length > 1) {
-      this.professionalOrganizationsArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.professionalOrganizationsArray, index, 'professional organization');
   }
 
   // Add/remove scholarship activity rows
@@ -462,9 +702,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removeScholarshipActivityRow(index: number) {
-    if (this.scholarshipActivitiesArray.length > 1) {
-      this.scholarshipActivitiesArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.scholarshipActivitiesArray, index, 'scholarship activity');
   }
 
   // Add/remove paper presentation rows
@@ -478,9 +716,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removePaperPresentationRow(index: number) {
-    if (this.paperPresentationsArray.length > 1) {
-      this.paperPresentationsArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.paperPresentationsArray, index, 'paper presentation');
   }
 
   // Add/remove publication rows
@@ -495,9 +731,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removePublicationRow(index: number) {
-    if (this.publicationsArray.length > 1) {
-      this.publicationsArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.publicationsArray, index, 'publication');
   }
 
   // Add/remove community on campus rows
@@ -511,9 +745,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removeCommunityOnCampusRow(index: number) {
-    if (this.communityOnCampusArray.length > 1) {
-      this.communityOnCampusArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.communityOnCampusArray, index, 'on campus community involvement');
   }
 
   // Add/remove community off campus rows
@@ -529,9 +761,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removeCommunityOffCampusRow(index: number) {
-    if (this.communityOffCampusArray.length > 1) {
-      this.communityOffCampusArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.communityOffCampusArray, index, 'off campus community involvement');
   }
 
   // Add/remove subjects taught rows
@@ -548,9 +778,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removeSubjectsTaughtRow(index: number) {
-    if (this.subjectsTaughtArray.length > 1) {
-      this.subjectsTaughtArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.subjectsTaughtArray, index, 'subject taught');
   }
 
   // Add/remove short course rows
@@ -565,9 +793,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   }
 
   removeShortCourseRow(index: number) {
-    if (this.shortCoursesArray.length > 1) {
-      this.shortCoursesArray.removeAt(index);
-    }
+    this.confirmDeleteRow(this.shortCoursesArray, index, 'short course');
   }
 
   loadExtendedProfile() {
@@ -775,11 +1001,14 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (seminarsTraining.length > 0) {
             console.log('Loading seminars_training:', seminarsTraining);
             seminarsTraining.forEach((seminar: any) => {
+              const rawLinked = seminar.linkedVersionId ?? seminar.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const seminarGroup = this.fb.group({
                 title: [seminar.title || ''],
                 activity_event: [seminar.activity_event || seminar.activityEvent || ''],
                 sponsor: [seminar.sponsor || ''],
                 venue_date: [seminar.venue_date || seminar.venueDate || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.seminarsTrainingArray.push(seminarGroup);
             });

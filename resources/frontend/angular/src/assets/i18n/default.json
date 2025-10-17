@@ -343,5 +343,10 @@
   "DIDNT_RECEIVE_CODE": "Didn't receive the code?",
   "RESEND_CODE": "Resend Code",
   "SENDING": "Sending...",
-  "BACK_TO_REGISTRATION": "Back to Registration"
+  "BACK_TO_REGISTRATION": "Back to Registration",
+  "DEPARTMENT": "Department",
+  "DEPARTMENT_CODE": "Department Code",
+  "SELECT_DEPARTMENT": "Select Department",
+  "SEARCH_BY_DEPARTMENT": "Search by Department",
+  "DEPARTMENT_IS_REQUIRED": "Department is required"
 }

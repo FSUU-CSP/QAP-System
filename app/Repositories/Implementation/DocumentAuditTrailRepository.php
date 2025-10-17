@@ -115,13 +115,28 @@ class DocumentAuditTrailRepository extends BaseRepository implements DocumentAud
 
     public function saveDocumentAuditTrail($request)
     {
+        // Resolve to a valid parent document ID; accept either a document id or a version id
+        $documentId = $request->documentId;
+
+        // If the provided id is a version, map it to its parent document
+        if (!\App\Models\Documents::where('id', $documentId)->exists()) {
+            $version = \App\Models\DocumentVersions::where('id', $documentId)->first();
+            if ($version) {
+                $documentId = $version->documentId;
+            }
+        }
+
+        // If still invalid, skip creating the trail
+        if (!\App\Models\Documents::where('id', $documentId)->exists()) {
+            return null;
+        }
+
         $data = [
-            'documentId' => $request->documentId,
+            'documentId' => $documentId,
             'createdDate' =>  Carbon::now(),
             'operationName' => $request->operationName,
         ];
-        $result = DocumentAuditTrails::create($data);
-        return $result;
+        return DocumentAuditTrails::create($data);
     }
 
     public function parseEnum(string $value)

@@ -185,3 +185,10 @@
   padding: 0.5em 0.75em;
   font-size: 0.875em;
 } 
+
+/* Hover preview overlay border */
+.file-preview-overlay-container.hover-preview {
+  border: 5px solid #000000;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  border-radius: 4px;
+}

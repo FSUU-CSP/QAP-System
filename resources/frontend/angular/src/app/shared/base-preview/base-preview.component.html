@@ -1,5 +1,5 @@
 <!-- fixed-top -->
-<div class="file-preview-toolbar d-flex" [dir]="direction" [ngClass]="direction">
+<div class="file-preview-toolbar d-flex" [dir]="direction" [ngClass]="direction" *ngIf="!showFirstPageOnly">
   <span class="back-arrow">
     <i [ngClass]="direction ==='ltr'?'fas fa-arrow-left':'fas fa-arrow-right'" (click)="closeToolbar()"></i>
   </span>

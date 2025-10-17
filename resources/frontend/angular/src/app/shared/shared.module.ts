@@ -16,6 +16,7 @@ import { VideoPreviewComponent } from './video-preview/video-preview.component';
 import { DocumentMetadataModalComponent } from './document-metadata-modal/document-metadata-modal.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 import { MaterialModule } from './material.module';
 import { FeatherIconsModule } from './components/feather-icons/feather-icons.module';
@@ -42,7 +43,8 @@ import { NoPreviewAvailableComponent } from './no-preview-available/no-preview-a
     NgxExtendedPdfViewerModule,
     PipesModule,
     MatProgressSpinnerModule,
-    TranslateModule
+    TranslateModule,
+    NgSelectModule
   ],
   exports: [
     CommonModule,
@@ -60,6 +62,7 @@ import { NoPreviewAvailableComponent } from './no-preview-available/no-preview-a
     NoPreviewAvailableComponent,
     TranslateModule,
     PipesModule,
+    NgSelectModule,
   ],
 })
 export class SharedModule {}

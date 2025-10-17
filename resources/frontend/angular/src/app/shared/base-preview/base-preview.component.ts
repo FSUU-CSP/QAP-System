@@ -126,12 +126,14 @@ export class BasePreviewComponent extends BaseComponent implements OnInit {
       );
       this.type = allowTypeExtenstion ? allowTypeExtenstion.type : '';
     }
-    
-    this.getIsDownloadFlag(document);
-    this.addDocumentTrail(
-      document.isVersion ? document.id : document.documentId,
-      DocumentOperation.Read.toString()
-    );
+    // For hover previews (first page only), skip permission lookup and audit trail
+    if (!this.showFirstPageOnly) {
+      this.getIsDownloadFlag(document);
+      this.addDocumentTrail(
+        document.isVersion ? document.id : document.documentId,
+        DocumentOperation.Read.toString()
+      );
+    }
   }
 
   addDocumentTrail(documentId: string, operation: string) {
@@ -142,14 +144,17 @@ export class BasePreviewComponent extends BaseComponent implements OnInit {
 
     this.sub$.sink = this.commonService
       .addDocumentAuditTrail(objDocumentAuditTrail)
-      // eslint-disable-next-line @typescript-eslint/no-empty-function
-      .subscribe(() => {});
+      // Swallow audit trail errors to avoid disrupting preview UX
+      .subscribe(
+        () => {},
+        () => {}
+      );
   }
 
   getIsDownloadFlag(document: DocumentView) {
     this.sub$.sink = this.commonService
       .isDownloadFlag(
-        this.data.isVersion ? document.id : document.documentId,
+        document.documentId,
         this.data.isFromPreview
       )
       .subscribe((c) => {
@@ -159,14 +164,14 @@ export class BasePreviewComponent extends BaseComponent implements OnInit {
 
   downloadDocument(documentView: DocumentView) {
     this.sub$.sink = this.commonService
-      .downloadDocument(this.currentDoc.documentId, documentView.isVersion, false) // Don't use cache for actual downloads
+      // For preview downloads: use the correct identifier based on isVersion
+      .downloadDocument(documentView.isVersion ? documentView.id : this.currentDoc.documentId, documentView.isVersion, false)
       .subscribe(
         (event) => {
           if (event.type === HttpEventType.Response) {
             this.addDocumentTrail(
-              documentView.isVersion
-                ? documentView.id
-                : documentView.documentId,
+              // Always log against the parent document to satisfy FK
+              this.currentDoc.documentId,
               DocumentOperation.Download.toString()
             );
             this.downloadFile(event, documentView);

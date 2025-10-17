@@ -471,7 +471,19 @@
                 </thead>
                 <tbody>
                   <tr *ngFor="let seminar of userProfile.seminars_training">
-                    <td>{{seminar.title || 'N/A'}}</td>
+                    <td>
+                      <span
+                        [class.preview-link]="seminar.linkedVersionId"
+                        [attr.tabindex]="seminar.linkedVersionId ? 0 : null"
+                        (click)="seminar.linkedVersionId && openVersionPreview(seminar.linkedVersionId)"
+                        (mouseenter)="onTitleMouseEnter(seminar, $event)"
+                        (mousemove)="onTitleMouseMove(seminar, $event)"
+                        (mouseleave)="onTitleMouseLeave()"
+                        [attr.title]="null"
+                      >
+                        {{seminar.title || 'N/A'}}
+                      </span>
+                    </td>
                     <td>{{seminar.activityEvent || seminar.activity_event || 'N/A'}}</td>
                     <td>{{seminar.sponsor || 'N/A'}}</td>
                     <td>{{seminar.venueDate || seminar.venue_date || 'N/A'}}</td>

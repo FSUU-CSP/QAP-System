@@ -627,15 +627,39 @@
           <form [formGroup]="extendedUserForm">
             <!-- Seminars and Training subsection -->
             <div class="teaching-section">
-              <h4 class="subsection-title">SEMINARS AND TRAININGS ATTENDED (2019-2026)</h4>
+              <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <h4 class="subsection-title m-0">SEMINARS AND TRAININGS ATTENDED (2019-2026)</h4>
+                <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
+                  <ng-select
+                    [multiple]="true"
+                    [searchable]="true"
+                    [clearable]="true"
+                    [loading]="isLoadingScholarshipOptions"
+                    placeholder="Select uploaded document versions to link..."
+                    formControlName="selectedScholarshipDocs"
+                    (change)="onScholarshipDocChange($event)">
+                    <ng-container *ngFor="let item of scholarshipDocDisplayOptions">
+                      <ng-option *ngIf="!item.isHeader" [value]="item.id">
+                        <div class="d-flex flex-column ms-3">
+                          <span class="fw-semibold">{{ item.label }}</span>
+                          <small class="text-muted">{{ item.categoryName }}</small>
+                        </div>
+                      </ng-option>
+                      <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
+                        <div class="fw-bold">{{ item.categoryName }}</div>
+                      </ng-option>
+                    </ng-container>
+                  </ng-select>
+                </div>
+              </div>
               <div class="table-responsive">
                 <table class="table table-bordered">
                   <thead>
                     <tr>
-                      <th>Title</th>
-                      <th>Activity/Event</th>
-                      <th>Sponsor</th>
-                      <th>Venue and Date</th>
+                      <th>Title of Seminar/Training/Workshop</th>
+                      <th>Host/Organizer</th>
+                      <th>Date/s</th>
+                      <th>Venue</th>
                       <th width="80">Action</th>
                     </tr>
                   </thead>

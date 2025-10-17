@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ElementRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { User } from '@core/domain-classes/user';
 import { UserProfile } from '@core/domain-classes/user-profile';
@@ -9,6 +10,8 @@ import { BaseComponent } from 'src/app/base.component';
 import { UserService } from '../user.service';
 import { CommonDialogService } from '@core/common-dialog/common-dialog.service';
 import { HttpClient } from '@angular/common/http';
+import { OverlayPanel } from '@shared/overlay-panel/overlay-panel.service';
+import { BasePreviewComponent } from '@shared/base-preview/base-preview.component';
 
 // Import export libraries
 import {
@@ -58,7 +61,8 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     private toastrService: ToastrService,
     private translationService: TranslationService,
     private commonDialogService: CommonDialogService,
-    private http: HttpClient
+    private http: HttpClient,
+    private overlay: OverlayPanel
   ) {
     super();
   }
@@ -172,6 +176,15 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
 
                 console.log('Mapped profile data:', mappedProfileData);
                 this.userProfile = mappedProfileData as UserProfile;
+
+                // Normalize legacy rows so hover and click preview work after reload
+                if (Array.isArray((this.userProfile as any).seminars_training)) {
+                  (this.userProfile as any).seminars_training = (this.userProfile as any).seminars_training.map((row: any) => {
+                    const raw = row?.linkedVersionId ?? row?.linked_version_id ?? '';
+                    const normalized = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+                    return { ...row, linkedVersionId: normalized };
+                  });
+                }
               } else {
                 console.warn('No profile data found in response');
                 this.userProfile = {} as UserProfile;
@@ -1842,5 +1855,137 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  }
+  openVersionPreview(versionId: string) {
+    if (!versionId) { return; }
+    // Close hover preview if open
+    if (this.hoverOverlayRef) {
+      try { this.hoverOverlayRef.close(); } catch {}
+      this.hoverOverlayRef = null;
+    }
+    this.overlay.open(BasePreviewComponent, {
+      position: 'center',
+      origin: 'global',
+      data: {
+        id: versionId,
+        isVersion: true,
+        isFromPreview: true,
+        documentId: versionId,
+        name: 'Preview',
+        extension: 'pdf'
+      },
+      panelClass: ['file-preview-overlay-container', 'white-background']
+    });
+  }
+
+  // Hover preview (small first-page box near cursor)
+  private hoverOverlayRef: any = null;
+  private hoverTimer: any = null;
+  private lastMouseEvent: MouseEvent | null = null;
+  private hoveredVersionId: string | null = null;
+  private hoverCloseTimer: any = null;
+  private overlayEnterHandler = () => this.cancelHoverClose();
+  private overlayLeaveHandler = () => this.queueHoverClose();
+
+  onTitleMouseEnter(seminar: any, $event: MouseEvent) {
+    const raw = seminar?.linkedVersionId ?? seminar?.linked_version_id;
+    const versionId = Array.isArray(raw) ? (raw[0] || '') : raw;
+    if (!versionId) { return; }
+    this.lastMouseEvent = $event;
+    clearTimeout(this.hoverTimer);
+    this.hoverTimer = setTimeout(() => {
+      // If the same version is already open, just reposition
+      if (this.hoverOverlayRef && this.hoveredVersionId === versionId) {
+        this.onTitleMouseMove(seminar, $event);
+        return;
+      }
+
+      // Build a tiny preview anchored globally near cursor
+      const x = Math.max(10, Math.min(window.innerWidth - 360, $event.clientX + 16));
+      const y = Math.max(10, Math.min(window.innerHeight - 260, $event.clientY + 16));
+
+      // Close any existing hover overlay first
+      if (this.hoverOverlayRef) {
+        this.hoverOverlayRef.close();
+        this.hoverOverlayRef = null;
+      }
+
+      this.hoverOverlayRef = this.overlay.open(BasePreviewComponent, {
+        origin: 'global',
+        position: { left: `${x}px`, top: `${y}px` },
+        hasBackdrop: false,
+        closeOnBackdropClick: false,
+        panelClass: ['file-preview-overlay-container', 'hover-preview', 'white-background'],
+        width: '360px',
+        height: '240px',
+        data: {
+          id: versionId,
+          isVersion: true,
+          isFromPreview: true,
+          documentId: versionId,
+          name: seminar.title || 'Preview',
+          extension: 'pdf',
+          showFirstPageOnly: true
+        }
+      });
+      this.hoveredVersionId = versionId;
+
+      // Keep hover stable when cursor moves into the overlay
+      try {
+        const panelEl = this.hoverOverlayRef.getPanelEl();
+        if (panelEl) {
+          panelEl.addEventListener('mouseenter', this.overlayEnterHandler);
+          panelEl.addEventListener('mouseleave', this.overlayLeaveHandler);
+        }
+      } catch { /* ignore */ }
+    }, 300);
+  }
+
+  onTitleMouseMove(seminar: any, $event: MouseEvent) {
+    if (!this.hoverOverlayRef) { return; }
+    this.lastMouseEvent = $event;
+    const x = Math.max(10, Math.min(window.innerWidth - 360, $event.clientX + 16));
+    const y = Math.max(10, Math.min(window.innerHeight - 260, $event.clientY + 16));
+    try {
+      const el = this.hoverOverlayRef.getPanelEl();
+      if (el) {
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+      }
+    } catch { /* ignore */ }
+  }
+
+  onTitleMouseLeave($event?: MouseEvent) {
+    // Delay close; cancel if user moves into hover overlay
+    this.queueHoverClose();
+  }
+
+  private queueHoverClose() {
+    clearTimeout(this.hoverTimer);
+    clearTimeout(this.hoverCloseTimer);
+    this.hoverCloseTimer = setTimeout(() => this.closeHover(), 200);
+  }
+
+  private cancelHoverClose() {
+    clearTimeout(this.hoverCloseTimer);
+  }
+
+  private closeHover() {
+    clearTimeout(this.hoverTimer);
+    this.hoverTimer = null;
+    clearTimeout(this.hoverCloseTimer);
+    this.hoverCloseTimer = null;
+    if (this.hoverOverlayRef) {
+      try {
+        const panelEl = this.hoverOverlayRef.getPanelEl();
+        if (panelEl) {
+          panelEl.removeEventListener('mouseenter', this.overlayEnterHandler);
+          panelEl.removeEventListener('mouseleave', this.overlayLeaveHandler);
+        }
+      } catch { /* ignore */ }
+      this.hoverOverlayRef.close();
+      this.hoverOverlayRef = null;
+    }
+    this.hoveredVersionId = null;
   }
 } 

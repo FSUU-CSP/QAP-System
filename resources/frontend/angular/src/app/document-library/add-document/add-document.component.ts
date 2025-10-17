@@ -290,32 +290,34 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
     const selectedRoles: Role[] =
       this.documentForm.get('selectedRoles').value ?? [];
     if (selectedRoles?.length > 0) {
+      const roleFormGroup = this.rolePermissionFormGroup;
       document.documentRolePermissions = selectedRoles.map((role) => {
-        return Object.assign(
-          {},
-          {
-            id: '',
-            documentId: '',
-            roleId: role.id,
-          },
-          this.rolePermissionFormGroup.value
-        );
+        return {
+          id: '',
+          documentId: '',
+          roleId: role.id,
+          isTimeBound: roleFormGroup.get('isTimeBound').value,
+          startDate: roleFormGroup.get('startDate').value,
+          endDate: roleFormGroup.get('endDate').value,
+          isAllowDownload: roleFormGroup.get('isAllowDownload').value,
+        };
       });
     }
 
     const selectedUsers: User[] = this.documentForm.get('selectedUsers').value ?? [];
     const allUsers: User[] = [...selectedUsers, ...deptUsers];
     if (allUsers.length > 0) {
+      const userFormGroup = this.userPermissionFormGroup;
       document.documentUserPermissions = allUsers.map((user) => {
-        return Object.assign(
-          {},
-          {
-            id: '',
-            documentId: '',
-            userId: user.id,
-          },
-          this.userPermissionFormGroup.value
-        );
+        return {
+          id: '',
+          documentId: '',
+          userId: user.id,
+          isTimeBound: userFormGroup.get('isTimeBound').value,
+          startDate: userFormGroup.get('startDate').value,
+          endDate: userFormGroup.get('endDate').value,
+          isAllowDownload: userFormGroup.get('isAllowDownload').value,
+        };
       });
     }
 
@@ -323,16 +325,17 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
     const selectedDepartments: Department[] =
       this.documentForm.get('selectedDepartments').value ?? [];
     if (selectedDepartments.length > 0) {
+      const deptFormGroup = this.departmentPermissionFormGroup;
       document.documentDepartmentPermissions = selectedDepartments.map((dep) => {
-        return Object.assign(
-          {},
-          {
-            id: '',
-            documentId: '',
-            departmentId: dep.id,
-          },
-          this.departmentPermissionFormGroup.value
-        );
+        return {
+          id: '',
+          documentId: '',
+          departmentId: dep.id,
+          isTimeBound: deptFormGroup.get('isTimeBound').value,
+          startDate: deptFormGroup.get('startDate').value,
+          endDate: deptFormGroup.get('endDate').value,
+          isAllowDownload: deptFormGroup.get('isAllowDownload').value,
+        };
       });
     }
     return document;
@@ -378,6 +381,11 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
       this.rolePermissionFormGroup.get('startDate').updateValueAndValidity();
       this.rolePermissionFormGroup.get('endDate').clearValidators();
       this.rolePermissionFormGroup.get('endDate').updateValueAndValidity();
+      // Clear the date values when unchecked
+      this.rolePermissionFormGroup.patchValue({
+        startDate: null,
+        endDate: null
+      });
     }
   }
 
@@ -394,6 +402,11 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
       this.userPermissionFormGroup.get('startDate').updateValueAndValidity();
       this.userPermissionFormGroup.get('endDate').clearValidators();
       this.userPermissionFormGroup.get('endDate').updateValueAndValidity();
+      // Clear the date values when unchecked
+      this.userPermissionFormGroup.patchValue({
+        startDate: null,
+        endDate: null
+      });
     }
   }
 
@@ -410,6 +423,11 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
       this.departmentPermissionFormGroup.get('startDate').updateValueAndValidity();
       this.departmentPermissionFormGroup.get('endDate').clearValidators();
       this.departmentPermissionFormGroup.get('endDate').updateValueAndValidity();
+      // Clear the date values when unchecked
+      this.departmentPermissionFormGroup.patchValue({
+        startDate: null,
+        endDate: null
+      });
     }
   }
 }
