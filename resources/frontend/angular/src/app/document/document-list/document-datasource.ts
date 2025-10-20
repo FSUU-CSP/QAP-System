@@ -30,6 +30,21 @@ export class DocumentDataSource implements DataSource<DocumentInfo> {
     this._data = v;
   }
 
+  // Optional client-side filter (e.g., by department-created users)
+  private clientFilter?: (doc: DocumentInfo) => boolean;
+
+  public setClientFilter(filter?: (doc: DocumentInfo) => boolean) {
+    this.clientFilter = filter;
+    this.applyClientFilter();
+  }
+
+  private applyClientFilter() {
+    const source = this._data || [];
+    const out = this.clientFilter ? source.filter(this.clientFilter) : source;
+    this._count = out.length;
+    this.documentsSubject.next(out);
+  }
+
   constructor(private documentService: DocumentService) {}
 
   connect(collectionViewer: CollectionViewer): Observable<DocumentInfo[]> {
@@ -63,8 +78,7 @@ export class DocumentDataSource implements DataSource<DocumentInfo> {
           // Check upload own version permissions for each document
           // No permission check needed - upload own version is always available
           
-          this._count = this._data.length;
-          this.documentsSubject.next(this._data);
+          this.applyClientFilter();
         } else {
           // Handle null response
           this._data = [];

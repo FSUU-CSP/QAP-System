@@ -131,6 +131,29 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                 ->orWhere('categories.parentId', $attributes->categoryId);
         }
 
+        // Server-side department filter: include documents if
+        // - Creator belongs to the selected department OR
+        // - Any department permission for the document matches the selected department
+        if (!empty($attributes->departmentId)) {
+            $deptId = $attributes->departmentId;
+            $query = $query->where(function ($q) use ($deptId) {
+                $q->where('users.departmentId', '=', $deptId)
+                  ->orWhereExists(function ($sub) use ($deptId) {
+                      $sub->select(DB::raw(1))
+                          ->from('documentDepartmentPermissions')
+                          ->whereRaw('documentDepartmentPermissions.documentId = documents.id')
+                          ->where('documentDepartmentPermissions.departmentId', '=', $deptId);
+                  })
+                  ->orWhereExists(function ($sub) use ($deptId) {
+                      $sub->select(DB::raw(1))
+                          ->from('documentVersions')
+                          ->join('users as dv_users', 'documentVersions.createdBy', '=', 'dv_users.id')
+                          ->whereRaw('documentVersions.documentId = documents.id')
+                          ->where('dv_users.departmentId', '=', $deptId);
+                  });
+            });
+        }
+
         if ($attributes->name) {
             $query = $query->where('documents.name', 'like', '%' . $attributes->name . '%')
                 ->orWhere('documents.description',  'like', '%' . $attributes->name . '%');
@@ -227,6 +250,26 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
         if ($attributes->categoryId) {
             $query = $query->where('categoryId', $attributes->categoryId)
                 ->orWhere('categories.parentId', $attributes->categoryId);
+        }
+
+        if (!empty($attributes->departmentId)) {
+            $deptId = $attributes->departmentId;
+            $query = $query->where(function ($q) use ($deptId) {
+                $q->where('users.departmentId', '=', $deptId)
+                  ->orWhereExists(function ($sub) use ($deptId) {
+                      $sub->select(DB::raw(1))
+                          ->from('documentDepartmentPermissions')
+                          ->whereRaw('documentDepartmentPermissions.documentId = documents.id')
+                          ->where('documentDepartmentPermissions.departmentId', '=', $deptId);
+                  })
+                  ->orWhereExists(function ($sub) use ($deptId) {
+                      $sub->select(DB::raw(1))
+                          ->from('documentVersions')
+                          ->join('users as dv_users', 'documentVersions.createdBy', '=', 'dv_users.id')
+                          ->whereRaw('documentVersions.documentId = documents.id')
+                          ->where('dv_users.departmentId', '=', $deptId);
+                  });
+            });
         }
 
         if ($attributes->name) {

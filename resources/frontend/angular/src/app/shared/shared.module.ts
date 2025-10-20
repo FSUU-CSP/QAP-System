@@ -57,6 +57,7 @@ import { NoPreviewAvailableComponent } from './no-preview-available/no-preview-a
     OverlayModule,
     ImagePreviewComponent,
     BasePreviewComponent,
+    DocumentMetadataModalComponent,
     AudioPreviewComponent,
     VideoPreviewComponent,
     NoPreviewAvailableComponent,

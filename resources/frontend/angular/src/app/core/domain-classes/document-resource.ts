@@ -8,4 +8,5 @@ export class DocumentResource extends ResourceParameter {
   createDate?: string;
   deletedDate?: string;
   deletedBy?: string= '';
+  departmentId?: string = '';
 }

@@ -3,6 +3,8 @@ import { DocumentView } from '@core/domain-classes/document-view';
 import { DocumentVersion } from '@core/domain-classes/documentVersion';
 import { CommonService } from '@core/services/common.service';
 import { DocumentDownloadService } from '@core/services/document-download.service';
+import { OverlayPanel } from '@shared/overlay-panel/overlay-panel.service';
+import { BasePreviewComponent } from '@shared/base-preview/base-preview.component';
 import { BaseComponent } from 'src/app/base.component';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HttpEventType } from '@angular/common/http';
@@ -19,6 +21,8 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
   @Input() document: DocumentView;
   @Input() documents?: DocumentView[]; // For bulk preview mode
   @Input() isBulkMode = false; // Flag to indicate bulk mode
+  @Input() hideHeader = false; // Hide internal header when page provides its own
+  @Input() allowedCreatorUserIds?: string[] | null; // Optional filter for creator user IDs
 
   documentVersions: DocumentVersion[] = [];
   allDocumentVersions: { document: DocumentView; versions: DocumentVersion[] }[] = [];
@@ -28,6 +32,8 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
   previewUrl: SafeResourceUrl | null = null;
   isPreviewLoading = false;
   private hoverTimeout: any;
+  private singleLoadToken = 0;
+  private bulkLoadToken = 0;
 
   constructor(
     private commonService: CommonService,
@@ -35,6 +41,7 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
     private sanitizer: DomSanitizer,
     private toastrService: ToastrService,
     private translationService: TranslationService,
+    private overlay: OverlayPanel,
     @Optional() @Inject(MAT_DIALOG_DATA) private dialogData?: any
   ) {
     super();
@@ -66,6 +73,15 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
       this.loadBulkDocumentVersions();
     }
 
+    // Re-apply filtering if allowedCreatorUserIds changes
+    if (changes['allowedCreatorUserIds']) {
+      if (this.isBulkMode && (this.documents && this.documents.length)) {
+        this.loadBulkDocumentVersions();
+      } else if (!this.isBulkMode && this.document) {
+        this.loadDocumentVersions();
+      }
+    }
+
     // Also check if we have data from dialog injection and should initialize
     if (!changes['document'] && !changes['documents'] && this.dialogData && !this.document) {
       // Initialize from dialog data if @Input document is not set
@@ -84,17 +100,25 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
     if (!this.document?.documentId) return;
 
     this.isLoading = true;
+    const token = ++this.singleLoadToken;
     this.sub$.sink = this.commonService.getDocumentVersions(this.document.documentId).subscribe(
       (versions: DocumentVersion[]) => {
+        if (token !== this.singleLoadToken) return; // stale load
         this.isLoading = false;
         console.log('All document versions received:', versions);
-        // Filter out the parent/current version, keep only submitted versions
-        this.documentVersions = versions.filter(v => !v.isCurrentVersion);
+        // Filter out the parent/current version; optionally filter by allowed creator IDs
+        let submitted = versions.filter(v => !v.isCurrentVersion);
+        if (this.allowedCreatorUserIds && this.allowedCreatorUserIds.length > 0) {
+          const allowed = new Set(this.allowedCreatorUserIds);
+          submitted = submitted.filter(v => !!v.createdBy && allowed.has(v.createdBy as string));
+        }
+        this.documentVersions = submitted;
         console.log('Filtered document versions (submissions only):', this.documentVersions);
         this.groupDocumentsByUser();
         console.log('Grouped versions:', this.groupedDocumentVersions);
       },
       (error) => {
+        if (token !== this.singleLoadToken) return; // stale load
         this.isLoading = false;
         console.error('Error loading document versions:', error);
         this.toastrService.error('Failed to load document submissions');
@@ -107,27 +131,175 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
 
     this.isLoading = true;
     this.allDocumentVersions = [];
+    const token = ++this.bulkLoadToken;
 
-    // Load versions for all documents in bulk mode
-    const versionPromises = this.documents.map(document => {
-      return this.commonService.getDocumentVersions(document.documentId).toPromise()
-        .then((versions: DocumentVersion[]) => {
-          const submittedVersions = versions.filter(v => !v.isCurrentVersion);
-          return { document, versions: submittedVersions };
-        })
-        .catch(error => {
-          console.error(`Error loading versions for document ${document.name}:`, error);
-          return { document, versions: [] };
-        });
-    });
+    // Limit concurrency to reduce rate-limiting on the API
+    const loadWithLimit = async (concurrency = 3) => {
+      const docs = [...this.documents!];
+      const results: { document: DocumentView; versions: DocumentVersion[] }[] = [];
+      let index = 0;
 
-    Promise.all(versionPromises).then(results => {
+      const worker = async () => {
+        while (true) {
+          const currentIndex = index++;
+          const document = docs[currentIndex];
+          if (!document) break;
+          try {
+            const versions = await this.commonService.getDocumentVersions(document.documentId).toPromise();
+            let submittedVersions = (versions || []).filter(v => !v.isCurrentVersion);
+            if (this.allowedCreatorUserIds && this.allowedCreatorUserIds.length > 0) {
+              const allowed = new Set(this.allowedCreatorUserIds);
+              submittedVersions = submittedVersions.filter(v => !!v.createdBy && allowed.has(v.createdBy as string));
+            }
+            results.push({ document, versions: submittedVersions });
+          } catch (error) {
+            console.error(`Error loading versions for document ${document.name}:`, error);
+            results.push({ document, versions: [] });
+          }
+        }
+      };
+
+      const workers = Array.from({ length: Math.min(concurrency, docs.length) }, () => worker());
+      await Promise.all(workers);
+      return results;
+    };
+
+    loadWithLimit(3).then(results => {
+      if (token !== this.bulkLoadToken) return; // stale load
       this.isLoading = false;
       this.allDocumentVersions = results.filter(result => result.versions.length > 0);
       this.groupBulkDocumentsByUser();
       console.log('Bulk document versions loaded:', this.allDocumentVersions);
       console.log('Grouped bulk versions:', this.groupedDocumentVersions);
     });
+  }
+
+  // ===== Overlay-based preview behavior (match View Profile) =====
+  private hoverOverlayRef: any = null;
+  private hoverTimer: any = null;
+  private hoverCloseTimer: any = null;
+  private hoveredVersionId: string | null = null;
+  private overlayEnterHandler = () => this.cancelHoverClose();
+  private overlayLeaveHandler = () => this.queueHoverClose();
+
+  onVersionClick(version: DocumentVersion, $event?: MouseEvent) {
+    if ($event) { $event.preventDefault(); }
+    if (!version?.id) { return; }
+    // Close hover overlay if open
+    if (this.hoverOverlayRef) {
+      try { this.hoverOverlayRef.close(); } catch {}
+      this.hoverOverlayRef = null;
+    }
+    this.overlay.open(BasePreviewComponent, {
+      position: 'center',
+      origin: 'global',
+      data: {
+        id: version.id,
+        isVersion: true,
+        isFromPreview: true,
+        documentId: version.id,
+        name: this.getDisplayName(version) || 'Preview',
+        extension: 'pdf'
+      },
+      panelClass: ['file-preview-overlay-container', 'white-background']
+    });
+  }
+
+  onVersionMouseEnter(version: DocumentVersion, $event: MouseEvent) {
+    if (!version?.id) { return; }
+    clearTimeout(this.hoverTimer);
+    this.hoverTimer = setTimeout(() => {
+      // If the same version is already open, just reposition
+      if (this.hoverOverlayRef && this.hoveredVersionId === version.id) {
+        this.onVersionMouseMove(version, $event);
+        return;
+      }
+
+      // Compute constrained position near cursor
+      const x = Math.max(10, Math.min(window.innerWidth - 360, $event.clientX + 16));
+      const y = Math.max(10, Math.min(window.innerHeight - 260, $event.clientY + 16));
+
+      // Close existing hover overlay first
+      if (this.hoverOverlayRef) {
+        try { this.hoverOverlayRef.close(); } catch {}
+        this.hoverOverlayRef = null;
+      }
+
+      this.hoverOverlayRef = this.overlay.open(BasePreviewComponent, {
+        origin: 'global',
+        position: { left: `${x}px`, top: `${y}px` },
+        hasBackdrop: false,
+        closeOnBackdropClick: false,
+        panelClass: ['file-preview-overlay-container', 'hover-preview', 'white-background'],
+        width: '360px',
+        height: '240px',
+        data: {
+          id: version.id,
+          isVersion: true,
+          isFromPreview: true,
+          documentId: version.id,
+          name: this.getDisplayName(version) || 'Preview',
+          extension: 'pdf',
+          showFirstPageOnly: true
+        }
+      });
+      this.hoveredVersionId = version.id;
+
+      // Keep hover stable when cursor moves into the overlay
+      try {
+        const panelEl = this.hoverOverlayRef.getPanelEl();
+        if (panelEl) {
+          panelEl.addEventListener('mouseenter', this.overlayEnterHandler);
+          panelEl.addEventListener('mouseleave', this.overlayLeaveHandler);
+        }
+      } catch { /* ignore */ }
+    }, 250);
+  }
+
+  onVersionMouseMove(version: DocumentVersion, $event: MouseEvent) {
+    if (!this.hoverOverlayRef) { return; }
+    const x = Math.max(10, Math.min(window.innerWidth - 360, $event.clientX + 16));
+    const y = Math.max(10, Math.min(window.innerHeight - 260, $event.clientY + 16));
+    try {
+      const el = this.hoverOverlayRef.getPanelEl();
+      if (el) {
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+      }
+    } catch { /* ignore */ }
+  }
+
+  onVersionMouseLeave() {
+    this.queueHoverClose();
+  }
+
+  private queueHoverClose() {
+    clearTimeout(this.hoverTimer);
+    clearTimeout(this.hoverCloseTimer);
+    this.hoverCloseTimer = setTimeout(() => this.closeHover(), 200);
+  }
+
+  private cancelHoverClose() {
+    clearTimeout(this.hoverCloseTimer);
+  }
+
+  private closeHover() {
+    clearTimeout(this.hoverTimer);
+    this.hoverTimer = null;
+    clearTimeout(this.hoverCloseTimer);
+    this.hoverCloseTimer = null;
+    if (this.hoverOverlayRef) {
+      try {
+        const panelEl = this.hoverOverlayRef.getPanelEl();
+        if (panelEl) {
+          panelEl.removeEventListener('mouseenter', this.overlayEnterHandler);
+          panelEl.removeEventListener('mouseleave', this.overlayLeaveHandler);
+        }
+      } catch { /* ignore */ }
+      try { this.hoverOverlayRef.close(); } catch {}
+      this.hoverOverlayRef = null;
+    }
+    this.hoveredVersionId = null;
   }
 
   groupDocumentsByUser() {

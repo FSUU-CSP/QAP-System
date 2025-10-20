@@ -4,11 +4,18 @@ import { AuthGuard } from '@core/security/auth.guard';
 import { DocumentListComponent } from './document-list/document-list.component';
 import { DocumentManageResolver } from './document-manage/document-manage-resolver';
 import { DocumentManageComponent } from './document-manage/document-manage.component';
+import { DocumentSubmissionsComponent } from './document-submissions/document-submissions.component';
 
 const routes: Routes = [
   {
     path: '',
     component: DocumentListComponent,
+    data: { claimType: 'ALL_DOCUMENTS_VIEW_DOCUMENTS' },
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'submissions',
+    component: DocumentSubmissionsComponent,
     data: { claimType: 'ALL_DOCUMENTS_VIEW_DOCUMENTS' },
     canActivate: [AuthGuard],
   },

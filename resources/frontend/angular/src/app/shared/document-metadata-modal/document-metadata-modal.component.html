@@ -1,5 +1,5 @@
 <div class="document-metadata-modal">
-  <div class="modal-header">
+  <div class="modal-header" *ngIf="!hideHeader">
     <h2 class="modal-title">{{modalTitle}}</h2>
     <div class="bulk-indicator" *ngIf="isBulkMode">
       <span class="badge badge-info">Bulk Preview Mode</span>
@@ -31,9 +31,10 @@
                 [class.last-document]="docIndex === group.documents.length - 1">
               <td class="file-cell">
                 <a href="#"
-                   (click)="downloadDocument(version); $event.preventDefault()"
-                   (mouseenter)="onVersionHover(version)"
-                   (mouseleave)="onVersionLeave()"
+                   (click)="onVersionClick(version, $event)"
+                   (mouseenter)="onVersionMouseEnter(version, $event)"
+                   (mousemove)="onVersionMouseMove(version, $event)"
+                   (mouseleave)="onVersionMouseLeave()"
                    class="file-link">
                   {{getDisplayName(version)}}
                 </a>
@@ -47,58 +48,7 @@
       </table>
     </div>
 
-    <!-- Hover Preview Box -->
-    <div class="preview-box" 
-         *ngIf="hoveredVersion" 
-         [class.show]="hoveredVersion"
-         (mouseenter)="onVersionHover(hoveredVersion)"
-         (mouseleave)="onVersionLeave()">
-      <div class="preview-header">
-        <h4>{{getDisplayName(hoveredVersion)}}</h4>
-        <button class="close-preview" (click)="onVersionLeave()">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-      <div class="preview-content">
-        <!-- Loading State -->
-        <div *ngIf="isPreviewLoading" class="loading-preview">
-          <i class="fas fa-spinner fa-spin"></i>
-          <p>Loading preview...</p>
-        </div>
-        
-        <!-- Preview Content -->
-        <div *ngIf="!isPreviewLoading && previewUrl" class="preview-container">
-          <!-- Image Preview -->
-          <img *ngIf="hoveredVersion && isImageFile(hoveredVersion)" 
-               [src]="previewUrl" 
-               class="preview-image"
-               alt="Document preview">
-          
-          <!-- PDF Preview -->
-          <iframe *ngIf="hoveredVersion && isPdfFile(hoveredVersion)"
-                  [src]="previewUrl" 
-                  width="100%" 
-                  height="400px"
-                  frameborder="0">
-          </iframe>
-          
-          <!-- Other file types -->
-          <div *ngIf="hoveredVersion && !isImageFile(hoveredVersion) && !isPdfFile(hoveredVersion)" 
-               class="no-preview-message">
-            <i class="fas fa-file-alt"></i>
-            <p>Preview not available for this file type</p>
-            <p>{{getDisplayName(hoveredVersion)}}</p>
-          </div>
-        </div>
-        
-        <!-- No Preview State -->
-        <div *ngIf="!isPreviewLoading && !previewUrl && hoveredVersion" class="no-preview-message">
-          <i class="fas fa-exclamation-triangle"></i>
-          <p>Failed to load preview</p>
-          <p>{{getDisplayName(hoveredVersion)}}</p>
-        </div>
-      </div>
-    </div>
+    <!-- Inline hover preview box removed; hover uses overlay now -->
   </div>
 
   <div class="loading-container" *ngIf="isLoading">

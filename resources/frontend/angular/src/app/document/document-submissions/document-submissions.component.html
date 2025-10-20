@@ -1,0 +1,60 @@
+<section class="content">
+  <div class="content-block">
+    <div class="block-header">
+      <div class="breadcrumb-main">
+        <div class="row header-row">
+          <div class="col-12">
+            <div class="breadcrumb-title text-center">
+              <div class="fsuu-header-line">Father Saturnino Urios University</div>
+              <div class="fsuu-header-line" *ngIf="selectedDepartmentId; else defaultFaculty">
+                {{ departments | deptName:selectedDepartmentId }}
+              </div>
+              <ng-template #defaultFaculty>
+                <div class="fsuu-header-line">FACULTY</div>
+              </ng-template>
+              <div class="fsuu-header-line">Butuan City</div>
+              <div class="fsuu-header-line list-of-line">
+                {{ categoryNameForHeader ? ('LIST OF ' + categoryNameForHeader + ' ATTENDED BY THE FACULTY') : 'LIST OF DOCUMENTS UPLOADED BY THE FACULTIES' }}
+              </div>
+              <div class="fsuu-header-line year-line">{{ staticYearRange }}</div>
+            </div>
+          </div>
+          <div class="export-btn-container">
+            <button class="btn btn-outline-secondary btn-sm" (click)="exportDocuments()" [disabled]="isExporting">
+              <i *ngIf="!isExporting" class="fas fa-file-word"></i>
+              <span *ngIf="isExporting" class="me-2">
+                <mat-spinner diameter="16" strokeWidth="2"></mat-spinner>
+              </span>
+              Export Documents
+            </button>
+          </div>
+        </div>
+
+        <!-- Department dropdown moved to All Documents filter bar -->
+      </div>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center my-4">
+      <mat-spinner></mat-spinner>
+    </div>
+
+    <div *ngIf="!isLoading">
+      <app-document-metadata-modal
+        *ngIf="!isBulkMode && documentView"
+        [document]="documentView"
+        [hideHeader]="true"
+        [allowedCreatorUserIds]="allowedCreatorUserIds">
+      </app-document-metadata-modal>
+
+      <app-document-metadata-modal
+        *ngIf="isBulkMode && bulkDocumentViews?.length"
+        [documents]="bulkDocumentViews"
+        [isBulkMode]="true"
+        [hideHeader]="true"
+        [allowedCreatorUserIds]="allowedCreatorUserIds">
+      </app-document-metadata-modal>
+    </div>
+  </div>
+</section>
+
+

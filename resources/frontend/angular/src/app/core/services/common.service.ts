@@ -9,7 +9,7 @@ import { CommonError } from '@core/error-handler/common-error';
 import { CommonHttpErrorService } from '@core/error-handler/common-http-error.service';
 import { Observable, of } from 'rxjs';
 import { User } from '@core/domain-classes/user';
-import { catchError } from 'rxjs/operators';
+import { catchError, shareReplay, tap } from 'rxjs/operators';
 import { Role } from '@core/domain-classes/role';
 import { DocumentAuditTrail } from '@core/domain-classes/document-audit-trail';
 import {
@@ -28,6 +28,10 @@ export class CommonService {
     private commonHttpErrorService: CommonHttpErrorService,
     private documentDownloadService: DocumentDownloadService
   ) {}
+
+  // Cache for document versions to avoid refetching on quick revisits
+  private documentVersionsCache = new Map<string, { expiry: number; observable$: Observable<DocumentVersion[]> }>();
+  private readonly versionsCacheTtlMs = 2 * 60 * 1000; // 2 minutes
 
   getUsers(): Observable<User[] | CommonError> {
     const url = `user`;
@@ -79,6 +83,22 @@ export class CommonService {
       .post<DocumentAuditTrail>(url, documentAuditTrail)
       .pipe(catchError(this.commonHttpErrorService.handleError));
     //return this.httpClient.post<DocumentAuditTrail>('documentAuditTrail',documentAuditTrail);
+  }
+
+  // Throttle read audit submissions per document to avoid rate limiting
+  private auditThrottle = new Map<string, number>();
+  addDocumentReadAuditThrottled(
+    documentId: string,
+    minIntervalMs: number = 30000
+  ): Observable<DocumentAuditTrail | CommonError | null> {
+    const now = Date.now();
+    const last = this.auditThrottle.get(documentId) || 0;
+    if (now - last < minIntervalMs) {
+      return of(null);
+    }
+    this.auditThrottle.set(documentId, now);
+    const audit: DocumentAuditTrail = { documentId, operationName: 'Read' } as any;
+    return this.addDocumentAuditTrail(audit);
   }
 
   downloadDocument(
@@ -151,8 +171,30 @@ export class CommonService {
     return this.httpClient.delete<boolean>(url);
   }
 
-  getDocumentVersions(documentId: string): Observable<DocumentVersion[]> {
+  getDocumentVersions(documentId: string, forceRefresh: boolean = false): Observable<DocumentVersion[]> {
     const url = `documentversion/${documentId}`;
-    return this.httpClient.get<DocumentVersion[]>(url);
+
+    if (!forceRefresh) {
+      const cached = this.documentVersionsCache.get(documentId);
+      if (cached && cached.expiry > Date.now()) {
+        return cached.observable$;
+      }
+    }
+
+    const request$ = this.httpClient
+      .get<DocumentVersion[]>(url)
+      .pipe(
+        tap({
+          error: () => this.documentVersionsCache.delete(documentId),
+        }),
+        shareReplay(1)
+      );
+
+    this.documentVersionsCache.set(documentId, {
+      expiry: Date.now() + this.versionsCacheTtlMs,
+      observable$: request$,
+    });
+
+    return request$;
   }
 }

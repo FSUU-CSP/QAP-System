@@ -34,6 +34,7 @@ import {
   OwlNativeDateTimeModule,
 } from 'ng-pick-datetime-ex';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { DocumentSubmissionsComponent } from './document-submissions/document-submissions.component';
 
 
 @NgModule({
@@ -42,6 +43,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
     DocumentManageComponent,
     DocumentManagePresentationComponent,
     DocumentEditComponent,
+    DocumentSubmissionsComponent,
     SendEmailComponent,
     DocumentReminderComponent,
     DocumentCommentComponent,

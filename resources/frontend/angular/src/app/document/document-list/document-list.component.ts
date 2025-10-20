@@ -27,6 +27,7 @@ import { CommonService } from '@core/services/common.service';
 import { TranslationService } from '@core/services/translation.service';
 import { SecurityService } from '@core/security/security.service';
 import { BasePreviewComponent } from '@shared/base-preview/base-preview.component';
+import { Router } from '@angular/router';
 import { OverlayPanel } from '@shared/overlay-panel/overlay-panel.service';
 import { ToastrService } from 'ngx-toastr';
 import { fromEvent, merge, Observable } from 'rxjs';
@@ -49,6 +50,8 @@ import { DatePipe } from '@angular/common';
 import { Direction } from '@angular/cdk/bidi';
 import { DocumentDeleteDialogComponent } from 'src/app/document-delete-dialog/document-delete-dialog.component';
 import { CommonError } from '@core/error-handler/common-error';
+import { UserService } from 'src/app/user/user.service';
+import { Department } from '@core/domain-classes/user';
 
 @Component({
   selector: 'app-document-list',
@@ -75,6 +78,7 @@ export class DocumentListComponent
   documentResource: DocumentResource;
   categories: Category[] = [];
   allCategories: Category[] = [];
+  departments: Department[] = [];
   loading$: Observable<boolean>;
   currentMetaTagValue = '';
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -82,6 +86,8 @@ export class DocumentListComponent
   @ViewChild('input') input: ElementRef;
   @ViewChild('metatag') metatag: ElementRef;
   @ViewChild('categorySelect') categorySelect: any;
+  @ViewChild('departmentSelect') departmentSelect: any;
+  selectedDepartmentIdForFilter: string | null = null;
 
   createdDate = new FormControl('');
   selection = new SelectionModel<DocumentInfo>(true, []);
@@ -104,7 +110,9 @@ export class DocumentListComponent
     private translationService: TranslationService,
     private commonService: CommonService,
     private toastrService: ToastrService,
-    private injector: Injector  ) {
+    private injector: Injector,
+    private router: Router,
+    private userService: UserService  ) {
     super();
     this.documentResource = new DocumentResource();
     this.documentResource.pageSize = 10;
@@ -120,6 +128,7 @@ export class DocumentListComponent
     this.dataSource = new DocumentDataSource(this.documentService);
     
     this.getCategories();
+    this.getDepartments();
     this.getDocuments();
     this.sub$.sink = this.translationService.lanDir$.subscribe(
       (c: Direction) => (this.direction = c)
@@ -305,6 +314,19 @@ export class DocumentListComponent
     );
   }
 
+  getDepartments(): void {
+    this.sub$.sink = this.userService.getPublicDepartments().subscribe(
+      (result: Department[] | any) => {
+        if (Array.isArray(result)) {
+          this.departments = result.filter(dept => dept.isActive);
+        }
+      },
+      (error) => {
+        console.error('Error loading departments:', error);
+      }
+    );
+  }
+
   setDeafLevel(parent?: Category, parentId?: string) {
     const children = this.categories.filter((c) => c.parentId == parentId);
     if (children.length > 0) {
@@ -432,66 +454,29 @@ export class DocumentListComponent
 
   onViewSelectedDocument() {
     const selectedDocuments = this.selection.selected;
+    if (selectedDocuments.length === 0) { return; }
 
-    if (selectedDocuments.length === 0) return;
+    // Preserve current list filters/sort/page via query params
+    const query: any = {
+      name: this.input?.nativeElement?.value || null,
+      metaTags: this.metatag?.nativeElement?.value || null,
+      categoryId: this.documentResource?.categoryId || null,
+      departmentId: this.selectedDepartmentIdForFilter || null,
+      storage: this.documentResource?.location || null,
+      createdDate: this.createdDate?.value || null,
+      sort: this.sort?.active || null,
+      dir: this.sort?.direction || null,
+      pageIndex: this.paginator?.pageIndex ?? null,
+      pageSize: this.paginator?.pageSize ?? null,
+    };
+    Object.keys(query).forEach(k => (query[k] === null || query[k] === undefined || query[k] === '') && delete query[k]);
 
     if (selectedDocuments.length === 1) {
-      // Single document - use original preview logic
-      const document = selectedDocuments[0];
-      this.sub$.sink = this.commonService.getDocumentVersions(document.id).subscribe(
-        (versions: DocumentVersion[]) => {
-          if (versions && versions.length > 0) {
-            // Find the latest version (not the current version)
-            const latestVersion = versions.find(v => !v.isCurrentVersion) || versions[0];
-            if (latestVersion) {
-              // Create a document view for the version
-              const documentView: DocumentView = {
-                documentId: document.id,
-                name: document.name,
-                extension: 'metadata',
-                isRestricted: document.isAllowDownload,
-                isVersion: false,
-                id: document.id,
-                isFromPreview: true,
-              };
-              this.overlay.open(BasePreviewComponent, {
-                position: 'center',
-                origin: 'global',
-                panelClass: ['file-preview-overlay-container', 'white-background'],
-                data: documentView,
-              });
-            }
-          } else {
-            // No versions found, fall back to parent document
-            console.log('No versions found for document, falling back to regular preview');
-            this.onDocumentView(document);
-          }
-        },
-        (error) => {
-          console.error('Error loading document versions:', error);
-          // Fall back to parent document on error
-          this.onDocumentView(selectedDocuments[0]);
-        }
-      );
+      const id = selectedDocuments[0].id;
+      this.router.navigate(['/documents/submissions'], { queryParams: { id, ...query } });
     } else {
-      // Multiple documents - use bulk preview mode in overlay
-      const documentViews: DocumentView[] = selectedDocuments.map(doc => ({
-        documentId: doc.id,
-        name: doc.name,
-        extension: 'metadata',
-        isRestricted: doc.isAllowDownload,
-        isVersion: false,
-        id: doc.id,
-        isFromPreview: true,
-      }));
-
-      // Use BasePreviewComponent with bulk data
-      this.overlay.open(BasePreviewComponent, {
-        position: 'center',
-        origin: 'global',
-        panelClass: ['file-preview-overlay-container', 'white-background'],
-        data: { documents: documentViews, isBulkMode: true },
-      });
+      const ids = selectedDocuments.map(d => d.id).join(',');
+      this.router.navigate(['/documents/submissions'], { queryParams: { ids, ...query } });
     }
   }
 
@@ -699,5 +684,15 @@ export class DocumentListComponent
         this.dataSource.loadDocuments(this.documentResource);
       }
     });
+  }
+
+  onDepartmentFilterChange(departmentId: string) {
+    // Server-side filter: set departmentId and reload list (pagination-aware)
+    this.selectedDepartmentIdForFilter = departmentId || null;
+    this.documentResource.departmentId = this.selectedDepartmentIdForFilter || '';
+    this.documentResource.skip = 0;
+    if (this.paginator) this.paginator.pageIndex = 0;
+    this.dataSource.setClientFilter(undefined);
+    this.dataSource.loadDocuments(this.documentResource);
   }
 }

@@ -106,7 +106,8 @@ export class DocumentService {
       .set('metaTags', resource.metaTags)
       .set('id', resource.id.toString())
       .set('location', resource.location)
-      .set('categoryId', resource.categoryId || '');
+      .set('categoryId', resource.categoryId || '')
+      .set('departmentId', resource.departmentId || '');
 
     return this.httpClient
       .get<DocumentInfo[]>(url, {
