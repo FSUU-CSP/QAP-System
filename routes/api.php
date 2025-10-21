@@ -93,7 +93,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/user', [UserController::class, 'index']);
     });
 
-    Route::get('/user-dropdown', [UserController::class, 'dropdown']);
+    // Profiles list (dropdown and summaries) visible to users with PROFILES_VIEW_PROFILES
+    Route::middleware('hasToken:PROFILES_VIEW_PROFILES')->group(function () {
+        Route::get('/user-dropdown', [UserController::class, 'dropdown']);
+        Route::get('/profiles', [UserController::class, 'profilesList']);
+    });
 
     Route::middleware('hasToken:USER_CREATE_USER')->group(function () {
         Route::post('/user', [UserController::class, 'create']);
@@ -111,12 +115,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/user/profile', [UserController::class, 'getProfile']);
     Route::post('/user/profile', [UserController::class, 'updateProfile']);
 
-    Route::middleware('hasToken:USER_EDIT_USER')->group(function () {
+    // Allow fetching a user's basic details for edit OR for profile view
+    Route::middleware('hasToken:USER_EDIT_USER,USER_VIEW_PROFILE,PROFILES_VIEW_PROFILES')->group(function () {
         Route::get('/user/{id}', [UserController::class, 'edit']);
     });
 
-    Route::middleware('hasToken:USER_VIEW_USERS')->group(function () {
+    // Viewing another user's profile requires USER_VIEW_PROFILE or PROFILES_VIEW_PROFILES
+    Route::middleware('hasToken:USER_VIEW_PROFILE,PROFILES_VIEW_PROFILES')->group(function () {
         Route::get('/user/{id}/profile', [UserController::class, 'getUserProfile']);
+    });
+
+    Route::middleware('hasToken:USER_VIEW_USERS')->group(function () {
         Route::get('/user/{id}/permissions', [UserController::class, 'getUserPermissions']);
     });
 
@@ -203,10 +212,14 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/emailSMTPSetting/{id}', [EmailSMTPSettingController::class, 'edit']);
     });
 
-    Route::get('/document/{id}/download/{isVersion}', [DocumentController::class, 'downloadDocument']);
-    Route::get('/document/{id}/readText/{isVersion}', [DocumentController::class, 'readTextDocument']);
+    Route::middleware('hasToken:ALL_DOCUMENTS_DOWNLOAD_DOCUMENT,ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT')->group(function () {
+        Route::get('/document/{id}/download/{isVersion}', [DocumentController::class, 'downloadDocument']);
+    });
     Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS')->group(function () {
-        Route::get('/documents', [DocumentController::class, 'getDocuments']);
+        Route::get('/document/{id}/readText/{isVersion}', [DocumentController::class, 'readTextDocument']);
+    });
+    Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS')->group(function () {
+    Route::get('/documents', [DocumentController::class, 'getDocuments']);
     });
 
     // Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_EDIT_DOCUMENT,ASSIGNED_DOCUMENTS_EDIT_DOCUMENT']], function () {
@@ -217,9 +230,12 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/document', [DocumentController::class, 'saveDocument']);
     });
 
+    // Assigned documents should be visible to any authenticated user; filtering is done per-user in repository
     Route::get('/document/assignedDocuments', [DocumentController::class, 'assignedDocuments']);
 
-    Route::get('/document/{id}', [DocumentController::class, 'getDocumentbyId']);
+    Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS')->group(function () {
+        Route::get('/document/{id}', [DocumentController::class, 'getDocumentbyId']);
+    });
 
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_EDIT_DOCUMENT,ASSIGNED_DOCUMENTS_EDIT_DOCUMENT']], function () {
         Route::get('/document/{id}/getMetatag', [DocumentController::class, 'getDocumentMetatags']);
@@ -243,11 +259,11 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('/documentAuditTrail', [DocumentAuditTrailController::class, 'saveDocumentAuditTrail']);
 
-    Route::get('/documentComment/{documentId}', [DocumentCommentController::class, 'index']);
-
-    Route::delete('/documentComment/{id}', [DocumentCommentController::class, 'destroy']);
-
-    Route::post('/documentComment', [DocumentCommentController::class, 'saveDocumentComment']);
+    Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS')->group(function () {
+        Route::get('/documentComment/{documentId}', [DocumentCommentController::class, 'index']);
+        Route::post('/documentComment', [DocumentCommentController::class, 'saveDocumentComment']);
+        Route::delete('/documentComment/{id}', [DocumentCommentController::class, 'destroy']);
+    });
 
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_SHARE_DOCUMENT,ASSIGNED_DOCUMENTS_SHARE_DOCUMENT']], function () {
         Route::get('/DocumentRolePermission/{id}', [DocumentPermissionController::class, 'edit']);
@@ -274,7 +290,9 @@ Route::middleware(['auth'])->group(function () {
     });
 
 
-    Route::get('/document/{id}/isDownloadFlag/isPermission/{isPermission}', [DocumentPermissionController::class, 'getIsDownloadFlag']);
+    Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS')->group(function () {
+        Route::get('/document/{id}/isDownloadFlag/isPermission/{isPermission}', [DocumentPermissionController::class, 'getIsDownloadFlag']);
+    });
 
     Route::get('/documentversion/{documentId}', [DocumentVersionController::class, 'index']);
     
@@ -343,7 +361,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/userNotification/MarkAsRead', [UserNotificationController::class, 'markAsRead']);
     Route::post('/UserNotification/MarkAllAsRead', [UserNotificationController::class, 'markAllAsRead']);
 
-    Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS,ASSIGNED_DOCUMENTS_SEND_EMAIL']], function () {
+    Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_SEND_EMAIL,ASSIGNED_DOCUMENTS_SEND_EMAIL']], function () {
         Route::post('/email', [EmailController::class, 'sendEmail']);
     });
 

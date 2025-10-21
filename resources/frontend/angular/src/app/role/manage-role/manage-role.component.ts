@@ -8,6 +8,7 @@ import { Role } from '@core/domain-classes/role';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { TranslationService } from '@core/services/translation.service';
+import { SecurityService } from '@core/security/security.service';
 import { Page } from '@core/domain-classes/page';
 
 @Component({
@@ -30,7 +31,8 @@ export class ManageRoleComponent extends BaseComponent implements OnInit {
     private pageService: PageService,
     private actionService: ActionService,
     private roleService: RoleService,
-    private translationService: TranslationService
+    private translationService: TranslationService,
+    private securityService: SecurityService
   ) {
     super();
   }
@@ -84,7 +86,11 @@ export class ManageRoleComponent extends BaseComponent implements OnInit {
         this.toastrService.success(
           this.translationService.getValue('ROLE_UPDATED_SUCCESSFULLY')
         );
-        this.router.navigate(['/roles']);
+        // Refresh JWT so updated role claims apply immediately
+        this.securityService.refresh().subscribe({
+          next: () => this.router.navigate(['/roles']),
+          error: () => this.router.navigate(['/roles'])
+        });
       });
   }
 }

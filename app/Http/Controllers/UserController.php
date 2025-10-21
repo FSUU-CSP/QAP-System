@@ -12,6 +12,7 @@ use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Support\Facades\Hash;
 use App\Models\UserProfile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -58,6 +59,35 @@ class UserController extends Controller
 
     public function dropdown()
     {
+        // Limit results to the current user's department if applicable (e.g., Admins)
+        try {
+            $currentUser = \Illuminate\Support\Facades\Auth::user();
+        } catch (\Throwable $t) {
+            $currentUser = null;
+        }
+
+        if (!$currentUser) {
+            try {
+                $userId = \Illuminate\Support\Facades\Auth::parseToken()->getPayload()->get('userId');
+                $currentUser = Users::find($userId);
+            } catch (\Throwable $t) {
+                $currentUser = null;
+            }
+        }
+
+        if ($currentUser) {
+            $roles = UserRoles::where('userId', $currentUser->id)->with('role')->get();
+            $isSuperAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Super Admin'; });
+            $isAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Admin'; });
+
+            if ($isAdmin && !$isSuperAdmin && $currentUser->departmentId) {
+                $users = Users::select(['id', 'firstName', 'lastName', 'userName', 'email'])
+                    ->where('departmentId', $currentUser->departmentId)
+                    ->get();
+                return response()->json($users);
+            }
+        }
+
         return response()->json($this->userRepository->getUsersForDropdown());
     }
 
@@ -342,14 +372,37 @@ class UserController extends Controller
     public function getUserProfile($id)
     {
         try {
-            $user = Users::find($id);
-            if (!$user) {
+            $targetUser = Users::find($id);
+            if (!$targetUser) {
                 return response()->json(['message' => 'User not found'], 404);
             }
-            $profile = $user->userProfile;
-       
+
+            // Department-level access control: allow Super Admins to view all,
+            // otherwise require same department (or same user)
+            $viewer = \Illuminate\Support\Facades\Auth::user();
+            if (!$viewer) {
+                try {
+                    $viewerId = \Illuminate\Support\Facades\Auth::parseToken()->getPayload()->get('userId');
+                    $viewer = Users::find($viewerId);
+                } catch (\Throwable $t) {
+                    $viewer = null;
+                }
+            }
+
+            if ($viewer && $viewer->id !== $targetUser->id) {
+                $viewerRoles = UserRoles::where('userId', $viewer->id)->with('role')->get();
+                $isSuperAdmin = $viewerRoles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Super Admin'; });
+                if (!$isSuperAdmin) {
+                    if (!$viewer->departmentId || $viewer->departmentId !== $targetUser->departmentId) {
+                        return response()->json(['message' => 'Forbidden'], 403);
+                    }
+                }
+            }
+
+            $profile = $targetUser->userProfile;
+
             return response()->json([
-                'user' => $user,
+                'user' => $targetUser,
                 'user_profile' => $profile ? $profile->toArray() : null
             ]);
         } catch (\Exception $e) {
@@ -776,6 +829,92 @@ class UserController extends Controller
             return response()->json([
                 'message' => 'Error updating profile: ' . $e->getMessage()
             ], 500);
+        }
+    }
+
+    /**
+     * Profiles list for Faculty & Staff Profiles module
+     * Returns minimal info: name, position, program_office, email, id
+     * Department scoped for non–Super Admin viewers
+     */
+    public function profilesList()
+    {
+        try {
+            // Resolve viewer (for department scoping)
+            try {
+                $viewer = Auth::user();
+            } catch (\Throwable $t) {
+                $viewer = null;
+            }
+            if (!$viewer) {
+                try {
+                    $viewerId = Auth::parseToken()->getPayload()->get('userId');
+                    $viewer = Users::find($viewerId);
+                } catch (\Throwable $t) {
+                    $viewer = null;
+                }
+            }
+
+            $query = Users::query()
+                ->select(['id','email','firstName','lastName','departmentId'])
+                ->with([
+                    'userProfile:id,user_id,position,program_office,name',
+                    'department:id,name'
+                ]);
+
+            if ($viewer) {
+                $roles = UserRoles::where('userId', $viewer->id)->with('role')->get();
+                $isSuperAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Super Admin'; });
+                if (!$isSuperAdmin && $viewer->departmentId) {
+                    $query->where('departmentId', $viewer->departmentId);
+                }
+            }
+
+            // Optional filters
+            $name = request()->query('name');
+            $email = request()->query('email');
+            $departmentId = request()->query('departmentId');
+
+            if ($name) {
+                $query->where(function ($q) use ($name) {
+                    $q->where('firstName', 'like', '%' . $name . '%')
+                      ->orWhere('lastName', 'like', '%' . $name . '%')
+                      ->orWhereHas('userProfile', function ($p) use ($name) {
+                          $p->where('name', 'like', '%' . $name . '%');
+                      });
+                });
+            }
+            if ($email) {
+                $query->where('email', $email);
+            }
+            if ($departmentId) {
+                $query->where('departmentId', $departmentId);
+            }
+
+            $users = $query->orderBy('lastName')->orderBy('firstName')->get();
+
+            $results = $users->map(function (Users $u) {
+                $name = $u->userProfile && $u->userProfile->name
+                    ? $u->userProfile->name
+                    : trim(($u->firstName ?? '') . ' ' . ($u->lastName ?? ''));
+                return [
+                    'id' => $u->id,
+                    'email' => $u->email,
+                    'departmentId' => $u->departmentId,
+                    'departmentName' => optional($u->department)->name ?? '',
+                    'position' => optional($u->userProfile)->position,
+                    'program_office' => optional($u->userProfile)->program_office,
+                    'name' => $name,
+                ];
+            });
+
+            return response()->json($results);
+        } catch (\Throwable $e) {
+            \Log::error('profilesList error', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['message' => 'Error retrieving profiles'], 500);
         }
     }
 }

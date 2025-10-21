@@ -193,7 +193,8 @@ export class ReminderListComponent
       .subscribe((isTrue) => {
         if (isTrue) {
           this.isLoadingResults = true;
-          this.reminderService.deleteReminder(reminder.id).subscribe(
+          // Use current-user delete endpoint so non-admins can delete their own reminders
+          this.commonService.deleteReminderCurrentUser(reminder.id).subscribe(
             () => {
               this.isLoadingResults = false;
               this.toastrService.success(

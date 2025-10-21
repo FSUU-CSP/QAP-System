@@ -107,6 +107,26 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                                 ->where('documentDepartmentPermissions.departmentId', '=', $userDepartmentId);
                         });
                     });
+                })
+                // Independent department-based access (no role required)
+                ->orWhere(function ($deptOnly) use ($userDepartmentId) {
+                    $deptOnly->whereExists(function ($query) use ($userDepartmentId) {
+                        $query->select(DB::raw(1))
+                            ->from('documentDepartmentPermissions')
+                            ->whereRaw('documentDepartmentPermissions.documentId = documents.id')
+                            ->where('documentDepartmentPermissions.departmentId', '=', $userDepartmentId)
+                            ->where(function ($q) {
+                                $q->where('documentDepartmentPermissions.isTimeBound', '=', '0')
+                                    ->orWhere(function ($qq) {
+                                        $date = date('Y-m-d');
+                                        $startDate = Carbon::createFromFormat('Y-m-d', $date)->startOfDay();
+                                        $endDate = Carbon::createFromFormat('Y-m-d', $date)->endOfDay();
+                                        $qq->where('documentDepartmentPermissions.isTimeBound', '=', '1')
+                                            ->whereDate('documentDepartmentPermissions.startDate', '<=', $startDate)
+                                            ->whereDate('documentDepartmentPermissions.endDate', '>=', $endDate);
+                                    });
+                            });
+                    });
                 });
             });
 
@@ -243,6 +263,25 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                                 ->whereRaw('documentDepartmentPermissions.documentId = documents.id')
                                 ->where('documentDepartmentPermissions.departmentId', '=', $userDepartmentId);
                         });
+                    });
+                })
+                ->orWhere(function ($deptOnly) use ($userDepartmentId) {
+                    $deptOnly->whereExists(function ($query) use ($userDepartmentId) {
+                        $query->select(DB::raw(1))
+                            ->from('documentDepartmentPermissions')
+                            ->whereRaw('documentDepartmentPermissions.documentId = documents.id')
+                            ->where('documentDepartmentPermissions.departmentId', '=', $userDepartmentId)
+                            ->where(function ($q) {
+                                $q->where('documentDepartmentPermissions.isTimeBound', '=', '0')
+                                    ->orWhere(function ($qq) {
+                                        $date = date('Y-m-d');
+                                        $startDate = Carbon::createFromFormat('Y-m-d', $date)->startOfDay();
+                                        $endDate = Carbon::createFromFormat('Y-m-d', $date)->endOfDay();
+                                        $qq->where('documentDepartmentPermissions.isTimeBound', '=', '1')
+                                            ->whereDate('documentDepartmentPermissions.startDate', '<=', $startDate)
+                                            ->whereDate('documentDepartmentPermissions.endDate', '>=', $endDate);
+                                    });
+                            });
                     });
                 });
             });
@@ -586,6 +625,25 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                                 ->whereRaw('documentDepartmentPermissions.documentId = documents.id')
                                 ->where('documentDepartmentPermissions.departmentId', '=', $userDepartmentId);
                         });
+                    });
+                })
+                ->orWhere(function ($deptOnly) use ($userDepartmentId) {
+                    $deptOnly->whereExists(function ($query) use ($userDepartmentId) {
+                        $query->select(DB::raw(1))
+                            ->from('documentDepartmentPermissions')
+                            ->whereRaw('documentDepartmentPermissions.documentId = documents.id')
+                            ->where('documentDepartmentPermissions.departmentId', '=', $userDepartmentId)
+                            ->where(function ($q) {
+                                $q->where('documentDepartmentPermissions.isTimeBound', '=', '0')
+                                    ->orWhere(function ($qq) {
+                                        $date = date('Y-m-d');
+                                        $startDate = Carbon::createFromFormat('Y-m-d', $date)->startOfDay();
+                                        $endDate = Carbon::createFromFormat('Y-m-d', $date)->endOfDay();
+                                        $qq->where('documentDepartmentPermissions.isTimeBound', '=', '1')
+                                            ->whereDate('documentDepartmentPermissions.startDate', '<=', $startDate)
+                                            ->whereDate('documentDepartmentPermissions.endDate', '>=', $endDate);
+                                    });
+                            });
                     });
                 });
             });

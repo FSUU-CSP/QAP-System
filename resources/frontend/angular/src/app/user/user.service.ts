@@ -98,6 +98,25 @@ export class UserService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
+  // Lightweight dropdown for profiles list
+  getUserDropdown(): Observable<User[] | CommonError> {
+    const url = `user-dropdown`;
+    return this.httpClient.get<User[]>(url)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  // Faculty & Staff Profiles summaries (department-scoped server-side)
+  getProfiles(filters?: { name?: string; email?: string; departmentId?: string }): Observable<any[] | CommonError> {
+    const params: any = {};
+    if (filters?.name) params.name = filters.name;
+    if (filters?.email) params.email = filters.email;
+    if (filters?.departmentId) params.departmentId = filters.departmentId;
+    const query = new URLSearchParams(params).toString();
+    const url = query ? `profiles?${query}` : `profiles`;
+    return this.httpClient.get<any[]>(url)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
   getUserProfile(id: string): Observable<any | CommonError> {
     const url = `user/${id}/profile`;
     return this.httpClient.get<any>(url)

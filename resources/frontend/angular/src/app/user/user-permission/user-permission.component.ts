@@ -11,6 +11,7 @@ import { UserService } from '../user.service';
 import { TranslationService } from '@core/services/translation.service';
 import { Page } from '@core/domain-classes/page';
 import { ActionService } from '@core/services/action.service';
+import { SecurityService } from '@core/security/security.service';
 import { CommonError } from '@core/error-handler/common-error';
 
 @Component({
@@ -35,6 +36,7 @@ export class UserPermissionComponent extends BaseComponent implements OnInit {
     private pageService: PageService,
     private actionService: ActionService,
     private userService: UserService,
+    private securityService: SecurityService,
     public translationService: TranslationService
   ) {
     super();
@@ -79,7 +81,16 @@ export class UserPermissionComponent extends BaseComponent implements OnInit {
               'USER_PERMISSION_UPDATED_SUCCESSFULLY'
             )
           );
-          this.router.navigate(['/users']);
+          // If editing current logged-in user, refresh token to apply changes immediately
+          const current = this.securityService.getUserDetail();
+          if (current?.user?.id && current.user.id === user.id) {
+            this.securityService.refresh().subscribe({
+              next: () => this.router.navigate(['/users']),
+              error: () => this.router.navigate(['/users'])
+            });
+          } else {
+            this.router.navigate(['/users']);
+          }
         },
         (err: CommonError) => {
           console.error('Error saving user claims:', err);

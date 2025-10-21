@@ -92,7 +92,7 @@
                             <mat-icon>share</mat-icon>
                             {{'SHARE'| translate}}
                           </button>
-                          <button mat-menu-item class="btn btn-light btn-sm" (click)="downloadDocument(document)" type="button">
+                          <button *hasClaim="'ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT'" mat-menu-item class="btn btn-light btn-sm" (click)="downloadDocument(document)" type="button">
                             <mat-icon>download</mat-icon>
                             {{'DOWNLOAD' | translate}}
                           </button>
@@ -110,7 +110,7 @@
                             <mat-icon> history</mat-icon>
                             {{'VERSION_HISTORY' | translate}}
                           </button>
-                          <button class="btn btn-light btn-sm" mat-menu-item (click)="addReminder(document)"
+                          <button *hasClaim="'ASSIGNED_DOCUMENTS_ADD_REMINDER'" class="btn btn-light btn-sm" mat-menu-item (click)="addReminder(document)"
                             type="button">
                             <mat-icon>notifications</mat-icon>
                             {{'ADD_REMINDER' | translate}}

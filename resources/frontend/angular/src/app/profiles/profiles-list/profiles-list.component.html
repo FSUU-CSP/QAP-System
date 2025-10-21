@@ -1,0 +1,67 @@
+<section class="content">
+  <div class="content-block">
+    <div class="block-header">
+      <div class="breadcrumb-main">
+        <div class="row">
+          <div class="col-6">
+            <div class="breadcrumb-title">
+              <h2>Faculty & Staff Profiles</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Section -->
+    <div class="card m-b-15">
+      <div class="body">
+        <div class="row margin-2">
+          <div class="col-md-4">
+            <label class="form-label">{{'SEARCH_BY_NAME' | translate}}</label>
+            <input class="form-control" placeholder="{{'SEARCH_BY_NAME' | translate}}" [ngModel]="searchName" (ngModelChange)="searchName=$event; onSearchChange()">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">{{'SEARCH_BY_EMAIL' | translate}}</label>
+            <ng-select [ngModel]="selectedEmail" (ngModelChange)="selectedEmail=$event; onEmailChange()" [clearable]="true" placeholder="{{'SELECT_EMAIL' | translate}}">
+              <ng-option [value]="''">{{'ALL_EMAILS' | translate}}</ng-option>
+              <ng-option *ngFor="let e of emails" [value]="e">{{e}}</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">{{'SEARCH_BY_DEPARTMENT' | translate}}</label>
+            <ng-select [ngModel]="selectedDepartmentId" (ngModelChange)="selectedDepartmentId=$event; onDepartmentChange()" [clearable]="true" placeholder="{{'SELECT_DEPARTMENT' | translate}}">
+              <ng-option [value]="''" [disabled]="currentUserDepartmentId">{{'ALL_DEPARTMENTS' | translate}}</ng-option>
+              <ng-option *ngFor="let d of departments" [value]="d.id" [disabled]="d.disabled">{{d.name}}</ng-option>
+            </ng-select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" *ngIf="!isLoading">
+      <div class="col-lg-4 col-md-6" *ngFor="let p of profiles">
+        <div class="profile-card">
+          <div class="profile-card__header"></div>
+          <div class="profile-card__body">
+            <div class="profile-card__name">{{ p.name }}</div>
+            <div class="profile-card__line">{{ p.position }}</div>
+            <div class="profile-card__line">{{ p.program_office }}</div>
+            <div class="profile-card__email">
+              <i class="fas fa-envelope"></i>
+              <span>{{ p.email }}</span>
+            </div>
+          </div>
+          <div class="profile-card__footer">
+            <button class="profile-card__btn" (click)="viewProfile(p.id)">
+              <i class="fas fa-external-link-alt"></i>
+              <span>{{'VIEW_PROFILE' | translate}}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="isLoading">Loading...</div>
+  </div>
+</section>
+
+

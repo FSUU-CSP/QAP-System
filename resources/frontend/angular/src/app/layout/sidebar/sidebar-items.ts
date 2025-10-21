@@ -11,6 +11,15 @@ export const ROUTES: RouteInfo[] = [
     submenu: [],
   },
   {
+    path: 'profiles',
+    title: 'FACULTY_AND_STAFF_PROFILES',
+    icon: 'users',
+    class: '',
+    groupTitle: false,
+    claims: ['PROFILES_VIEW_PROFILES'],
+    submenu: [],
+  },
+  {
     path: '',
     title: 'ASSIGNED_DOCUMENTS',
     icon: 'list',

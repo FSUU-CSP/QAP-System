@@ -419,6 +419,7 @@ class DocumentPermissionRepository extends BaseRepository implements DocumentPer
                                 ->from('documentDepartmentPermissions')
                                 ->whereRaw('documentDepartmentPermissions.documentId = documents.id')
                                 ->where('documentDepartmentPermissions.departmentId', '=', $userDepartmentId)
+                                ->where('documentDepartmentPermissions.isAllowDownload', '=', true)
                                 ->where(function ($query) {
                                     $query->where('documentDepartmentPermissions.isTimeBound', '=', '0')
                                         ->orWhere(function ($query) {
@@ -431,6 +432,27 @@ class DocumentPermissionRepository extends BaseRepository implements DocumentPer
                                         });
                                 });
                         });
+                    });
+                })
+                // Independent department-based permission for download
+                ->orWhere(function ($deptOnly) use ($userDepartmentId) {
+                    $deptOnly->whereExists(function ($query) use ($userDepartmentId) {
+                        $query->select(DB::raw(1))
+                            ->from('documentDepartmentPermissions')
+                            ->whereRaw('documentDepartmentPermissions.documentId = documents.id')
+                            ->where('documentDepartmentPermissions.departmentId', '=', $userDepartmentId)
+                            ->where('documentDepartmentPermissions.isAllowDownload', '=', true)
+                            ->where(function ($q) {
+                                $q->where('documentDepartmentPermissions.isTimeBound', '=', '0')
+                                    ->orWhere(function ($qq) {
+                                        $date = date('Y-m-d');
+                                        $startDate = Carbon::createFromFormat('Y-m-d', $date)->startOfDay();
+                                        $endDate = Carbon::createFromFormat('Y-m-d', $date)->endOfDay();
+                                        $qq->where('documentDepartmentPermissions.isTimeBound', '=', '1')
+                                            ->whereDate('documentDepartmentPermissions.startDate', '<=', $startDate)
+                                            ->whereDate('documentDepartmentPermissions.endDate', '>=', $endDate);
+                                    });
+                            });
                     });
                 });
             });

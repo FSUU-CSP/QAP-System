@@ -270,6 +270,15 @@ class PermissionSeeder extends Seeder
                     'modifiedBy' => $user->id,
                     'isDeleted' => 0
                 ], [
+                    'id' => 'f3d50f9a-a5d0-4b9d-8b88-9b1c7f1e3a21',
+                    'name' => 'View Profile',
+                    'order' => 8,
+                    'pageId' => '324bdc51-d71f-4f80-9f28-a30e8aae4009',
+                    'code' => 'USER_VIEW_PROFILE',
+                    'createdBy' => $user->id,
+                    'modifiedBy' => $user->id,
+                    'isDeleted' => 0
+                ], [
                     'id' => '57216dcd-1a1c-4f94-a33d-83a5af2d7a46',
                     'name' => 'View Roles',
                     'order' => 1,
@@ -509,6 +518,11 @@ class PermissionSeeder extends Seeder
                 'claimType' => 'USER_ASSIGN_PERMISSION'
             ], [
                 'id' => Str::uuid(36),
+                'actionId' => 'f3d50f9a-a5d0-4b9d-8b88-9b1c7f1e3a21',
+                'roleId' => 'f8b6ace9-a625-4397-bdf8-f34060dbd8e4',
+                'claimType' => 'USER_VIEW_PROFILE'
+            ], [
+                'id' => Str::uuid(36),
                 'actionId' => 'fbe77c07-3058-4dbe-9d56-8c75dc879460',
                 'roleId' => 'f8b6ace9-a625-4397-bdf8-f34060dbd8e4',
                 'claimType' => 'USER_ASSIGN_USER_ROLE'
@@ -537,6 +551,11 @@ class PermissionSeeder extends Seeder
                 'actionId' => '31cb6438-7d4a-4385-8a34-b4e8f6096a48',
                 'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
                 'claimType' => 'USER_VIEW_USERS'
+            ], [
+                'id' => Str::uuid(36),
+                'actionId' => 'f3d50f9a-a5d0-4b9d-8b88-9b1c7f1e3a21',
+                'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                'claimType' => 'USER_VIEW_PROFILE'
             ], [
                 'id' => Str::uuid(36),
                 'actionId' => '239035d5-cd44-475f-bbc5-9ef51768d389',

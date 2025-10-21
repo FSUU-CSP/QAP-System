@@ -13,6 +13,7 @@ export class SecurityService {
   securityObject: UserAuth = new UserAuth();
   tokenTime: Date;
   clearTimeOutData: any;
+  private hasBootRefreshed = false;
   private securityObject$: BehaviorSubject<UserAuth> =
     new BehaviorSubject<UserAuth>(null);
   private _companyProfile$: BehaviorSubject<CompanyProfile> =
@@ -147,6 +148,14 @@ export class SecurityService {
       this.securityObject.authorisation.token
     ) {
       this.securityObject$.next(this.securityObject);
+      // Immediately refresh claims on app bootstrap so updated permissions take effect after a simple refresh
+      if (!this.hasBootRefreshed) {
+        this.hasBootRefreshed = true;
+        this.refresh().subscribe({
+          next: () => {},
+          error: () => {}
+        });
+      }
       return true;
     }
     return false;

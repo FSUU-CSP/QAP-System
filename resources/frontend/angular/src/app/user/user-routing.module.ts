@@ -38,13 +38,13 @@ const routes: Routes = [
   {
     path: 'profile/:id',
     component: ViewProfileComponent,
-    data: { claimType: 'USER_VIEW_USERS' },
+    data: { claimType: 'USER_VIEW_PROFILE' },
     canActivate: [AuthGuard],
   },
   {
     path: 'generate-profile/:id',
     component: GenerateProfileComponent,
-    data: { claimType: 'USER_VIEW_USERS' },
+    data: { claimType: 'USER_VIEW_PROFILE' },
     canActivate: [AuthGuard],
   },
 ];

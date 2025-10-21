@@ -44,6 +44,7 @@ export interface Department {
   code: string;
   isActive: boolean;
   users?: User[];
+  disabled?: boolean;
 }
 
 

@@ -49,6 +49,14 @@ const routes: Routes = [
               ),
           },
           {
+            path: 'profiles',
+            canLoad: [AuthGuard],
+            loadChildren: () =>
+              import('./profiles/profiles.module').then(
+                (m) => m.ProfilesModule
+              ),
+          },
+          {
             path: 'pages',
             canLoad: [AuthGuard],
             loadChildren: () =>

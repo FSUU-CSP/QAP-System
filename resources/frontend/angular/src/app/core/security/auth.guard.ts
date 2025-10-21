@@ -28,7 +28,9 @@ export class AuthGuard implements CanActivate, CanActivateChild, CanLoad {
     if (this.securityService.isUserAuthenticate()) {
       const claimType: string = next.data["claimType"];
       if (claimType) {
-        if (!this.securityService.hasClaim(claimType)) {
+        // Support OR-claims via comma separation e.g. 'A,B'
+        const claims = claimType.includes(',') ? claimType.split(',') : claimType;
+        if (!this.securityService.hasClaim(claims)) {
           this.toastr.error(`You don't have right to access this page`);
           this.router.navigate(['/']);
           return false;
@@ -50,7 +52,8 @@ export class AuthGuard implements CanActivate, CanActivateChild, CanLoad {
     if (this.securityService.isUserAuthenticate()) {
       const claimType: string = next.data["claimType"];
       if (claimType) {
-        if (!this.securityService.hasClaim(claimType)) {
+        const claims = claimType.includes(',') ? claimType.split(',') : claimType;
+        if (!this.securityService.hasClaim(claims)) {
           this.toastr.error(`You don't have right to access this page `);
           return false;
         }

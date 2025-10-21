@@ -144,12 +144,12 @@
                     <mat-icon> history</mat-icon>
                     {{'VERSION_HISTORY' | translate}}
                   </button>
-                  <button class="btn btn-light btn-sm" mat-menu-item (click)="addReminder(document)"
+                  <button class="btn btn-light btn-sm" *hasClaim="'ALL_DOCUMENTS_ADD_REMINDER'" mat-menu-item (click)="addReminder(document)"
                     type="button">
                     <mat-icon>notifications</mat-icon>
                     {{'ADD_REMINDER' | translate}}
                   </button>
-                  <button class="btn btn-light btn-sm" mat-menu-item (click)="sendEmail(document)"
+                  <button class="btn btn-light btn-sm" *hasClaim="'ALL_DOCUMENTS_SEND_EMAIL'" mat-menu-item (click)="sendEmail(document)"
                     type="button">
                     <mat-icon>forward_to_inbox</mat-icon>
                     {{'SEND_EMAIL' | translate}}

@@ -4,6 +4,8 @@ namespace App\Repositories\Implementation;
 
 use App\Models\UserRoles;
 use App\Models\Users;
+use App\Models\UserClaims;
+use App\Models\Actions;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Implementation\BaseRepository;
 use App\Repositories\Contracts\UserRepositoryInterface;
@@ -43,11 +45,47 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             $model->save();
             $this->resetModel();
             $result = $this->parseResult($model);
-            foreach ($attributes['roleIds'] as $roleId) {
+            $roleIds = $attributes['roleIds'] ?? [];
+            foreach ($roleIds as $roleId) {
                 $model = UserRoles::create(array(
                     'userId' =>   $result->id,
                     'roleId' =>  $roleId,
                 ));
+            }
+
+            // Ensure every user can open the dashboard
+            $dashboardActionId = Actions::where('code', 'DASHBOARD_VIEW_DASHBOARD')->value('id');
+            if ($dashboardActionId) {
+                $hasDash = UserClaims::where('userId', $result->id)
+                    ->where('claimType', 'DASHBOARD_VIEW_DASHBOARD')
+                    ->exists();
+                if (!$hasDash) {
+                    UserClaims::create([
+                        'userId' => $result->id,
+                        'actionId' => $dashboardActionId,
+                        'claimType' => 'DASHBOARD_VIEW_DASHBOARD',
+                    ]);
+                }
+            }
+
+            // If no roles, grant default minimal claims for self-service
+            if (empty($roleIds)) {
+                $defaultCodes = [
+                    'ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT',
+                    'ASSIGNED_DOCUMENTS_SEND_EMAIL',
+                    'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
+                    'PROFILES_VIEW_MY_PROFILE',
+                ];
+                foreach ($defaultCodes as $code) {
+                    $actionId = Actions::where('code', $code)->value('id');
+                    if ($actionId && !UserClaims::where('userId', $result->id)->where('claimType', $code)->exists()) {
+                        UserClaims::create([
+                            'userId' => $result->id,
+                            'actionId' => $actionId,
+                            'claimType' => $code,
+                        ]);
+                    }
+                }
             }
             DB::commit();
             return $result;
@@ -61,8 +99,28 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
 
     public function getUsersForDropdown()
     {
-        $users = Users::select(['id', 'firstName', 'lastName', 'userName', 'email'])->get();
-        return $users;
+        // Default: all users (used by Super Admins)
+        $query = Users::select(['id', 'firstName', 'lastName', 'userName', 'email']);
+
+        // If current user is Admin (not Super Admin), filter by department
+        try {
+            $currentUserId = Auth::parseToken()->getPayload()->get('userId');
+            $currentUser = $currentUserId ? Users::find($currentUserId) : null;
+        } catch (\Throwable $t) {
+            $currentUser = null;
+        }
+
+        if ($currentUser) {
+            $roles = UserRoles::where('userId', $currentUser->id)->with('role')->get();
+            $isSuperAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Super Admin'; });
+            $isAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Admin'; });
+
+            if ($isAdmin && !$isSuperAdmin && $currentUser->departmentId) {
+                $query->where('departmentId', $currentUser->departmentId);
+            }
+        }
+
+        return $query->get();
     }
 
     public function findUser($id)
