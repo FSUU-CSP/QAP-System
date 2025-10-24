@@ -20,6 +20,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -62,6 +63,7 @@ import { DocumentSubmissionsComponent } from './document-submissions/document-su
     MatSortModule,
     MatPaginatorModule,
     MatInputModule,
+    MatAutocompleteModule,
     MatIconModule,
     MatButtonModule,
     SharedModule,

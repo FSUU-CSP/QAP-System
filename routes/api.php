@@ -212,10 +212,13 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/emailSMTPSetting/{id}', [EmailSMTPSettingController::class, 'edit']);
     });
 
-    Route::middleware('hasToken:ALL_DOCUMENTS_DOWNLOAD_DOCUMENT,ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT')->group(function () {
+    // Dedicated inline stream endpoint: use auth only; fine-grained permission is enforced in controller
+    Route::get('/document/{id}/stream/{isVersion}', [DocumentController::class, 'streamDocument']);
+
+    Route::middleware('hasToken:ALL_DOCUMENTS_DOWNLOAD_DOCUMENT,ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT,DOCUMENT_SUBMISSIONS_DOWNLOAD')->group(function () {
         Route::get('/document/{id}/download/{isVersion}', [DocumentController::class, 'downloadDocument']);
     });
-    Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS')->group(function () {
+    Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS,ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS,DOCUMENT_SUBMISSIONS_VIEW')->group(function () {
         Route::get('/document/{id}/readText/{isVersion}', [DocumentController::class, 'readTextDocument']);
     });
     Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS')->group(function () {
@@ -233,7 +236,7 @@ Route::middleware(['auth'])->group(function () {
     // Assigned documents should be visible to any authenticated user; filtering is done per-user in repository
     Route::get('/document/assignedDocuments', [DocumentController::class, 'assignedDocuments']);
 
-    Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS')->group(function () {
+    Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS,ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS,DOCUMENT_SUBMISSIONS_VIEW')->group(function () {
         Route::get('/document/{id}', [DocumentController::class, 'getDocumentbyId']);
     });
 
@@ -259,7 +262,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('/documentAuditTrail', [DocumentAuditTrailController::class, 'saveDocumentAuditTrail']);
 
-    Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS')->group(function () {
+    Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS,ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS,DOCUMENT_SUBMISSIONS_VIEW,DOCUMENT_SUBMISSIONS_COMMENT')->group(function () {
         Route::get('/documentComment/{documentId}', [DocumentCommentController::class, 'index']);
         Route::post('/documentComment', [DocumentCommentController::class, 'saveDocumentComment']);
         Route::delete('/documentComment/{id}', [DocumentCommentController::class, 'destroy']);
@@ -290,9 +293,8 @@ Route::middleware(['auth'])->group(function () {
     });
 
 
-    Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS')->group(function () {
-        Route::get('/document/{id}/isDownloadFlag/isPermission/{isPermission}', [DocumentPermissionController::class, 'getIsDownloadFlag']);
-    });
+    // Download-flag check should be available to any authenticated user; repository enforces fine-grained rules
+    Route::get('/document/{id}/isDownloadFlag/isPermission/{isPermission}', [DocumentPermissionController::class, 'getIsDownloadFlag']);
 
     Route::get('/documentversion/{documentId}', [DocumentVersionController::class, 'index']);
     

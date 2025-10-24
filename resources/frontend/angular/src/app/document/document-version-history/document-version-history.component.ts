@@ -39,16 +39,22 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
   }
 
   ngOnInit(): void {
-    this.loadDocumentVersions();
+    this.loadDocumentVersions(true);
+    // Listen for live uploads and refresh
+    this.sub$.sink = this.commonService.versionUploaded$.subscribe((docId) => {
+      if (docId === this.data.id) {
+        this.loadDocumentVersions(true);
+      }
+    });
   }
 
   closeDialog() {
     this.dialogRef.close();
   }
 
-  private loadDocumentVersions(): void {
+  private loadDocumentVersions(force: boolean = false): void {
     console.log('Loading document versions for document ID:', this.data.id);
-    this.sub$.sink = this.commonService.getDocumentVersions(this.data.id).subscribe(
+    this.sub$.sink = this.commonService.getDocumentVersions(this.data.id, force).subscribe(
       (versions: DocumentVersion[]) => {
         console.log('Received document versions:', versions);
         // Show only submissions (exclude the current/original version)

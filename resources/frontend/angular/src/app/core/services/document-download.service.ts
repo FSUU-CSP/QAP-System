@@ -110,7 +110,8 @@ export class DocumentDownloadService {
 
   private createDownloadObservable(request: DownloadRequest): Observable<HttpEvent<Blob>> {
     const cacheKey = `${request.documentId}_${request.isVersion}`;
-    const url = `document/${request.documentId}/download/${request.isVersion}`;
+    // Use stream endpoint for inline viewer to avoid requiring download claims
+    const url = `document/${request.documentId}/stream/${request.isVersion}`;
 
     return this.httpClient.get(url, {
       reportProgress: true,

@@ -5,10 +5,11 @@ import { ProfilesRoutingModule } from './profiles-routing.module';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { MatPaginatorModule } from '@angular/material/paginator';
 
 @NgModule({
   declarations: [ProfilesListComponent],
-  imports: [CommonModule, ProfilesRoutingModule, TranslateModule, FormsModule, NgSelectModule],
+  imports: [CommonModule, ProfilesRoutingModule, TranslateModule, FormsModule, NgSelectModule, MatPaginatorModule],
 })
 export class ProfilesModule {}
 

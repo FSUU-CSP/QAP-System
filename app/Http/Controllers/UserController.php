@@ -88,7 +88,41 @@ class UserController extends Controller
             }
         }
 
-        return response()->json($this->userRepository->getUsersForDropdown());
+        // Support query filtering and verified-only switch for mentions/autocomplete
+        $query = request()->query('q');
+        $verifiedOnly = filter_var(request()->query('verifiedOnly', 'false'), FILTER_VALIDATE_BOOLEAN);
+
+        $users = $this->userRepository->getUsersForDropdown();
+
+        // If repository returns a Collection
+        if ($users instanceof \Illuminate\Support\Collection) {
+            if ($verifiedOnly) {
+                $users = $users->filter(function ($u) {
+                    return (bool)($u->emailConfirmed ?? false) === true && (($u->status ?? '') === 'verified');
+                });
+            }
+            if (!empty($query)) {
+                $q = mb_strtolower($query);
+                $users = $users->filter(function ($u) use ($q) {
+                    $name = trim(($u->firstName ?? '') . ' ' . ($u->lastName ?? ''));
+                    return str_contains(mb_strtolower($u->email ?? ''), $q) || str_contains(mb_strtolower($name), $q);
+                });
+            }
+            return response()->json($users->values());
+        }
+
+        // If repository returns a Builder, apply filters at DB level
+        if ($verifiedOnly) {
+            $users = $users->where('emailConfirmed', 1)->where('status', 'verified');
+        }
+        if (!empty($query)) {
+            $users = $users->where(function ($q) use ($query) {
+                $q->where('email', 'like', '%' . $query . '%')
+                  ->orWhere('firstName', 'like', '%' . $query . '%')
+                  ->orWhere('lastName', 'like', '%' . $query . '%');
+            });
+        }
+        return response()->json($users->get());
     }
 
     /**
@@ -891,7 +925,20 @@ class UserController extends Controller
                 $query->where('departmentId', $departmentId);
             }
 
-            $users = $query->orderBy('lastName')->orderBy('firstName')->get();
+            // Pagination params: fall back to sensible defaults
+            $pageSize = (int) request()->query('pageSize', 12);
+            $skip = (int) request()->query('skip', 0);
+
+            // Clone the query for count before limit/offset
+            $countQuery = clone $query;
+            $count = (int) $countQuery->count();
+
+            $users = $query
+                ->orderBy('lastName')
+                ->orderBy('firstName')
+                ->skip($skip)
+                ->take($pageSize)
+                ->get();
 
             $results = $users->map(function (Users $u) {
                 $name = $u->userProfile && $u->userProfile->name
@@ -908,7 +955,12 @@ class UserController extends Controller
                 ];
             });
 
-            return response()->json($results);
+            return response()->json($results)
+                ->withHeaders([
+                    'totalCount' => $count,
+                    'pageSize' => $pageSize,
+                    'skip' => $skip,
+                ]);
         } catch (\Throwable $e) {
             \Log::error('profilesList error', [
                 'message' => $e->getMessage(),

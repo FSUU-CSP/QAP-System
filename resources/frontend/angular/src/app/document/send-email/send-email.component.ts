@@ -16,6 +16,7 @@ import { EmailSendService } from './email-send.service';
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
 
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { UserService } from 'src/app/user/user.service';
 
 @Component({
   selector: 'app-send-email',
@@ -26,6 +27,8 @@ export class SendEmailComponent extends BaseComponent implements OnInit {
   emailForm: UntypedFormGroup;
   public editor: any = ClassicEditor;
   isLoading = false;
+  userOptions: any[] = [];
+  selectedEmails: string[] = [];
   constructor(
     private fb: UntypedFormBuilder,
     private toastrService: ToastrService,
@@ -33,13 +36,34 @@ export class SendEmailComponent extends BaseComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) public data: DocumentInfo,
     private dialogRef: MatDialogRef<SendEmailComponent>,
     private commonService: CommonService,
-    private translationService: TranslationService
+    private translationService: TranslationService,
+    private userService: UserService
   ) {
     super();
   }
 
   ngOnInit(): void {
     this.createEmailForm();
+  }
+
+  onSearchUsers(term: string) {
+    const q = (term || '').trim();
+    this.sub$.sink = (this.userService as any).getUserDropdownWithQuery
+      ? (this.userService as any).getUserDropdownWithQuery(q, true).subscribe((list: any) => {
+          this.userOptions = Array.isArray(list) ? list : [];
+        })
+      : this.userService.getUserDropdown().subscribe((list: any) => {
+          const arr = Array.isArray(list) ? list : [];
+          this.userOptions = q ? arr.filter((u: any) => (u?.email || '').toLowerCase().includes(q.toLowerCase())) : arr;
+        });
+  }
+
+  onSelectEmails(values: any[]) {
+    // Update hidden control to first email or all joined; backend expects single 'email'
+    this.selectedEmails = (values || []).map((v: any) => (typeof v === 'string' ? v : v?.email)).filter(Boolean);
+    // If multiple, join by comma; backend currently accepts single email -> keep first
+    const email = this.selectedEmails[0] || '';
+    this.emailForm.get('toAddress').setValue(email);
   }
 
   closeDialog() {

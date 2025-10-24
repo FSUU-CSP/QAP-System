@@ -422,6 +422,11 @@
   "DIDNT_RECEIVE_CODE": "Didn't receive the code?",
   "RESEND_CODE": "Resend Code",
   "SENDING": "Sending...",
+  "VIEW_SUBMISSIONS": "View Submissions",
+  "COMMENT_ON_SUBMISSIONS": "Comment on Submissions",
+  "DOWNLOAD_SUBMISSION_FILE": "Download Submission File",
+  "ADD_DEPARTMENT": "Add Department",
+  "EDIT_DEPARTMENT": "Edit Department",
   "BACK_TO_REGISTRATION": "Back to Registration",
   "SENDING_VERIFICATION": "Sending Verification..."
 }

@@ -46,11 +46,13 @@ class AuthController extends Controller
 
         $user = Auth::user();
 
+        // Only include non-deleted roles in claims aggregation
         $userClaimsFromRole =  DB::table('userRoles')
             ->select('roleClaims.claimType')
             ->leftJoin('roles', 'roles.id', '=', 'userRoles.roleId')
             ->leftJoin('roleClaims', 'roleClaims.roleId', '=', 'roles.id')
             ->where('userRoles.userId', '=', $user->id)
+            ->where('roles.isDeleted', '=', 0)
             ->get()
             ->toArray();
 
@@ -66,6 +68,25 @@ class AuthController extends Controller
             return $value->claimType;
         }, $allClaimsObjArray);
 
+        // Fallback to default minimal permissions when the user has no active roles and no user-level claims
+        $hasActiveRoles = DB::table('userRoles')
+            ->leftJoin('roles', 'roles.id', '=', 'userRoles.roleId')
+            ->where('userRoles.userId', '=', $user->id)
+            ->where('roles.isDeleted', '=', 0)
+            ->exists();
+
+        if (!$hasActiveRoles && count($userClaims) === 0) {
+            $userClaims = [
+                'DASHBOARD_VIEW_DASHBOARD',
+                'ALL_DOCUMENTS_VIEW_DOCUMENTS',
+                'ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT',
+                'ASSIGNED_DOCUMENTS_SEND_EMAIL',
+                'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
+                'PROFILES_VIEW_MY_PROFILE',
+            ];
+        }
+
+        $userClaims = array_values(array_unique($userClaims));
         sort($userClaims);
 
         $user->claims = $userClaims;
@@ -101,6 +122,7 @@ class AuthController extends Controller
             ->leftJoin('roles', 'roles.id', '=', 'userRoles.roleId')
             ->leftJoin('roleClaims', 'roleClaims.roleId', '=', 'roles.id')
             ->where('userRoles.userId', '=', $user->id)
+            ->where('roles.isDeleted', '=', 0)
             ->get()
             ->toArray();
 
@@ -116,6 +138,24 @@ class AuthController extends Controller
             return $value->claimType;
         }, $allClaimsObjArray);
 
+        $hasActiveRoles = DB::table('userRoles')
+            ->leftJoin('roles', 'roles.id', '=', 'userRoles.roleId')
+            ->where('userRoles.userId', '=', $user->id)
+            ->where('roles.isDeleted', '=', 0)
+            ->exists();
+
+        if (!$hasActiveRoles && count($userClaims) === 0) {
+            $userClaims = [
+                'DASHBOARD_VIEW_DASHBOARD',
+                'ALL_DOCUMENTS_VIEW_DOCUMENTS',
+                'ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT',
+                'ASSIGNED_DOCUMENTS_SEND_EMAIL',
+                'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
+                'PROFILES_VIEW_MY_PROFILE',
+            ];
+        }
+
+        $userClaims = array_values(array_unique($userClaims));
         sort($userClaims);
 
         $user->claims = $userClaims;

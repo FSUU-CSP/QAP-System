@@ -88,7 +88,7 @@ export const ROUTES: RouteInfo[] = [
     icon: 'briefcase',
     class: '',
     groupTitle: false,
-    claims: ['USER_VIEW_USERS'],
+    claims: ['DEPARTMENT_ADD_DEPARTMENT','DEPARTMENT_EDIT_DEPARTMENT','DEPARTMENT_VIEW_USERS'],
     submenu: [],
   },
   {

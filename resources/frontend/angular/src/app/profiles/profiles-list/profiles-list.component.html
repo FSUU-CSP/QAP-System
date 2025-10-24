@@ -11,11 +11,10 @@
         </div>
       </div>
     </div>
-
-    <!-- Search Section -->
-    <div class="card m-b-15">
-      <div class="body">
-        <div class="row margin-2">
+    <div class="profiles-list-container">
+      <!-- Search Section -->
+      <div class="search-section">
+        <div class="row">
           <div class="col-md-4">
             <label class="form-label">{{'SEARCH_BY_NAME' | translate}}</label>
             <input class="form-control" placeholder="{{'SEARCH_BY_NAME' | translate}}" [ngModel]="searchName" (ngModelChange)="searchName=$event; onSearchChange()">
@@ -36,31 +35,35 @@
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="row" *ngIf="!isLoading">
-      <div class="col-lg-4 col-md-6" *ngFor="let p of profiles">
-        <div class="profile-card">
-          <div class="profile-card__header"></div>
-          <div class="profile-card__body">
-            <div class="profile-card__name">{{ p.name }}</div>
-            <div class="profile-card__line">{{ p.position }}</div>
-            <div class="profile-card__line">{{ p.program_office }}</div>
-            <div class="profile-card__email">
-              <i class="fas fa-envelope"></i>
-              <span>{{ p.email }}</span>
+      <div class="cards-container" *ngIf="!isLoading">
+        <div class="row">
+          <div class="col-lg-4 col-md-6" *ngFor="let p of profiles">
+            <div class="profile-card">
+              <div class="profile-card__header"></div>
+              <div class="profile-card__body">
+                <div class="profile-card__name">{{ p.name }}</div>
+                <div class="profile-card__line">{{ p.position }}</div>
+                <div class="profile-card__line">{{ p.program_office }}</div>
+                <div class="profile-card__email">
+                  <i class="fas fa-envelope"></i>
+                  <span>{{ p.email }}</span>
+                </div>
+              </div>
+              <div class="profile-card__footer">
+                <button class="profile-card__btn" (click)="viewProfile(p.id)">
+                  <i class="fas fa-external-link-alt"></i>
+                  <span>{{'VIEW_PROFILE' | translate}}</span>
+                </button>
+              </div>
             </div>
           </div>
-          <div class="profile-card__footer">
-            <button class="profile-card__btn" (click)="viewProfile(p.id)">
-              <i class="fas fa-external-link-alt"></i>
-              <span>{{'VIEW_PROFILE' | translate}}</span>
-            </button>
-          </div>
+        </div>
+        <div class="paginator-container">
+          <mat-paginator [length]="totalCount" [pageSize]="pageSize" [pageSizeOptions]="[6, 12, 24]"></mat-paginator>
         </div>
       </div>
+      <div *ngIf="isLoading">Loading...</div>
     </div>
-    <div *ngIf="isLoading">Loading...</div>
   </div>
 </section>
 

@@ -144,6 +144,11 @@ export class DocumentUploadOwnVersionComponent
             this.toastrService.success(successMessage);
           }
           
+          // Notify listeners that a new version was uploaded and close dialog
+          try {
+            // CommonService is provided via DocumentService dependency path
+            (this.documentService as any).commonService?.notifyVersionUploaded?.(this.data.id);
+          } catch {}
           this.dialogRef.close(true);
         },
         (error) => {

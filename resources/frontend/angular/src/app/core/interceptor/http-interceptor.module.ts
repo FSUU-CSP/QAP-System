@@ -53,9 +53,14 @@ export class HttpRequestInterceptor implements HttpInterceptor {
                 this.securityService.logout();
                 this.router.navigate(['login']);
               } else if (err.status === 403) {
-                this.toastrService.error(
-                  `you don't have permission to perform this access.`
-                );
+                // Suppress 403 toast for inline stream permission checks
+                if (newReq.url.indexOf('/document/') > -1 && newReq.url.indexOf('/stream/') > -1) {
+                  // no toast; preview will handle by hiding actions
+                } else {
+                  this.toastrService.error(
+                    `you don't have permission to perform this access.`
+                  );
+                }
               } else if (err.status === 429) {
                 this.toastrService.warning(
                   'Too many requests. Please wait a moment before trying again.'
@@ -95,9 +100,13 @@ export class HttpRequestInterceptor implements HttpInterceptor {
                   this.securityService.logout();
                   this.router.navigate(['login']);
                 } else if (err.status === 403) {
-                  this.toastrService.error(
-                    `you don't have permission to perform this access.`
-                  );
+                  if (newReq.url.indexOf('/document/') > -1 && newReq.url.indexOf('/stream/') > -1) {
+                    // suppress toast for inline stream
+                  } else {
+                    this.toastrService.error(
+                      `you don't have permission to perform this access.`
+                    );
+                  }
                 } else if (err.status === 429) {
                   this.toastrService.warning(
                     'Too many requests. Please wait a moment before trying again.'

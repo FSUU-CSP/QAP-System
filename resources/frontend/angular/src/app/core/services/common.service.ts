@@ -7,7 +7,7 @@ import {
 } from '@angular/common/http';
 import { CommonError } from '@core/error-handler/common-error';
 import { CommonHttpErrorService } from '@core/error-handler/common-http-error.service';
-import { Observable, of } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { User } from '@core/domain-classes/user';
 import { catchError, shareReplay, tap } from 'rxjs/operators';
 import { Role } from '@core/domain-classes/role';
@@ -32,6 +32,15 @@ export class CommonService {
   // Cache for document versions to avoid refetching on quick revisits
   private documentVersionsCache = new Map<string, { expiry: number; observable$: Observable<DocumentVersion[]> }>();
   private readonly versionsCacheTtlMs = 2 * 60 * 1000; // 2 minutes
+
+  // Broadcast when a new version is uploaded, payload: documentId
+  private versionUploadedSubject = new Subject<string>();
+  versionUploaded$ = this.versionUploadedSubject.asObservable();
+  notifyVersionUploaded(documentId: string) {
+    // Invalidate cache immediately and emit notification
+    this.documentVersionsCache.delete(documentId);
+    this.versionUploadedSubject.next(documentId);
+  }
 
   getUsers(): Observable<User[] | CommonError> {
     const url = `user`;
@@ -115,7 +124,10 @@ export class CommonService {
     isPermission: boolean
   ): Observable<boolean> {
     const url = `document/${documentId}/isDownloadFlag/isPermission/${isPermission}`;
-    return this.httpClient.get<boolean>(url);
+    return this.httpClient.get<boolean>(url).pipe(
+      // For any error (403 or others), return false and don't surface a global toast
+      catchError(() => of(false))
+    );
   }
 
   getDocumentToken(documentId: string): Observable<{ [key: string]: string }> {

@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { BasePreviewComponent } from './base-preview/base-preview.component';
 import { HasClaimDirective } from './has-claim.directive';
 import { PipesModule } from './pipes/pipes.module';
@@ -44,7 +45,8 @@ import { NoPreviewAvailableComponent } from './no-preview-available/no-preview-a
     PipesModule,
     MatProgressSpinnerModule,
     TranslateModule,
-    NgSelectModule
+    NgSelectModule,
+    MatAutocompleteModule
   ],
   exports: [
     CommonModule,
@@ -64,6 +66,7 @@ import { NoPreviewAvailableComponent } from './no-preview-available/no-preview-a
     TranslateModule,
     PipesModule,
     NgSelectModule,
+    MatAutocompleteModule,
   ],
 })
 export class SharedModule {}

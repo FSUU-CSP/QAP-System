@@ -227,6 +227,8 @@ export class DocumentListComponent
 
     // Always include current meta tag filter
     this.documentResource.metaTags = this.currentMetaTagValue;
+    // Preserve current department filter
+    this.documentResource.departmentId = this.selectedDepartmentIdForFilter || '';
 
     this.paginator.pageIndex = 0;
     this.dataSource.loadDocuments(this.documentResource);
@@ -690,6 +692,11 @@ export class DocumentListComponent
     // Server-side filter: set departmentId and reload list (pagination-aware)
     this.selectedDepartmentIdForFilter = departmentId || null;
     this.documentResource.departmentId = this.selectedDepartmentIdForFilter || '';
+    // Preserve current category and meta-tags filters
+    if (this.categorySelect && this.categorySelect.value) {
+      this.documentResource.categoryId = this.categorySelect.value;
+    }
+    this.documentResource.metaTags = this.currentMetaTagValue;
     this.documentResource.skip = 0;
     if (this.paginator) this.paginator.pageIndex = 0;
     this.dataSource.setClientFilter(undefined);

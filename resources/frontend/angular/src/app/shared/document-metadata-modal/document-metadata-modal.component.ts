@@ -94,6 +94,16 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
         this.loadBulkDocumentVersions();
       }
     }
+    // Live refresh when a new version is uploaded elsewhere
+    this.sub$.sink = this.commonService.versionUploaded$.subscribe((docId) => {
+      if (!docId) return;
+      if (!this.isBulkMode && this.document && this.document.documentId === docId) {
+        this.loadDocumentVersions();
+      }
+      if (this.isBulkMode && this.documents && this.documents.some(d => d.documentId === docId)) {
+        this.loadBulkDocumentVersions();
+      }
+    });
   }
 
   loadDocumentVersions() {
@@ -101,7 +111,7 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
 
     this.isLoading = true;
     const token = ++this.singleLoadToken;
-    this.sub$.sink = this.commonService.getDocumentVersions(this.document.documentId).subscribe(
+    this.sub$.sink = this.commonService.getDocumentVersions(this.document.documentId, true).subscribe(
       (versions: DocumentVersion[]) => {
         if (token !== this.singleLoadToken) return; // stale load
         this.isLoading = false;
@@ -145,7 +155,7 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
           const document = docs[currentIndex];
           if (!document) break;
           try {
-            const versions = await this.commonService.getDocumentVersions(document.documentId).toPromise();
+            const versions = await this.commonService.getDocumentVersions(document.documentId, true).toPromise();
             let submittedVersions = (versions || []).filter(v => !v.isCurrentVersion);
             if (this.allowedCreatorUserIds && this.allowedCreatorUserIds.length > 0) {
               const allowed = new Set(this.allowedCreatorUserIds);

@@ -105,16 +105,48 @@ export class UserService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
-  // Faculty & Staff Profiles summaries (department-scoped server-side)
-  getProfiles(filters?: { name?: string; email?: string; departmentId?: string }): Observable<any[] | CommonError> {
+  // Queryable dropdown for mentions/autocomplete
+  getUserDropdownWithQuery(q: string, verifiedOnly: boolean = false): Observable<User[] | CommonError> {
+    const params: any = { q };
+    if (verifiedOnly) params.verifiedOnly = 'true';
+    const query = new URLSearchParams(params).toString();
+    const url = `user-dropdown?${query}`;
+    return this.httpClient.get<User[]>(url)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  // Faculty & Staff Profiles summaries (department-scoped server-side) with pagination
+  getProfiles(
+    filters?: { name?: string; email?: string; departmentId?: string; pageSize?: number; skip?: number }
+  ): Observable<any | CommonError> {
     const params: any = {};
     if (filters?.name) params.name = filters.name;
     if (filters?.email) params.email = filters.email;
     if (filters?.departmentId) params.departmentId = filters.departmentId;
+    if (typeof filters?.pageSize === 'number') params.pageSize = String(filters.pageSize);
+    if (typeof filters?.skip === 'number') params.skip = String(filters.skip);
     const query = new URLSearchParams(params).toString();
     const url = query ? `profiles?${query}` : `profiles`;
-    return this.httpClient.get<any[]>(url)
-      .pipe(catchError(this.commonHttpErrorService.handleError));
+    return this.httpClient.get<any[]>(url, { observe: 'response' })
+      .pipe(
+        // Normalize to { items, totalCount, pageSize, skip }
+        // Map here inline to avoid changing many callers
+        (source) => new Observable((subscriber) => {
+          const subscription = source.subscribe({
+            next: (resp: any) => {
+              const headers = resp?.headers;
+              const totalCount = parseInt(headers?.get('totalCount') || '0', 10);
+              const pageSize = parseInt(headers?.get('pageSize') || '10', 10);
+              const skip = parseInt(headers?.get('skip') || '0', 10);
+              subscriber.next({ items: resp?.body || [], totalCount, pageSize, skip });
+              subscriber.complete();
+            },
+            error: (err) => subscriber.error(err),
+          });
+          return () => subscription.unsubscribe();
+        }),
+        catchError(this.commonHttpErrorService.handleError)
+      );
   }
 
   getUserProfile(id: string): Observable<any | CommonError> {

@@ -12,6 +12,10 @@ use App\Repositories\Contracts\DocumentTokenRepositoryInterface;
 use App\Repositories\Contracts\UserNotificationRepositoryInterface;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Models\UserRoles;
+use App\Models\Users;
 use Ramsey\Uuid\Uuid;
 use Illuminate\Support\Facades\Request as StaticRequest;
 use Carbon\Carbon;
@@ -141,6 +145,147 @@ class DocumentController extends Controller
             $response = ["result" => [$file_contents]];
             return response($response);
         }
+    }
+
+    /**
+     * Stream document for inline preview with explicit per-user permission check.
+     * Allows users who are assigned via user/role/department permissions (time-window aware)
+     * to view the file inline even if they don't have download claims.
+     */
+    public function streamDocument($id, $isVersion)
+    {
+        try {
+            // When a version is requested, evaluate permissions against the parent document
+            $bool = filter_var($isVersion, FILTER_VALIDATE_BOOLEAN);
+            $permissionDocId = $id;
+            if ($bool === true) {
+                $version = DocumentVersions::withoutGlobalScope('isDeleted')->withTrashed()->find($id);
+                if ($version && $version->documentId) {
+                    $permissionDocId = $version->documentId;
+                }
+            }
+
+            if (!$this->userCanViewDocument($permissionDocId)) {
+                return response()->json(['message' => 'Forbidden'], 403);
+            }
+            return $this->downloadDocument($id, $isVersion);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => 'Error streaming document'], 500);
+        }
+    }
+
+    private function userCanViewDocument($documentId)
+    {
+        try {
+            $userId = Auth::parseToken()->getPayload()->get('userId');
+        } catch (\Throwable $t) {
+            $userId = null;
+        }
+        if (!$userId) return false;
+
+        // Fast-path: honor global view claims from JWT
+        try {
+            $claims = Auth::parseToken()->getPayload()->get('claims') ?? [];
+        } catch (\Throwable $t) {
+            $claims = [];
+        }
+        if (is_array($claims) && in_array('ALL_DOCUMENTS_VIEW_DOCUMENTS', $claims, true)) {
+            return true;
+        }
+
+        $userRoles = UserRoles::select('roleId')
+            ->where('userId', $userId)
+            ->pluck('roleId')
+            ->toArray();
+        $userDepartmentId = Users::where('id', $userId)->value('departmentId');
+
+        $query = Documents::where('documents.id', '=', $documentId)
+            ->where(function ($query) use ($userId, $userRoles, $userDepartmentId) {
+                // Direct user permission (view allowed regardless of download flag)
+                $query->whereExists(function ($q) use ($userId) {
+                    $q->select(DB::raw(1))
+                        ->from('documentUserPermissions')
+                        ->whereRaw('documentUserPermissions.documentId = documents.id')
+                        ->where('documentUserPermissions.userId', '=', $userId)
+                        ->where(function ($qq) {
+                            $qq->where('documentUserPermissions.isTimeBound', '=', '0')
+                                ->orWhere(function ($qqq) {
+                                    $date = date('Y-m-d');
+                                    $startDate = Carbon::createFromFormat('Y-m-d', $date)->startOfDay();
+                                    $endDate = Carbon::createFromFormat('Y-m-d', $date)->endOfDay();
+                                    $qqq->where('documentUserPermissions.isTimeBound', '=', '1')
+                                        ->whereDate('documentUserPermissions.startDate', '<=', $startDate)
+                                        ->whereDate('documentUserPermissions.endDate', '>=', $endDate);
+                                });
+                        });
+                })
+                // Role-based permission, gated by optional department permissions
+                ->orWhere(function ($orQuery) use ($userRoles, $userDepartmentId) {
+                    $orQuery->whereExists(function ($q) use ($userRoles) {
+                        $q->select(DB::raw(1))
+                            ->from('documentRolePermissions')
+                            ->whereRaw('documentRolePermissions.documentId = documents.id')
+                            ->whereIn('documentRolePermissions.roleId', $userRoles)
+                            ->where(function ($qq) {
+                                $qq->where('documentRolePermissions.isTimeBound', '=', '0')
+                                    ->orWhere(function ($qqq) {
+                                        $date = date('Y-m-d');
+                                        $startDate = Carbon::createFromFormat('Y-m-d', $date)->startOfDay();
+                                        $endDate = Carbon::createFromFormat('Y-m-d', $date)->endOfDay();
+                                        $qqq->where('documentRolePermissions.isTimeBound', '=', '1')
+                                            ->whereDate('documentRolePermissions.startDate', '<=', $startDate)
+                                            ->whereDate('documentRolePermissions.endDate', '>=', $endDate);
+                                    });
+                            });
+                    })
+                    ->where(function ($deptGate) use ($userDepartmentId) {
+                        // If there are no department-specific permissions, allow. If there are, enforce matching department.
+                        $deptGate->whereNotExists(function ($sub) {
+                            $sub->select(DB::raw(1))
+                                ->from('documentDepartmentPermissions')
+                                ->whereRaw('documentDepartmentPermissions.documentId = documents.id');
+                        })->orWhereExists(function ($sub) use ($userDepartmentId) {
+                            $sub->select(DB::raw(1))
+                                ->from('documentDepartmentPermissions')
+                                ->whereRaw('documentDepartmentPermissions.documentId = documents.id')
+                                ->where('documentDepartmentPermissions.departmentId', '=', $userDepartmentId)
+                                ->where(function ($qq) {
+                                    $qq->where('documentDepartmentPermissions.isTimeBound', '=', '0')
+                                        ->orWhere(function ($qqq) {
+                                            $date = date('Y-m-d');
+                                            $startDate = Carbon::createFromFormat('Y-m-d', $date)->startOfDay();
+                                            $endDate = Carbon::createFromFormat('Y-m-d', $date)->endOfDay();
+                                            $qqq->where('documentDepartmentPermissions.isTimeBound', '=', '1')
+                                                ->whereDate('documentDepartmentPermissions.startDate', '<=', $startDate)
+                                                ->whereDate('documentDepartmentPermissions.endDate', '>=', $endDate);
+                                        });
+                                });
+                        });
+                    });
+                })
+                // Department-only permission
+                ->orWhere(function ($deptOnly) use ($userDepartmentId) {
+                    $deptOnly->whereExists(function ($q) use ($userDepartmentId) {
+                        $q->select(DB::raw(1))
+                            ->from('documentDepartmentPermissions')
+                            ->whereRaw('documentDepartmentPermissions.documentId = documents.id')
+                            ->where('documentDepartmentPermissions.departmentId', '=', $userDepartmentId)
+                            ->where(function ($qq) {
+                                $qq->where('documentDepartmentPermissions.isTimeBound', '=', '0')
+                                    ->orWhere(function ($qqq) {
+                                        $date = date('Y-m-d');
+                                        $startDate = Carbon::createFromFormat('Y-m-d', $date)->startOfDay();
+                                        $endDate = Carbon::createFromFormat('Y-m-d', $date)->endOfDay();
+                                        $qqq->where('documentDepartmentPermissions.isTimeBound', '=', '1')
+                                            ->whereDate('documentDepartmentPermissions.startDate', '<=', $startDate)
+                                            ->whereDate('documentDepartmentPermissions.endDate', '>=', $endDate);
+                                    });
+                            });
+                    });
+                });
+            });
+
+        return $query->count() > 0;
     }
 
     public function saveDocument(Request $request)

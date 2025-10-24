@@ -27,6 +27,8 @@ class DatabaseSeeder extends Seeder
             PermissionSeederV26::class,
             PermissionSeederV27::class,
             PermissionSeederV28::class,
+            PermissionSeederV29::class,
+            PermissionSeederV30::class,
             DepartmentSeeder::class,
         ]);
     }

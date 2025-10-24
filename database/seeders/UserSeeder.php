@@ -28,6 +28,7 @@ class UserSeeder extends Seeder
             'normalizedEmail' => 'ADMIN@EXAMPLE.COM',
             'emailConfirmed' => true,
             'password' => Hash::make('password'),
+            'status' => 'verified',
             'securityStamp' => '',
             'concurrencyStamp' => '',
             'phoneNumber' => null,
