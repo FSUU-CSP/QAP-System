@@ -46,13 +46,32 @@
         [allowedCreatorUserIds]="allowedCreatorUserIds">
       </app-document-metadata-modal>
 
-      <app-document-metadata-modal
-        *ngIf="isBulkMode && bulkDocumentViews?.length"
-        [documents]="bulkDocumentViews"
-        [isBulkMode]="true"
-        [hideHeader]="true"
-        [allowedCreatorUserIds]="allowedCreatorUserIds">
-      </app-document-metadata-modal>
+      <!-- Render separate table containers in order: Creative Efforts, Seminars, TOR -->
+      <ng-container *ngIf="isBulkMode">
+        <app-document-metadata-modal
+          *ngIf="bulkCreativeViews?.length"
+          [documents]="bulkCreativeViews"
+          [isBulkMode]="true"
+          [hideHeader]="true"
+          [allowedCreatorUserIds]="allowedCreatorUserIds">
+        </app-document-metadata-modal>
+
+        <app-document-metadata-modal
+          *ngIf="bulkSeminarViews?.length"
+          [documents]="bulkSeminarViews"
+          [isBulkMode]="true"
+          [hideHeader]="true"
+          [allowedCreatorUserIds]="allowedCreatorUserIds">
+        </app-document-metadata-modal>
+
+        <app-document-metadata-modal
+          *ngIf="bulkTorViews?.length"
+          [documents]="bulkTorViews"
+          [isBulkMode]="true"
+          [hideHeader]="true"
+          [allowedCreatorUserIds]="allowedCreatorUserIds">
+        </app-document-metadata-modal>
+      </ng-container>
     </div>
   </div>
 </section>

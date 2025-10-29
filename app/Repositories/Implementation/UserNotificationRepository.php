@@ -45,8 +45,10 @@ class UserNotificationRepository extends BaseRepository implements UserNotificat
             ->where('userNotifications.userId', '=', $userId)
             ->where('documents.isDeleted', '=', false)
             ->where('documents.isPermanentDelete', '=', false)
-            ->orderBy('userNotifications.isRead', 'DESC')
+            // Unread first, then newest by createdDate; tie-break by id
+            ->orderBy('userNotifications.isRead', 'ASC')
             ->orderBy('userNotifications.createdDate', 'DESC')
+            ->orderBy('userNotifications.id', 'DESC')
             ->leftJoin('documents', 'userNotifications.documentId', '=', 'documents.id');
 
         $results = $query->take(10)->get();
@@ -75,7 +77,9 @@ class UserNotificationRepository extends BaseRepository implements UserNotificat
         }
 
         if ($orderBy == 'createdDate') {
-            $query = $query->orderBy('userNotifications.createdDate', $direction);
+            $query = $query
+                ->orderBy('userNotifications.createdDate', $direction)
+                ->orderBy('userNotifications.id', 'DESC');
         }
 
         if ($attributes->name) {
@@ -157,6 +161,24 @@ class UserNotificationRepository extends BaseRepository implements UserNotificat
 
         $userNotifications = UserNotifications::where('userId', '=', $userId)
             ->where('documentId', '=', $documentId)->get();
+
+        foreach ($userNotifications as $userNotification) {
+            $userNotification->isRead = true;
+            $userNotification->save();
+        }
+        return;
+    }
+
+    public function markAsReadByVersionId($documentId, $versionId)
+    {
+        $userId = Auth::parseToken()->getPayload()->get('userId');
+        if ($userId == null) {
+            throw new RepositoryException('User does not exist.');
+        }
+
+        $userNotifications = UserNotifications::where('userId', '=', $userId)
+            ->where('documentId', '=', $documentId)
+            ->where('message', 'like', '%v:' . $versionId . '%')->get();
 
         foreach ($userNotifications as $userNotification) {
             $userNotification->isRead = true;

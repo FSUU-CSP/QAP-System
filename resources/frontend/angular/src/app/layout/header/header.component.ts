@@ -4,6 +4,7 @@ import {
   Inject,
   ElementRef,
   OnInit,
+  OnDestroy,
   Renderer2,
   HostListener,
   ChangeDetectorRef,
@@ -24,7 +25,7 @@ import { Direction } from '@angular/cdk/bidi';
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
   isNavbarCollapsed = true;
   isNavbarShow = true;
   countryName: string | string[] = [];
@@ -36,11 +37,14 @@ export class HeaderComponent implements OnInit {
   language: LanguageFlag;
   newNotificationCount = 0;
   notifications: UserNotification[] = [];
-  refereshReminderTimeInMinute = 10;
+  // Refresh notifications occasionally; avoid frequent reload flicker
+  notificationRefreshIntervalMs = 300000; // 5 minutes
   logoImage = '';
   isUnReadNotification = false;
   languages: LanguageFlag[] = [];
   direction: Direction;
+  private notifTimer: any;
+  private lastNotifiedCount: number = -1;
 
   constructor(
     @Inject(DOCUMENT) private document: Document,
@@ -67,12 +71,30 @@ export class HeaderComponent implements OnInit {
     //   this.isNavbarShow = false;
     // }
   }
+  @HostListener('window:focus', [])
+  onWindowFocus() {
+    // Refresh notifications when the window/tab regains focus
+    this.getNotification();
+  }
   ngOnInit() {
     this.setTopLogAndName();
     this.getNotification();
     this.setDefaultLanguage();
     this.companyProfileSubscription();
     this.getLangDir();
+    // Live update for bell count when unread comments are marked read in other views
+    window.addEventListener('notif-decrement', (e: any) => {
+      const dec = e?.detail?.decrement || 1;
+      this.newNotificationCount = Math.max(0, (this.newNotificationCount || 0) - dec);
+      this.isUnReadNotification = this.newNotificationCount > 0;
+      this.cd.detectChanges();
+    });
+  }
+
+  ngOnDestroy() {
+    if (this.notifTimer) {
+      clearTimeout(this.notifTimer);
+    }
   }
 
   getLangDir() {
@@ -133,17 +155,21 @@ export class HeaderComponent implements OnInit {
 
     this.notificationService
       .getNotification()
-      .subscribe((notifications: UserNotification[]) => {
-        this.newNotificationCount = notifications.filter(
-          (c) => !c.isRead
-        ).length;
-        this.notifications = notifications;
-        this.isUnReadNotification = this.notifications.some((n) => !n.isRead);
-        this.cd.detectChanges();
-
-        setTimeout(() => {
-          this.getNotification();
-        }, this.refereshReminderTimeInMinute * 60 * 1000);
+      .subscribe({
+        next: (notifications: UserNotification[]) => {
+          this.newNotificationCount = notifications.filter((c) => !c.isRead).length;
+          this.notifications = notifications;
+          this.isUnReadNotification = this.notifications.some((n) => !n.isRead);
+          this.cd.detectChanges();
+          // Notify lists only when the unread count actually changes
+          if (this.lastNotifiedCount !== this.newNotificationCount) {
+            this.lastNotifiedCount = this.newNotificationCount;
+            try { window.dispatchEvent(new CustomEvent('notif-refresh')); } catch {}
+          }
+        },
+        error: (err) => {
+          // No periodic backoff; rely on focus/manual refresh/events
+        }
       });
   }
 

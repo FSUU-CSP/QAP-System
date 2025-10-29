@@ -60,6 +60,10 @@ export interface UserProfile {
   undergraduate_degree_hyperlink?: string;
   graduate_degree_hyperlink?: string;
   post_graduate_degree_hyperlink?: string;
+  // Linked version ids for preview links
+  undergraduate_linkedVersionId?: string;
+  graduate_linkedVersionId?: string;
+  post_graduate_linkedVersionId?: string;
   created_at?: string;
   updated_at?: string;
 } 

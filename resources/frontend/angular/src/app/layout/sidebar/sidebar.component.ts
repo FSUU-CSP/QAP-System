@@ -67,7 +67,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
       hasAny(user.claims, [
         'USER_VIEW_USERS',
         'ROLE_VIEW_ROLES',
-        'ALL_DOCUMENTS_VIEW_DOCUMENTS'
+        'ALL_DOCUMENTS_VIEW_DOCUMENTS',
+        'ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS'
       ])
     );
     // Always include My Profile in the sidebar for all users, including admins

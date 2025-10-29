@@ -18,15 +18,21 @@
       </div>
     </div>
 
-    <div class="row mt-3">
+    <div class="row mt-3" *ngIf="!(isProfessional || isOtherCredentials || isCommunityOffCampus || isCommunityOnCampus || isResearch)">
       <div class="col-md-6">
-        <label>Name</label>
-        <input type="text" class="form-control" formControlName="originalName" placeholder="Enter file name to display">
+        <label *ngIf="isSeminar">Name</label>
+        <label *ngIf="isTOR">Degree</label>
+        <label *ngIf="isCreative">Title/Topic/Activity</label>
+        <input type="text" class="form-control" formControlName="originalName" placeholder="Enter title/name">
+      </div>
+      <div class="col-md-6" *ngIf="isTOR">
+        <label>Minor/Major</label>
+        <input type="text" class="form-control" formControlName="torMinorMajor" placeholder="Enter minor/major">
       </div>
     </div>
 
     <!-- Additional metadata fields -->
-    <div class="row mt-3">
+    <div class="row mt-3" *ngIf="isSeminar">
       <div class="col-md-4">
         <label>Host/Organizer</label>
         <input type="text" class="form-control" formControlName="hostOrganizer" placeholder="Enter host or organizer">
@@ -38,6 +44,135 @@
       <div class="col-md-4">
         <label>Venue</label>
         <input type="text" class="form-control" formControlName="venue" placeholder="Enter venue">
+      </div>
+    </div>
+
+    <div class="row mt-3" *ngIf="isTOR">
+      <div class="col-md-4">
+        <label>School Attended</label>
+        <input type="text" class="form-control" formControlName="torSchoolAttended" placeholder="Enter school attended">
+      </div>
+      <div class="col-md-4">
+        <label>Year Graduated</label>
+        <input type="text" class="form-control" formControlName="torYearGraduated" placeholder="Enter year graduated">
+      </div>
+      <div class="col-md-4">
+        <label>Awards Received</label>
+        <input type="text" class="form-control" formControlName="torAwardsReceived" placeholder="Enter awards received">
+      </div>
+    </div>
+
+    <div class="row mt-3" *ngIf="isTOR">
+      <div class="col-md-6">
+        <label>Special order number</label>
+        <input type="text" class="form-control" formControlName="torSpecialOrderNumber" placeholder="Enter special order number">
+      </div>
+    </div>
+
+    <div class="row mt-3" *ngIf="isCreative">
+      <div class="col-md-4">
+        <label>Designation/Role</label>
+        <input type="text" class="form-control" formControlName="creDesignation" placeholder="Enter designation/role">
+      </div>
+      <div class="col-md-4">
+        <label>Inclusive Date/s</label>
+        <input type="text" class="form-control" formControlName="creInclusiveDates" placeholder="e.g. Jan–Mar 2025">
+      </div>
+      <div class="col-md-4">
+        <label>Venue</label>
+        <input type="text" class="form-control" formControlName="creVenue" placeholder="Enter venue">
+      </div>
+    </div>
+    
+    <!-- Other Credentials / Other Qualifications -->
+    <div class="row mt-3" *ngIf="isOtherCredentials">
+      <div class="col-md-4">
+        <label>Title</label>
+        <input type="text" class="form-control" formControlName="originalName" placeholder="Enter title">
+      </div>
+      <div class="col-md-4">
+        <label>School Attended</label>
+        <input type="text" class="form-control" formControlName="ocSchoolAttended" placeholder="Enter school attended">
+      </div>
+      <div class="col-md-4">
+        <label>Year/Date</label>
+        <input type="text" class="form-control" formControlName="ocYearDate" placeholder="Enter year/date">
+      </div>
+    </div>
+
+    <!-- Professional Experience -->
+    <div class="row mt-3" *ngIf="isProfessional">
+      <div class="col-md-3">
+        <label>Rank/Position</label>
+        <input type="text" class="form-control" formControlName="originalName" placeholder="Enter rank/position">
+      </div>
+      <div class="col-md-3">
+        <label>Institution</label>
+        <input type="text" class="form-control" formControlName="peInstitution" placeholder="Enter institution">
+      </div>
+      <div class="col-md-3">
+        <label>Date/s</label>
+        <input type="text" class="form-control" formControlName="peDates" placeholder="e.g. 2019–2021">
+      </div>
+      <div class="col-md-3">
+        <label>No. of Years</label>
+        <input type="text" class="form-control" formControlName="peYears" placeholder="Enter no. of years">
+      </div>
+    </div>
+
+    <!-- Community Involvement - On Campus -->
+    <div class="row mt-3" *ngIf="isCommunityOnCampus">
+      <div class="col-md-6">
+        <label>Name of Activity</label>
+        <input type="text" class="form-control" formControlName="originalName" placeholder="Enter name of activity">
+      </div>
+      <div class="col-md-3">
+        <label>Role</label>
+        <input type="text" class="form-control" formControlName="ciOnRole" placeholder="Enter role">
+      </div>
+      <div class="col-md-3">
+        <label>Inclusive Date/s</label>
+        <input type="text" class="form-control" formControlName="ciOnInclusiveDates" placeholder="e.g. Sep–Dec 2025">
+      </div>
+    </div>
+
+    <!-- Community Involvement - Off Campus -->
+    <div class="row mt-3" *ngIf="isCommunityOffCampus">
+      <div class="col-md-6">
+        <label>Name of Activity</label>
+        <input type="text" class="form-control" formControlName="originalName" placeholder="Enter name of activity">
+      </div>
+      <div class="col-md-6">
+        <label>Name of Agency/Organization/Institution</label>
+        <input type="text" class="form-control" formControlName="ciOffAgencyOrganization" placeholder="Enter agency/organization/institution">
+      </div>
+      <div class="col-md-3 mt-3">
+        <label>Nature of Activity</label>
+        <input type="text" class="form-control" formControlName="ciOffNatureOfActivity" placeholder="Enter nature of activity">
+      </div>
+      <div class="col-md-3 mt-3">
+        <label>Role</label>
+        <input type="text" class="form-control" formControlName="ciOffRole" placeholder="Enter role">
+      </div>
+      <div class="col-md-3 mt-3">
+        <label>Inclusive Dates</label>
+        <input type="text" class="form-control" formControlName="ciOffInclusiveDates" placeholder="e.g. 2023–2024">
+      </div>
+    </div>
+
+    <!-- Research -->
+    <div class="row mt-3" *ngIf="isResearch">
+      <div class="col-md-6">
+        <label>Title of Paper</label>
+        <input type="text" class="form-control" formControlName="originalName" placeholder="Enter title of paper">
+      </div>
+      <div class="col-md-3">
+        <label>Conference/Organizer</label>
+        <input type="text" class="form-control" formControlName="resConferenceOrganizer" placeholder="Enter conference/organizer">
+      </div>
+      <div class="col-md-3">
+        <label>Venue and Date</label>
+        <input type="text" class="form-control" formControlName="resVenueDate" placeholder="Enter venue and date">
       </div>
     </div>
     

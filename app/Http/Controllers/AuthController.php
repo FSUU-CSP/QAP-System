@@ -83,6 +83,10 @@ class AuthController extends Controller
                 'ASSIGNED_DOCUMENTS_SEND_EMAIL',
                 'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
                 'PROFILES_VIEW_MY_PROFILE',
+                // Ensure default/no-role users have submissions feature by default
+                'DOCUMENT_SUBMISSIONS_VIEW',
+                'DOCUMENT_SUBMISSIONS_COMMENT',
+                'DOCUMENT_SUBMISSIONS_DOWNLOAD',
             ];
         }
 
@@ -152,6 +156,10 @@ class AuthController extends Controller
                 'ASSIGNED_DOCUMENTS_SEND_EMAIL',
                 'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
                 'PROFILES_VIEW_MY_PROFILE',
+                // Ensure default/no-role users have submissions feature by default
+                'DOCUMENT_SUBMISSIONS_VIEW',
+                'DOCUMENT_SUBMISSIONS_COMMENT',
+                'DOCUMENT_SUBMISSIONS_DOWNLOAD',
             ];
         }
 

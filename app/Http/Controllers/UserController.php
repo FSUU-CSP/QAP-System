@@ -550,6 +550,17 @@ class UserController extends Controller
                 $profile->undergraduate_special_order = $request->input('undergraduate_special_order');
             }
             
+            // Linked version ids for preview (allow either camelCase or snake_case)
+            if ($request->has('undergraduate_linkedVersionId') || $request->has('undergraduate_linked_version_id')) {
+                $profile->undergraduate_linked_version_id = $request->input('undergraduate_linkedVersionId', $request->input('undergraduate_linked_version_id'));
+            }
+            if ($request->has('graduate_linkedVersionId') || $request->has('graduate_linked_version_id')) {
+                $profile->graduate_linked_version_id = $request->input('graduate_linkedVersionId', $request->input('graduate_linked_version_id'));
+            }
+            if ($request->has('post_graduate_linkedVersionId') || $request->has('post_graduate_linked_version_id')) {
+                $profile->post_graduate_linked_version_id = $request->input('post_graduate_linkedVersionId', $request->input('post_graduate_linked_version_id'));
+            }
+
             // Graduate fields
             if ($request->has('graduate_degree')) {
                 $profile->graduate_degree = $request->input('graduate_degree');

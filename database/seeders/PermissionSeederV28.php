@@ -18,11 +18,13 @@ class PermissionSeederV28 extends Seeder
             'ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT',
             'ASSIGNED_DOCUMENTS_SEND_EMAIL',
             'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
+            'ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS',
             'PROFILES_VIEW_MY_PROFILE',
             // Default claims for submissions feature
             'DOCUMENT_SUBMISSIONS_VIEW',
             'DOCUMENT_SUBMISSIONS_COMMENT',
             'DOCUMENT_SUBMISSIONS_DOWNLOAD',
+
         ];
 
         $userIdsWithoutRoles = DB::table('users')

@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, OnInit, Inject, Optional } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, OnInit, Inject, Optional, HostBinding } from '@angular/core';
 import { DocumentView } from '@core/domain-classes/document-view';
 import { DocumentVersion } from '@core/domain-classes/documentVersion';
 import { CommonService } from '@core/services/common.service';
@@ -24,10 +24,30 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
   @Input() hideHeader = false; // Hide internal header when page provides its own
   @Input() allowedCreatorUserIds?: string[] | null; // Optional filter for creator user IDs
 
+  // When used as embedded section (e.g., Document Submissions bulk view), reduce min-height
+  @HostBinding('class.embedded') get embedded() { return this.hideHeader === true; }
+
   documentVersions: DocumentVersion[] = [];
   allDocumentVersions: { document: DocumentView; versions: DocumentVersion[] }[] = [];
   groupedDocumentVersions: { user: string; documents: DocumentVersion[] }[] = [];
   isLoading = false;
+  // Determine layout (Seminars default, TOR, Creative)
+  get isTorCategory(): boolean {
+    // Bulk mode: all selected documents must be TOR
+    if (this.isBulkMode && Array.isArray(this.documents) && this.documents.length > 0) {
+      return this.documents.every((d: any) => (d?.categoryName || d?.category?.name || '').toLowerCase().includes('tor'));
+    }
+    const name = (this.document as any)?.categoryName || (this.document as any)?.category?.name || '';
+    return typeof name === 'string' && name.toLowerCase().includes('tor');
+  }
+  get isCreativeCategory(): boolean {
+    // Bulk mode: all selected documents must be Creative Efforts
+    if (this.isBulkMode && Array.isArray(this.documents) && this.documents.length > 0) {
+      return this.documents.every((d: any) => (d?.categoryName || d?.category?.name || '').toLowerCase().includes('creative'));
+    }
+    const name = (this.document as any)?.categoryName || (this.document as any)?.category?.name || '';
+    return typeof name === 'string' && name.toLowerCase().includes('creative');
+  }
   hoveredVersion: DocumentVersion | null = null;
   previewUrl: SafeResourceUrl | null = null;
   isPreviewLoading = false;

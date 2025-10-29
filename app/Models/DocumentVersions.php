@@ -23,7 +23,20 @@ class DocumentVersions extends Model
     protected $fillable = [
         'documentId', 'url', 'createdBy',
         'modifiedBy', 'isDeleted', 'location', 'originalName',
-        'hostOrganizer', 'eventDates', 'venue'
+        'hostOrganizer', 'eventDates', 'venue',
+        'torDegree','torMinorMajor','torSchoolAttended','torYearGraduated','torAwardsReceived','torSpecialOrderNumber',
+        'creTitle','creDesignation','creInclusiveDates','creVenue',
+        // Professional Experience
+        'peInstitution','peDates','peYears',
+        // Other Credentials / Qualifications
+        'ocSchoolAttended','ocYearDate',
+        // Community Involvement - On Campus
+        'ciOnRole','ciOnInclusiveDates',
+        // Community Involvement - Off Campus
+        'ciOffAgencyOrganization','ciOffNatureOfActivity','ciOffInclusiveDates',
+        // Research
+        'resConferenceOrganizer','resVenueDate',
+        'extraData'
     ];
 
     public function users()

@@ -353,6 +353,44 @@ class DocumentPermissionRepository extends BaseRepository implements DocumentPer
                 ]);
                 $this->upsertDashboardClaimForUser($permission['userId']);
             }
+
+            // Send email notifications to all unique assignees when permissions are updated
+            try {
+                $uniqueUserIds = array_values(array_unique(array_map(function ($p) { return $p['userId']; }, $permissions)));
+                if (count($uniqueUserIds) > 0) {
+                    $recipients = \App\Models\Users::whereIn('id', $uniqueUserIds)
+                        ->where('isDeleted', 0)
+                        ->pluck('email', 'id')
+                        ->toArray();
+
+                    $docName = optional(\App\Models\Documents::find($document))->name ?? 'Document';
+                    $emailRepo = app('App\\Repositories\\Contracts\\EmailRepositoryInterface');
+                    $subject = 'Document Access Updated: ' . $docName;
+                    $appUrl = config('app.url');
+                    $message = 'You have been granted access to the document: <strong>' . e($docName) . "</strong>."
+                        . ' Please log in to the Documentation Control System to view the file.'
+                        . ($appUrl ? ('<br/><a href="' . e($appUrl) . '">Open Application</a>') : '');
+
+                    foreach ($recipients as $email) {
+                        if (!$email) { continue; }
+                        try {
+                            $emailRepo->sendEmail([
+                                'to_address' => $email,
+                                'subject' => $subject,
+                                'message' => $message,
+                                'path' => null,
+                                'location' => null,
+                                'doc_url' => null,
+                                'file_name' => null,
+                            ]);
+                        } catch (\Throwable $t) {
+                            \Log::error('Failed sending permission update email', ['email' => $email, 'error' => $t->getMessage()]);
+                        }
+                    }
+                }
+            } catch (\Throwable $t) {
+                \Log::error('Permission update email dispatch error', ['error' => $t->getMessage()]);
+            }
             DB::commit();
 
             return [];

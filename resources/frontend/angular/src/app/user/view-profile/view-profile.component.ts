@@ -72,6 +72,76 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     super();
   }
 
+  // Hover preview helpers (reuse seminars behavior)
+  private hoverOverlayRef: any = null;
+  onVersionMouseEnter(version: any, event: MouseEvent) {
+    if (!version?.id) { return; }
+    this.lastMouseEvent = event;
+    clearTimeout(this.hoverTimer);
+    this.hoverTimer = setTimeout(() => {
+      const x = Math.max(10, Math.min(window.innerWidth - 360, (this.lastMouseEvent?.clientX || event.clientX) + 16));
+      const y = Math.max(10, Math.min(window.innerHeight - 260, (this.lastMouseEvent?.clientY || event.clientY) + 16));
+
+      // If already open for the same version, just reposition
+      if (this.hoverOverlayRef && this.hoveredVersionId === version.id) {
+        try {
+          const el = this.hoverOverlayRef.getPanelEl();
+          if (el) {
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+          }
+        } catch {}
+        return;
+      }
+
+      // Close any existing hover overlay first
+      if (this.hoverOverlayRef) {
+        try { this.hoverOverlayRef.close(); } catch {}
+        this.hoverOverlayRef = null;
+      }
+
+      this.hoverOverlayRef = this.overlay.open(BasePreviewComponent, {
+        origin: 'global',
+        position: { left: x + 'px', top: y + 'px' },
+        hasBackdrop: false,
+        closeOnBackdropClick: false,
+        panelClass: ['file-preview-overlay-container', 'hover-preview', 'white-background'],
+        width: '360px',
+        height: '240px',
+        data: {
+          id: version.id,
+          isVersion: true,
+          isFromPreview: true,
+          documentId: version.id,
+          name: version.originalName || 'Preview',
+          extension: 'pdf',
+          showFirstPageOnly: true
+        }
+      });
+      this.hoveredVersionId = version.id;
+
+      // Keep hover stable when cursor moves into the overlay (same as seminars)
+      try {
+        const panelEl = this.hoverOverlayRef.getPanelEl();
+        if (panelEl) {
+          panelEl.addEventListener('mouseenter', this.overlayEnterHandler);
+          panelEl.addEventListener('mouseleave', this.overlayLeaveHandler);
+        }
+      } catch { /* ignore */ }
+    }, 200);
+  }
+  onVersionMouseMove(_: any, event: MouseEvent) {
+    this.lastMouseEvent = event;
+    if (!this.hoverOverlayRef) { return; }
+    const x = Math.max(10, Math.min(window.innerWidth - 360, event.clientX + 16));
+    const y = Math.max(10, Math.min(window.innerHeight - 260, event.clientY + 16));
+    try {
+      const el = this.hoverOverlayRef.getPanelEl();
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+    } catch {}
+  }
+
   ngOnInit(): void {
     this.route.params.subscribe(params => {
       const userId = params['id'];
@@ -175,6 +245,10 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
                   undergraduate_degree_hyperlink: profileData.undergraduateDegreeHyperlink || profileData.undergraduate_degree_hyperlink,
                   graduate_degree_hyperlink: profileData.graduateDegreeHyperlink || profileData.graduate_degree_hyperlink,
                   post_graduate_degree_hyperlink: profileData.postGraduateDegreeHyperlink || profileData.post_graduate_degree_hyperlink,
+                  // Linked version ids for degree preview links
+                  undergraduate_linkedVersionId: profileData.undergraduate_linkedVersionId || profileData.undergraduateLinkedVersionId || profileData.undergraduate_linked_version_id,
+                  graduate_linkedVersionId: profileData.graduate_linkedVersionId || profileData.graduateLinkedVersionId || profileData.graduate_linked_version_id,
+                  post_graduate_linkedVersionId: profileData.post_graduate_linkedVersionId || profileData.postGraduateLinkedVersionId || profileData.post_graduate_linked_version_id,
                   created_at: profileData.createdAt || profileData.created_at,
                   updated_at: profileData.updatedAt || profileData.updated_at,
                 };
@@ -241,7 +315,33 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
 
             // Create document sections using userProfile data
             const personalDataTable = await this.createPersonalDataTable(this.userProfile);
-            const academicDegreesSection = this.createAcademicDegreesSection(this.userProfile);
+            // Prepare dynamic hyperlinks for TOR degrees (from linkedVersionId)
+            const profileWithLinks: any = { ...(this.userProfile as any) };
+            const buildTokenUrl = async (versionId?: string): Promise<string> => {
+              if (!versionId) return '';
+              try {
+                const tokenResp = await firstValueFrom(this.commonService.getDocumentToken(versionId));
+                const token = (tokenResp as any)?.result || '';
+                if (!token) return '';
+                const host = (typeof window !== 'undefined' && window.location) ? `${window.location.protocol}//${window.location.host}/` : '/';
+                return `${host}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+              } catch { return ''; }
+            };
+
+            try {
+              const underUrl = await buildTokenUrl((this.userProfile as any)?.undergraduate_linkedVersionId);
+              if (underUrl) profileWithLinks.undergraduate_degree_hyperlink = underUrl;
+            } catch {}
+            try {
+              const gradUrl = await buildTokenUrl((this.userProfile as any)?.graduate_linkedVersionId);
+              if (gradUrl) profileWithLinks.graduate_degree_hyperlink = gradUrl;
+            } catch {}
+            try {
+              const postUrl = await buildTokenUrl((this.userProfile as any)?.post_graduate_linkedVersionId);
+              if (postUrl) profileWithLinks.post_graduate_degree_hyperlink = postUrl;
+            } catch {}
+
+            const academicDegreesSection = this.createAcademicDegreesSection(profileWithLinks);
             const trainingSection = this.createTrainingSection(this.userProfile);
             const examinationsSection = this.createExaminationsSection(this.userProfile);
             // Build token map for public hyperlinks (versionId -> token)
@@ -250,7 +350,9 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
             const shortCoursesSection = this.createShortCoursesSection(this.userProfile);
             const honorsSection = this.createHonorsSection(this.userProfile);
             const organizationsSection = this.createOrganizationsSection(this.userProfile);
-            const activitiesSection = this.createActivitiesSection(this.userProfile);
+            // Build token map for Creative efforts (scholarship_activities) to hyperlink titles
+            const creativeTokenMap = await this.buildVersionTokenMap((this.userProfile as any)?.scholarship_activities || []);
+            const activitiesSection = this.createActivitiesSection(this.userProfile, creativeTokenMap);
             const presentationsSection = this.createPresentationsSection(this.userProfile);
             const publicationsSection = this.createPublicationsSection(this.userProfile);
             const communitySection = this.createCommunitySection(this.userProfile);
@@ -1594,7 +1696,7 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
   }
 
   // Create activities section
-  private createActivitiesSection(profileData: any) {
+  private createActivitiesSection(profileData: any, tokenMap?: Record<string,string>) {
     if (!this.hasArrayData(profileData.scholarship_activities)) {
       return [];
     }
@@ -1602,7 +1704,17 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     return [
       this.createTableFromArray(
         ['Title/Topic/Activity', 'Designation/Role', 'Inclusive Date/s', 'Venue'],
-        profileData.scholarship_activities.map((activity: any) => [activity.titleTopicActivity || activity.title_topic_activity || '', activity.designationRole || activity.designation_role || '', activity.inclusiveDates || activity.inclusive_dates || '', activity.venue || '']),
+        profileData.scholarship_activities.map((activity: any) => {
+          const raw = activity?.linkedVersionId ?? activity?.linked_version_id ?? '';
+          const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+          if (versionId && tokenMap && tokenMap[versionId]) {
+            const host = (typeof window !== 'undefined' && window.location) ? `${window.location.protocol}//${window.location.host}/` : '/';
+            const url = `${host}api/document/${versionId}/officeviewer?isVersion=true&token=${tokenMap[versionId]}`;
+            const hyperlink = new ExternalHyperlink({ link: url, children: [ new TextRun({ text: activity.titleTopicActivity || activity.title_topic_activity || '', color: '0563C1', underline: {} }) ] });
+            return [hyperlink as any, activity.designationRole || activity.designation_role || '', activity.inclusiveDates || activity.inclusive_dates || '', activity.venue || ''];
+          }
+          return [activity.titleTopicActivity || activity.title_topic_activity || '', activity.designationRole || activity.designation_role || '', activity.inclusiveDates || activity.inclusive_dates || '', activity.venue || ''];
+        }),
         0.5
       ),
     ];
@@ -2036,7 +2148,6 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
   }
 
   // Hover preview (small first-page box near cursor)
-  private hoverOverlayRef: any = null;
   private hoverTimer: any = null;
   private lastMouseEvent: MouseEvent | null = null;
   private hoveredVersionId: string | null = null;

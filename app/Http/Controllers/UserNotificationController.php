@@ -37,4 +37,14 @@ class UserNotificationController extends Controller
     {
         return  response()->json($this->userNotificationRepository->markAllAsRead(), 200);
     }
+
+    public function markAsReadByDocumentId($documentId)
+    {
+        return response()->json($this->userNotificationRepository->markAsReadByDocumentId($documentId), 200);
+    }
+
+    public function markAsReadByVersionId($documentId, $versionId)
+    {
+        return response()->json($this->userNotificationRepository->markAsReadByVersionId($documentId, $versionId), 200);
+    }
 }

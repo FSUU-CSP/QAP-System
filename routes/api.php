@@ -240,7 +240,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/document/{id}', [DocumentController::class, 'getDocumentbyId']);
     });
 
-    Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_EDIT_DOCUMENT,ASSIGNED_DOCUMENTS_EDIT_DOCUMENT']], function () {
+    // Allow viewing metatags for documents to users who can view submissions/documents
+    Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS,ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS,DOCUMENT_SUBMISSIONS_VIEW']], function () {
         Route::get('/document/{id}/getMetatag', [DocumentController::class, 'getDocumentMetatags']);
     });
 
@@ -251,6 +252,9 @@ Route::middleware(['auth'])->group(function () {
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_EDIT_DOCUMENT,ASSIGNED_DOCUMENTS_EDIT_DOCUMENT']], function () {
         Route::put('/document/{id}', [DocumentController::class, 'updateDocument']);
     });
+
+    // Allow any authenticated user; controller enforces owner/submitter rule
+    Route::post('/document/{id}/append-metadata', [DocumentController::class, 'appendMetadata']);
 
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_DELETE_DOCUMENT,ASSIGNED_DOCUMENTS_DELETE_DOCUMENT,ARCHIVE_DOCUMENT_DELETE_DOCUMENTS']], function () {
         Route::delete('/document/{id}', [DocumentController::class, 'deleteDocument']);
@@ -306,6 +310,8 @@ Route::middleware(['auth'])->group(function () {
 
     // Route for uploading own version (non-admin users with permission)
     Route::post('/documentversion/own', [DocumentVersionController::class, 'saveOwnVersionDocument']);
+    // Post-upload fields update for own versions
+    Route::post('/documentversion/{versionId}/fields', [DocumentVersionController::class, 'updateVersionFields']);
 
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS,ASSIGNED_DOCUMENTS_UPLOAD_NEW_VERSION']], function () {
         Route::post('/documentversion/{id}/restore/{versionId}', [DocumentVersionController::class, 'restoreDocumentVersion']);
@@ -362,6 +368,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/userNotification/notifications', [UserNotificationController::class, 'getNotifications']);
     Route::post('/userNotification/MarkAsRead', [UserNotificationController::class, 'markAsRead']);
     Route::post('/UserNotification/MarkAllAsRead', [UserNotificationController::class, 'markAllAsRead']);
+    Route::post('/notifications/mark-read-by-document/{documentId}', [UserNotificationController::class, 'markAsReadByDocumentId']);
+    Route::post('/notifications/mark-read-by-version/{documentId}/{versionId}', [UserNotificationController::class, 'markAsReadByVersionId']);
 
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_SEND_EMAIL,ASSIGNED_DOCUMENTS_SEND_EMAIL']], function () {
         Route::post('/email', [EmailController::class, 'sendEmail']);

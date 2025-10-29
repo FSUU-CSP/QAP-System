@@ -63,6 +63,63 @@ class PermissionSeederV30 extends Seeder
                 ]);
             }
         }
+
+        // Ensure Super Admin and Admin roles have these claims by default
+        $grantRoleIds = [
+            'f8b6ace9-a625-4397-bdf8-f34060dbd8e4', // Super Admin
+            'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10', // Admin
+        ];
+
+        foreach ($grantRoleIds as $roleId) {
+            foreach (['DOCUMENT_SUBMISSIONS_VIEW', 'DOCUMENT_SUBMISSIONS_COMMENT', 'DOCUMENT_SUBMISSIONS_DOWNLOAD'] as $code) {
+                $actionId = Actions::where('code', $code)->value('id');
+                if ($actionId && !\App\Models\RoleClaims::where('roleId', $roleId)->where('claimType', $code)->exists()) {
+                    \App\Models\RoleClaims::insert([
+                        'id' => (string) Str::uuid(),
+                        'actionId' => $actionId,
+                        'roleId' => $roleId,
+                        'claimType' => $code,
+                    ]);
+                }
+            }
+        }
+
+        // Add "View Documents" permission for "Assigned Documents" page
+        $assignedDocumentsPageId = 'fc97dc8f-b4da-46b1-a179-ab206d8b7efd';
+
+        // Check if the "View Documents" action already exists for Assigned Documents
+        $existingViewAction = Actions::where('code', 'ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS')->first();
+
+        if (!$existingViewAction) {
+            Actions::insert([
+                'id' => 'b7a2c8d9-e1f2-4a5b-8c9d-1e2f3a4b5c6d',
+                'name' => 'View Documents',
+                'order' => 0,
+                'pageId' => $assignedDocumentsPageId,
+                'code' => 'ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS',
+                'createdBy' => $user?->id,
+                'modifiedBy' => $user?->id,
+                'isDeleted' => 0,
+                'createdDate' => $now,
+                'modifiedDate' => $now,
+            ]);
+        }
+
+        // Ensure Super Admin and Admin roles have the new "View Documents" claim for Assigned Documents
+        $viewDocumentsActionId = Actions::where('code', 'ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS')->value('id');
+
+        if ($viewDocumentsActionId) {
+            foreach ($grantRoleIds as $roleId) {
+                if (!\App\Models\RoleClaims::where('roleId', $roleId)->where('claimType', 'ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS')->exists()) {
+                    \App\Models\RoleClaims::insert([
+                        'id' => (string) Str::uuid(),
+                        'actionId' => $viewDocumentsActionId,
+                        'roleId' => $roleId,
+                        'claimType' => 'ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS',
+                    ]);
+                }
+            }
+        }
     }
 }
 

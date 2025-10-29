@@ -35,6 +35,10 @@ export interface DocumentInfo {
   fileData?: any;
   location?: string;
   deletedBy?: string;
+  // Number of user-submitted versions for this document (child versions)
+  documentsSubmitted?: number;
+  // Count of unread comments for current user
+  unreadComments?: number;
   
   // Related objects
   // folder?: FacultyFolder; // Removed - not used

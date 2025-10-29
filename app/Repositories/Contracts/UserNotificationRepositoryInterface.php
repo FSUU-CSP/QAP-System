@@ -10,6 +10,7 @@ interface UserNotificationRepositoryInterface extends BaseRepositoryInterface
     public function markAsRead($request);
     public function markAllAsRead();
     public function markAsReadByDocumentId($documentId);
+    public function markAsReadByVersionId($documentId, $versionId);
     public function getTop10Notification();
  
 }

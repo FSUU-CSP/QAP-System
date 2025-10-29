@@ -135,6 +135,8 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
 
     // Load options for the Productive Scholarships dropdown
     this.loadScholarshipDocOptions();
+    this.loadAcademicDocOptions();
+    this.loadCreativeDocOptions();
   }
 
   checkUserRole() {
@@ -165,6 +167,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       undergraduate_year_graduated: [''],
       undergraduate_awards: [''],
       undergraduate_special_order: [''],
+      undergraduate_linkedVersionId: [''],
       // Graduate fields
       graduate_degree: [''],
       graduate_major_minor: [''],
@@ -172,6 +175,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       graduate_year_graduated: [''],
       graduate_awards: [''],
       graduate_special_order: [''],
+      graduate_linkedVersionId: [''],
       // Post Graduate fields
       post_graduate_degree: [''],
       post_graduate_major_minor: [''],
@@ -179,6 +183,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       post_graduate_year_graduated: [''],
       post_graduate_awards: [''],
       post_graduate_special_order: [''],
+      post_graduate_linkedVersionId: [''],
       // Hyperlink settings
       undergraduate_degree_hyperlink: [''],
       graduate_degree_hyperlink: [''],
@@ -217,6 +222,22 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       short_courses: this.fb.array([]),
       // Selected scholarship-related document versions (dropdown)
       selectedScholarshipDocs: [[]],
+      selectedUndergradDocs: [[]],
+      selectedGraduateDocs: [[]],
+      selectedPostGradDocs: [[]],
+      selectedCreativeDocs: [[]],
+      // New generic linkers per section
+      selectedTeachingFsuuDocs: [[]],
+      selectedTeachingOutsideDocs: [[]],
+      selectedProfessionalOtherDocs: [[]],
+      selectedExamDocs: [[]],
+      selectedShortCourseDocs: [[]],
+      selectedHonorsDocs: [[]],
+      selectedMembershipDocs: [[]],
+      selectedPaperDocs: [[]],
+      selectedPublicationDocs: [[]],
+      selectedCommunityOnDocs: [[]],
+      selectedCommunityOffDocs: [[]],
     });
 
     // Initialize with default rows
@@ -410,6 +431,21 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
               hostOrganizer?: string;
               eventDates?: string;
               venue?: string;
+              torDegree?: string;
+              torMinorMajor?: string;
+              torSchoolAttended?: string;
+              torYearGraduated?: string;
+              torAwardsReceived?: string;
+              torSpecialOrderNumber?: string;
+              creTitle?: string;
+              creDesignation?: string;
+              creInclusiveDates?: string;
+              creVenue?: string;
+              peInstitution?: string; peDates?: string; peYears?: string;
+              ocSchoolAttended?: string; ocYearDate?: string;
+              ciOnRole?: string; ciOnInclusiveDates?: string;
+              ciOffAgencyOrganization?: string; ciOffNatureOfActivity?: string; ciOffInclusiveDates?: string;
+              resConferenceOrganizer?: string; resVenueDate?: string;
             }> = [];
 
             documents.forEach((doc, idx) => {
@@ -426,13 +462,58 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                   hostOrganizer: v.hostOrganizer || '',
                   eventDates: v.eventDates || '',
                   venue: v.venue || '',
+                  torDegree: (v as any).torDegree || '',
+                  torMinorMajor: (v as any).torMinorMajor || '',
+                  torSchoolAttended: (v as any).torSchoolAttended || '',
+                  torYearGraduated: (v as any).torYearGraduated || '',
+                  torAwardsReceived: (v as any).torAwardsReceived || '',
+                  torSpecialOrderNumber: (v as any).torSpecialOrderNumber || '',
+                  creTitle: (v as any).creTitle || '',
+                  creDesignation: (v as any).creDesignation || '',
+                  creInclusiveDates: (v as any).creInclusiveDates || '',
+                  creVenue: (v as any).creVenue || '',
+                  peInstitution: (v as any).peInstitution || '',
+                  peDates: (v as any).peDates || '',
+                  peYears: (v as any).peYears || '',
+                  ocSchoolAttended: (v as any).ocSchoolAttended || '',
+                  ocYearDate: (v as any).ocYearDate || '',
+                  ciOnRole: (v as any).ciOnRole || '',
+                  ciOnInclusiveDates: (v as any).ciOnInclusiveDates || '',
+                  ciOffAgencyOrganization: (v as any).ciOffAgencyOrganization || '',
+                  ciOffNatureOfActivity: (v as any).ciOffNatureOfActivity || '',
+                  ciOffInclusiveDates: (v as any).ciOffInclusiveDates || '',
+                  resConferenceOrganizer: (v as any).resConferenceOrganizer || '',
+                  resVenueDate: (v as any).resVenueDate || '',
                 });
                 this.scholarshipDocMetaById[v.id] = {
                   originalName: v.originalName || v.url || 'File',
                   hostOrganizer: v.hostOrganizer || '',
                   eventDates: v.eventDates || '',
                   venue: v.venue || '',
-                };
+                  torDegree: (v as any).torDegree || '',
+                  torMinorMajor: (v as any).torMinorMajor || '',
+                  torSchoolAttended: (v as any).torSchoolAttended || '',
+                  torYearGraduated: (v as any).torYearGraduated || '',
+                  torAwardsReceived: (v as any).torAwardsReceived || '',
+                  torSpecialOrderNumber: (v as any).torSpecialOrderNumber || '',
+                  creTitle: (v as any).creTitle || '',
+                  creDesignation: (v as any).creDesignation || '',
+                  creInclusiveDates: (v as any).creInclusiveDates || '',
+                  creVenue: (v as any).creVenue || '',
+                  peInstitution: (v as any).peInstitution || '',
+                  peDates: (v as any).peDates || '',
+                  peYears: (v as any).peYears || '',
+                  ocSchoolAttended: (v as any).ocSchoolAttended || '',
+                  ocYearDate: (v as any).ocYearDate || '',
+                  ciOnRole: (v as any).ciOnRole || '',
+                  ciOnInclusiveDates: (v as any).ciOnInclusiveDates || '',
+                  ciOffAgencyOrganization: (v as any).ciOffAgencyOrganization || '',
+                  ciOffNatureOfActivity: (v as any).ciOffNatureOfActivity || '',
+                  ciOffInclusiveDates: (v as any).ciOffInclusiveDates || '',
+                  resConferenceOrganizer: (v as any).resConferenceOrganizer || '',
+                  resVenueDate: (v as any).resVenueDate || '',
+                  id: v.id,
+                } as any;
               });
             });
 
@@ -489,7 +570,12 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                   .forEach((it) => display.push({ ...it, isHeader: false }));
               });
             this.scholarshipDocDisplayOptions = display;
+            // Also populate Academic and Creative dropdowns
+            this.academicDocDisplayOptions = display;
+            this.creativeDocDisplayOptions = display;
             this.isLoadingScholarshipOptions = false;
+            this.isLoadingAcademicOptions = false;
+            this.isLoadingCreativeOptions = false;
           },
           error: () => {
             this.isLoadingScholarshipOptions = false;
@@ -551,9 +637,333 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     }
   }
 
+  // Academic & Creative dropdown plumbing
+  isLoadingAcademicOptions = false;
+  academicDocDisplayOptions: any[] = [];
+  private processedUndergradDocIds = new Set<string>();
+  private processedGraduateDocIds = new Set<string>();
+  private processedPostGradDocIds = new Set<string>();
+  private loadAcademicDocOptions(): void {
+    this.academicDocDisplayOptions = this.scholarshipDocDisplayOptions || [];
+  }
+  onUndergradDocChange(_: any) {
+    const selected: string[] = this.extendedUserForm.get('selectedUndergradDocs')?.value || [];
+    const pending = selected.filter((id) => !!id && !this.processedUndergradDocIds.has(id));
+    if (pending.length === 0) return;
+    const id = pending[0];
+    const meta: any = this.scholarshipDocMetaById[id];
+    if (!meta) return;
+    // Fill ONLY undergraduate section and set its linkedVersionId
+    this.extendedUserForm.patchValue({
+      undergraduate_degree: meta.torDegree || meta.originalName || '',
+      undergraduate_major_minor: meta.torMinorMajor || '',
+      undergraduate_school: meta.torSchoolAttended || '',
+      undergraduate_year_graduated: meta.torYearGraduated || '',
+      undergraduate_awards: meta.torAwardsReceived || '',
+      undergraduate_special_order: meta.torSpecialOrderNumber || '',
+      undergraduate_linkedVersionId: this.findVersionIdByMeta(meta),
+    });
+    this.processedUndergradDocIds.add(id);
+  }
+
+  onGraduateDocChange(_: any) {
+    const selected: string[] = this.extendedUserForm.get('selectedGraduateDocs')?.value || [];
+    const pending = selected.filter((id) => !!id && !this.processedGraduateDocIds.has(id));
+    if (pending.length === 0) return;
+    const id = pending[0];
+    const meta: any = this.scholarshipDocMetaById[id];
+    if (!meta) return;
+    // Fill ONLY graduate section and set its linkedVersionId
+    this.extendedUserForm.patchValue({
+      graduate_degree: meta.torDegree || meta.originalName || '',
+      graduate_major_minor: meta.torMinorMajor || '',
+      graduate_school: meta.torSchoolAttended || '',
+      graduate_year_graduated: meta.torYearGraduated || '',
+      graduate_awards: meta.torAwardsReceived || '',
+      graduate_special_order: meta.torSpecialOrderNumber || '',
+      graduate_linkedVersionId: this.findVersionIdByMeta(meta),
+    });
+    this.processedGraduateDocIds.add(id);
+  }
+
+  onPostGradDocChange(_: any) {
+    const selected: string[] = this.extendedUserForm.get('selectedPostGradDocs')?.value || [];
+    const pending = selected.filter((id) => !!id && !this.processedPostGradDocIds.has(id));
+    if (pending.length === 0) return;
+    const id = pending[0];
+    const meta: any = this.scholarshipDocMetaById[id];
+    if (!meta) return;
+    // Fill ONLY post-graduate section and set its linkedVersionId
+    this.extendedUserForm.patchValue({
+      post_graduate_degree: meta.torDegree || meta.originalName || '',
+      post_graduate_major_minor: meta.torMinorMajor || '',
+      post_graduate_school: meta.torSchoolAttended || '',
+      post_graduate_year_graduated: meta.torYearGraduated || '',
+      post_graduate_awards: meta.torAwardsReceived || '',
+      post_graduate_special_order: meta.torSpecialOrderNumber || '',
+      post_graduate_linkedVersionId: this.findVersionIdByMeta(meta),
+    });
+    this.processedPostGradDocIds.add(id);
+  }
+
+  isLoadingCreativeOptions = false;
+  creativeDocDisplayOptions: any[] = [];
+  private processedCreativeDocIds = new Set<string>();
+  private processedTeachingFsuuDocIds = new Set<string>();
+  private processedTeachingOutsideDocIds = new Set<string>();
+  private processedProfessionalOtherDocIds = new Set<string>();
+  private processedExamDocIds = new Set<string>();
+  private processedShortCourseDocIds = new Set<string>();
+  private processedHonorsDocIds = new Set<string>();
+  private processedMembershipDocIds = new Set<string>();
+  private processedPaperDocIds = new Set<string>();
+  private processedPublicationDocIds = new Set<string>();
+  private processedCommunityOnDocIds = new Set<string>();
+  private processedCommunityOffDocIds = new Set<string>();
+  private loadCreativeDocOptions(): void {
+    this.creativeDocDisplayOptions = this.scholarshipDocDisplayOptions || [];
+  }
+  onCreativeDocChange(_: any) {
+    const selected: string[] = this.extendedUserForm.get('selectedCreativeDocs')?.value || [];
+    selected
+      .filter((id) => !!id && !this.processedCreativeDocIds.has(id))
+      .forEach((id) => {
+        const meta: any = this.scholarshipDocMetaById[id];
+        if (meta) {
+          this.addCreativeActivityFromMeta(meta);
+        }
+        this.processedCreativeDocIds.add(id);
+      });
+  }
+  private addCreativeActivityFromMeta(meta: any) {
+    const emptyRowIndex = this.scholarshipActivitiesArray.controls.findIndex((ctrl) => {
+      const g = ctrl as UntypedFormGroup;
+      return (
+        (g.get('title_topic_activity')?.value || '').trim() === '' &&
+        (g.get('designation_role')?.value || '').trim() === '' &&
+        (g.get('inclusive_dates')?.value || '').trim() === '' &&
+        (g.get('venue')?.value || '').trim() === ''
+      );
+    });
+    const values = {
+      title_topic_activity: meta.creTitle || meta.originalName || '',
+      designation_role: meta.creDesignation || '',
+      inclusive_dates: meta.creInclusiveDates || meta.eventDates || '',
+      venue: meta.creVenue || meta.venue || '',
+      linkedVersionId: this.findVersionIdByMeta(meta),
+    } as any;
+    if (emptyRowIndex >= 0) {
+      (this.scholarshipActivitiesArray.at(emptyRowIndex) as UntypedFormGroup).patchValue(values);
+    } else {
+      this.scholarshipActivitiesArray.push(this.fb.group(values));
+    }
+  }
+
   private findVersionIdByMeta(meta: { originalName: string; hostOrganizer?: string; eventDates?: string; venue?: string }): string {
     const match = Object.entries(this.scholarshipDocMetaById).find(([_id, m]) => m.originalName === meta.originalName);
     return match ? match[0] : '';
+  }
+
+  // New dropdown handlers to auto-add and populate rows
+  onTeachingFsuuDocChange(_: any) { this.addProfessionalRowFromSelection('teaching_fsuu', this.processedTeachingFsuuDocIds, 'selectedTeachingFsuuDocs'); }
+  onTeachingOutsideDocChange(_: any) { this.addProfessionalRowFromSelection('teaching_outside', this.processedTeachingOutsideDocIds, 'selectedTeachingOutsideDocs'); }
+  onProfessionalOtherDocChange(_: any) { this.addProfessionalRowFromSelection('professional_experience', this.processedProfessionalOtherDocIds, 'selectedProfessionalOtherDocs'); }
+  private addProfessionalRowFromSelection(
+    target: 'teaching_fsuu' | 'teaching_outside' | 'professional_experience',
+    processedSet: Set<string>,
+    ctrlName: string
+  ) {
+    const selected: string[] = this.extendedUserForm.get(ctrlName)?.value || [];
+    selected.filter(id => !!id && !processedSet.has(id)).forEach(id => {
+      const meta: any = this.scholarshipDocMetaById[id];
+      if (!meta) return;
+      const values = {
+        rank_position: meta.originalName || '',
+        institution: (meta.peInstitution || meta.hostOrganizer || ''),
+        dates: (meta.peDates || meta.eventDates || ''),
+        years: (meta.peYears || ''),
+        linkedVersionId: this.findVersionIdByMeta(meta),
+      } as any;
+      const arr = this.extendedUserForm.get(target) as UntypedFormArray;
+      const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => {
+        const g = c as UntypedFormGroup;
+        return !(g.get('rank_position')?.value || g.get('institution')?.value || g.get('dates')?.value || g.get('years')?.value);
+      });
+      if (emptyIdx >= 0) {
+        (arr.at(emptyIdx) as UntypedFormGroup).patchValue(values);
+      } else {
+        arr.push(this.fb.group(values));
+      }
+      processedSet.add(id);
+    });
+  }
+
+  onExamDocChange(_: any) {
+    const selected: string[] = this.extendedUserForm.get('selectedExamDocs')?.value || [];
+    const arr = this.examinationsPassedArray;
+    selected.filter(id => !!id && !this.processedExamDocIds.has(id)).forEach(id => {
+      const meta: any = this.scholarshipDocMetaById[id];
+      if (!meta) return;
+      const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('title')?.value));
+      const values = { title: meta.originalName || '', rating: '', year_date: '', license_no: '', validity: '', linkedVersionId: id } as any;
+      if (emptyIdx >= 0) {
+        const g = (arr.at(emptyIdx) as UntypedFormGroup);
+        g.patchValue(values);
+        if (!g.get('linkedVersionId')) { g.setControl('linkedVersionId', this.fb.control(id)); }
+      } else {
+        arr.push(this.fb.group(values));
+      }
+      this.processedExamDocIds.add(id);
+    });
+  }
+
+  onShortCourseDocChange(_: any) {
+    const selected: string[] = this.extendedUserForm.get('selectedShortCourseDocs')?.value || [];
+    const arr = this.shortCoursesArray;
+    selected.filter(id => !!id && !this.processedShortCourseDocIds.has(id)).forEach(id => {
+      const meta: any = this.scholarshipDocMetaById[id];
+      if (!meta) return;
+      const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('course_title')?.value || c.get('institution')?.value || c.get('date_finished')?.value || c.get('venue_platform')?.value));
+      const values = {
+        course_title: meta.originalName || '',
+        institution: (meta.hostOrganizer || meta.peInstitution || ''),
+        date_finished: (meta.eventDates || meta.peDates || ''),
+        venue_platform: (meta.venue || meta.resVenueDate || ''),
+        linkedVersionId: id,
+      } as any;
+      if (emptyIdx >= 0) {
+        const g = (arr.at(emptyIdx) as UntypedFormGroup);
+        g.patchValue(values);
+        if (!g.get('linkedVersionId')) { g.setControl('linkedVersionId', this.fb.control(id)); }
+      } else {
+        arr.push(this.fb.group(values));
+      }
+      this.processedShortCourseDocIds.add(id);
+    });
+  }
+
+  onHonorsDocChange(_: any) {
+    const selected: string[] = this.extendedUserForm.get('selectedHonorsDocs')?.value || [];
+    selected.filter(id => !!id && !this.processedHonorsDocIds.has(id)).forEach(id => {
+      this.addHonorAwardFromMeta(this.scholarshipDocMetaById[id] as any, id);
+      this.processedHonorsDocIds.add(id);
+    });
+  }
+  private addHonorAwardFromMeta(meta: any, id: string) {
+    if (!meta) return;
+    const arr = this.honorsAwardsArray;
+    const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('title')?.value || c.get('activity_event')?.value || c.get('sponsor')?.value || c.get('venue_date')?.value));
+    const values = {
+      title: meta.originalName || '',
+      activity_event: meta.hostOrganizer || meta.resConferenceOrganizer || '',
+      sponsor: meta.eventDates || '',
+      venue_date: meta.venue || meta.resVenueDate || '',
+      linkedVersionId: id,
+    } as any;
+    if (emptyIdx >= 0) {
+      const g = (arr.at(emptyIdx) as UntypedFormGroup);
+      g.patchValue(values);
+      if (!g.get('linkedVersionId')) { g.setControl('linkedVersionId', this.fb.control(id)); }
+    } else {
+      arr.push(this.fb.group(values));
+    }
+  }
+
+  onMembershipDocChange(_: any) {
+    const selected: string[] = this.extendedUserForm.get('selectedMembershipDocs')?.value || [];
+    const arr = this.professionalOrganizationsArray;
+    selected.filter(id => !!id && !this.processedMembershipDocIds.has(id)).forEach(id => {
+      const meta: any = this.scholarshipDocMetaById[id]; if (!meta) return;
+      const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('organization')?.value || c.get('designation')?.value || c.get('inclusive_dates')?.value));
+      const values = { organization: meta.originalName || '', designation: meta.creDesignation || '', inclusive_dates: (meta.creInclusiveDates || meta.peDates || meta.eventDates || ''), linkedVersionId: id } as any;
+      if (emptyIdx >= 0) {
+        const g = (arr.at(emptyIdx) as UntypedFormGroup);
+        g.patchValue(values);
+        if (!g.get('linkedVersionId')) { g.setControl('linkedVersionId', this.fb.control(id)); }
+      } else {
+        arr.push(this.fb.group(values));
+      }
+      this.processedMembershipDocIds.add(id);
+    });
+  }
+
+  onPaperDocChange(_: any) {
+    const selected: string[] = this.extendedUserForm.get('selectedPaperDocs')?.value || [];
+    const arr = this.paperPresentationsArray;
+    selected.filter(id => !!id && !this.processedPaperDocIds.has(id)).forEach(id => {
+      const meta: any = this.scholarshipDocMetaById[id]; if (!meta) return;
+      const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('title_of_paper')?.value || c.get('conference_organizer')?.value || c.get('venue_date')?.value));
+      const values = { title_of_paper: meta.originalName || '', conference_organizer: meta.resConferenceOrganizer || meta.hostOrganizer || '', venue_date: meta.resVenueDate || meta.venue || '', linkedVersionId: id } as any;
+      if (emptyIdx >= 0) {
+        const g = (arr.at(emptyIdx) as UntypedFormGroup);
+        g.patchValue(values);
+        if (!g.get('linkedVersionId')) { g.setControl('linkedVersionId', this.fb.control(id)); }
+      } else {
+        arr.push(this.fb.group(values));
+      }
+      this.processedPaperDocIds.add(id);
+    });
+  }
+
+  onPublicationDocChange(_: any) {
+    const selected: string[] = this.extendedUserForm.get('selectedPublicationDocs')?.value || [];
+    const arr = this.publicationsArray;
+    selected.filter(id => !!id && !this.processedPublicationDocIds.has(id)).forEach(id => {
+      const meta: any = this.scholarshipDocMetaById[id]; if (!meta) return;
+      const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('title')?.value));
+      const values = { authors: meta.originalName || '', title: '', publication: '', year_published: '', linkedVersionId: id } as any;
+      if (emptyIdx >= 0) {
+        const g = (arr.at(emptyIdx) as UntypedFormGroup);
+        g.patchValue(values);
+        if (!g.get('linkedVersionId')) { g.setControl('linkedVersionId', this.fb.control(id)); }
+      } else {
+        arr.push(this.fb.group(values));
+      }
+      this.processedPublicationDocIds.add(id);
+    });
+  }
+
+  onCommunityOnDocChange(_: any) {
+    const selected: string[] = this.extendedUserForm.get('selectedCommunityOnDocs')?.value || [];
+    const arr = this.communityOnCampusArray;
+    selected.filter(id => !!id && !this.processedCommunityOnDocIds.has(id)).forEach(id => {
+      const meta: any = this.scholarshipDocMetaById[id]; if (!meta) return;
+      const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('name_of_activity')?.value || c.get('role')?.value || c.get('inclusive_dates')?.value));
+      const values = { name_of_activity: meta.originalName || '', role: meta.ciOnRole || meta.creDesignation || '', inclusive_dates: meta.ciOnInclusiveDates || meta.eventDates || '', linkedVersionId: id } as any;
+      if (emptyIdx >= 0) {
+        const g = (arr.at(emptyIdx) as UntypedFormGroup);
+        g.patchValue(values);
+        if (!g.get('linkedVersionId')) { g.setControl('linkedVersionId', this.fb.control(id)); }
+      } else {
+        arr.push(this.fb.group(values));
+      }
+      this.processedCommunityOnDocIds.add(id);
+    });
+  }
+
+  onCommunityOffDocChange(_: any) {
+    const selected: string[] = this.extendedUserForm.get('selectedCommunityOffDocs')?.value || [];
+    const arr = this.communityOffCampusArray;
+    selected.filter(id => !!id && !this.processedCommunityOffDocIds.has(id)).forEach(id => {
+      const meta: any = this.scholarshipDocMetaById[id]; if (!meta) return;
+      const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('name_of_activity')?.value || c.get('agency_organization')?.value || c.get('nature_of_activity')?.value || c.get('role')?.value || c.get('inclusive_dates')?.value));
+      const values = {
+        name_of_activity: meta.originalName || '',
+        agency_organization: meta.ciOffAgencyOrganization || '',
+        nature_of_activity: meta.ciOffNatureOfActivity || '',
+        role: meta.creDesignation || '',
+        inclusive_dates: meta.ciOffInclusiveDates || '',
+        linkedVersionId: id,
+      } as any;
+      if (emptyIdx >= 0) {
+        const g = (arr.at(emptyIdx) as UntypedFormGroup);
+        g.patchValue(values);
+        if (!g.get('linkedVersionId')) { g.setControl('linkedVersionId', this.fb.control(id)); }
+      } else {
+        arr.push(this.fb.group(values));
+      }
+      this.processedCommunityOffDocIds.add(id);
+    });
   }
 
   // Add/remove qualification rows
@@ -912,11 +1322,14 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (teachingFsuu.length > 0) {
             console.log('Loading teaching_fsuu:', teachingFsuu);
             teachingFsuu.forEach((teaching: any) => {
+              const rawLinked = teaching.linkedVersionId ?? teaching.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const teachingGroup = this.fb.group({
                 rank_position: [teaching.rank_position || teaching.rankPosition || ''],
                 institution: [teaching.institution || ''],
                 dates: [teaching.dates || ''],
                 years: [teaching.years || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.teachingFsuuArray.push(teachingGroup);
             });
@@ -929,11 +1342,14 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (teachingOutside.length > 0) {
             console.log('Loading teaching_outside:', teachingOutside);
             teachingOutside.forEach((teaching: any) => {
+              const rawLinked = teaching.linkedVersionId ?? teaching.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const teachingGroup = this.fb.group({
                 rank_position: [teaching.rank_position || teaching.rankPosition || ''],
                 institution: [teaching.institution || ''],
                 dates: [teaching.dates || ''],
                 years: [teaching.years || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.teachingOutsideArray.push(teachingGroup);
             });
@@ -947,11 +1363,14 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (professionalExperience.length > 0) {
             console.log('Loading professional_experience:', professionalExperience);
             professionalExperience.forEach((exp: any) => {
+              const rawLinked = exp.linkedVersionId ?? exp.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const expGroup = this.fb.group({
                 rank_position: [exp.rank_position || exp.rankPosition || ''],
                 institution: [exp.institution || ''],
                 dates: [exp.dates || ''],
                 years: [exp.years || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.professionalExperienceArray.push(expGroup);
             });
@@ -965,12 +1384,15 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (examinationsPassed.length > 0) {
             console.log('Loading examinations_passed:', examinationsPassed);
             examinationsPassed.forEach((exam: any) => {
+              const rawLinked = exam.linkedVersionId ?? exam.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const examGroup = this.fb.group({
                 title: [exam.title || ''],
                 rating: [exam.rating || ''],
                 year_date: [exam.year_date || exam.yearDate || ''],
                 license_no: [exam.license_no || exam.licenseNo || ''],
                 validity: [exam.validity || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.examinationsPassedArray.push(examGroup);
             });
@@ -984,11 +1406,14 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (productiveScholarships.length > 0) {
             console.log('Loading productive_scholarships:', productiveScholarships);
             productiveScholarships.forEach((scholarship: any) => {
+              const rawLinked = scholarship.linkedVersionId ?? scholarship.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const scholarshipGroup = this.fb.group({
                 title: [scholarship.title || ''],
                 activity_event: [scholarship.activity_event || scholarship.activityEvent || ''],
                 sponsor: [scholarship.sponsor || ''],
                 venue_date: [scholarship.venue_date || scholarship.venueDate || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.productiveScholarshipsArray.push(scholarshipGroup);
             });
@@ -1023,11 +1448,14 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (honorsAwards.length > 0) {
             console.log('Loading honors_awards:', honorsAwards);
             honorsAwards.forEach((honor: any) => {
+              const rawLinked = honor.linkedVersionId ?? honor.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const honorGroup = this.fb.group({
                 title: [honor.title || ''],
                 activity_event: [honor.activity_event || honor.activityEvent || ''],
                 sponsor: [honor.sponsor || ''],
                 venue_date: [honor.venue_date || honor.venueDate || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.honorsAwardsArray.push(honorGroup);
             });
@@ -1041,10 +1469,13 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (professionalOrganizations.length > 0) {
             console.log('Loading professional_organizations:', professionalOrganizations);
             professionalOrganizations.forEach((org: any) => {
+              const rawLinked = org.linkedVersionId ?? org.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const orgGroup = this.fb.group({
                 organization: [org.organization || ''],
                 designation: [org.designation || ''],
                 inclusive_dates: [org.inclusive_dates || org.inclusiveDates || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.professionalOrganizationsArray.push(orgGroup);
             });
@@ -1058,11 +1489,14 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (scholarshipActivities.length > 0) {
             console.log('Loading scholarship_activities:', scholarshipActivities);
             scholarshipActivities.forEach((activity: any) => {
+              const rawLinked = activity.linkedVersionId ?? activity.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const activityGroup = this.fb.group({
                 title_topic_activity: [activity.title_topic_activity || activity.titleTopicActivity || ''],
                 designation_role: [activity.designation_role || activity.designationRole || ''],
                 inclusive_dates: [activity.inclusive_dates || activity.inclusiveDates || ''],
                 venue: [activity.venue || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.scholarshipActivitiesArray.push(activityGroup);
             });
@@ -1076,10 +1510,13 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (paperPresentations.length > 0) {
             console.log('Loading paper_presentations:', paperPresentations);
             paperPresentations.forEach((paper: any) => {
+              const rawLinked = paper.linkedVersionId ?? paper.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const paperGroup = this.fb.group({
                 title_of_paper: [paper.title_of_paper || paper.titleOfPaper || ''],
                 conference_organizer: [paper.conference_organizer || paper.conferenceOrganizer || ''],
                 venue_date: [paper.venue_date || paper.venueDate || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.paperPresentationsArray.push(paperGroup);
             });
@@ -1093,11 +1530,14 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (publications.length > 0) {
             console.log('Loading publications:', publications);
             publications.forEach((publication: any) => {
+              const rawLinked = publication.linkedVersionId ?? publication.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const publicationGroup = this.fb.group({
                 authors: [publication.authors || ''],
                 title: [publication.title || ''],
                 publication: [publication.publication || ''],
                 year_published: [publication.year_published || publication.yearPublished || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.publicationsArray.push(publicationGroup);
             });
@@ -1111,10 +1551,13 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (communityOnCampus.length > 0) {
             console.log('Loading community_on_campus:', communityOnCampus);
             communityOnCampus.forEach((activity: any) => {
+              const rawLinked = activity.linkedVersionId ?? activity.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const activityGroup = this.fb.group({
                 name_of_activity: [activity.name_of_activity || activity.nameOfActivity || ''],
                 role: [activity.role || ''],
                 inclusive_dates: [activity.inclusive_dates || activity.inclusiveDates || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.communityOnCampusArray.push(activityGroup);
             });
@@ -1127,12 +1570,15 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (communityOffCampus.length > 0) {
             console.log('Loading community_off_campus:', communityOffCampus);
             communityOffCampus.forEach((activity: any) => {
+              const rawLinked = activity.linkedVersionId ?? activity.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const activityGroup = this.fb.group({
                 name_of_activity: [activity.name_of_activity || activity.nameOfActivity || ''],
                 agency_organization: [activity.agency_organization || activity.agencyOrganization || ''],
                 nature_of_activity: [activity.nature_of_activity || activity.natureOfActivity || ''],
                 role: [activity.role || ''],
                 inclusive_dates: [activity.inclusive_dates || activity.inclusiveDates || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.communityOffCampusArray.push(activityGroup);
             });
@@ -1166,11 +1612,14 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
           if (shortCourses.length > 0) {
             console.log('Loading short_courses:', shortCourses);
             shortCourses.forEach((course: any) => {
+              const rawLinked = course.linkedVersionId ?? course.linked_version_id ?? '';
+              const normalizedLinked = Array.isArray(rawLinked) ? (rawLinked[0] || '') : (rawLinked || '');
               const courseGroup = this.fb.group({
                 course_title: [course.course_title || course.courseTitle || ''],
                 institution: [course.institution || ''],
                 date_finished: [course.date_finished || course.dateFinished || ''],
                 venue_platform: [course.venue_platform || course.venuePlatform || ''],
+                linkedVersionId: normalizedLinked,
               });
               this.shortCoursesArray.push(courseGroup);
             });
@@ -1324,6 +1773,11 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     formData.append('undergraduate_degree_hyperlink', formValue.undergraduate_degree_hyperlink || '');
     formData.append('graduate_degree_hyperlink', formValue.graduate_degree_hyperlink || '');
     formData.append('post_graduate_degree_hyperlink', formValue.post_graduate_degree_hyperlink || '');
+
+    // Linked version ids to support preview links in View Profile
+    formData.append('undergraduate_linked_version_id', formValue.undergraduate_linkedVersionId || '');
+    formData.append('graduate_linked_version_id', formValue.graduate_linkedVersionId || '');
+    formData.append('post_graduate_linked_version_id', formValue.post_graduate_linkedVersionId || '');
 
     // Qualifications and teaching experience
     formData.append('qualifications', JSON.stringify(formValue.qualifications || []));

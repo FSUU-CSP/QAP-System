@@ -157,14 +157,17 @@
                 <div class="form-group">
                   <label>i. Degree</label>
                   <div class="form-control-static">
-                    <ng-container *ngIf="userProfile.undergraduate_degree_hyperlink; else ugDegreeText">
-                      <a [href]="userProfile.undergraduate_degree_hyperlink" target="_blank" rel="noopener">
-                        {{ userProfile.undergraduate_degree || 'N/A' }}
-                      </a>
-                    </ng-container>
-                    <ng-template #ugDegreeText>
+                    <span
+                      [class.preview-link]="($any(userProfile).undergraduate_linkedVersionId || $any(userProfile).undergraduate_linked_version_id)"
+                      [attr.tabindex]="($any(userProfile).undergraduate_linkedVersionId || $any(userProfile).undergraduate_linked_version_id) ? 0 : null"
+                      (click)="($any(userProfile).undergraduate_linkedVersionId || $any(userProfile).undergraduate_linked_version_id) && openVersionPreview($any(userProfile).undergraduate_linkedVersionId || $any(userProfile).undergraduate_linked_version_id)"
+                      (mouseenter)="onVersionMouseEnter({id: $any(userProfile).undergraduate_linkedVersionId, originalName: userProfile.undergraduate_degree}, $event)"
+                      (mousemove)="onVersionMouseMove({id: $any(userProfile).undergraduate_linkedVersionId}, $event)"
+                      (mouseleave)="onTitleMouseLeave()"
+                      [attr.title]="null"
+                    >
                       {{ userProfile.undergraduate_degree || 'N/A' }}
-                    </ng-template>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -213,14 +216,17 @@
                 <div class="form-group">
                   <label>i. Degree</label>
                   <div class="form-control-static">
-                    <ng-container *ngIf="userProfile.graduate_degree_hyperlink; else gradDegreeText">
-                      <a [href]="userProfile.graduate_degree_hyperlink" target="_blank" rel="noopener">
-                        {{ userProfile.graduate_degree || 'N/A' }}
-                      </a>
-                    </ng-container>
-                    <ng-template #gradDegreeText>
+                    <span
+                      [class.preview-link]="($any(userProfile).graduate_linkedVersionId || $any(userProfile).graduate_linked_version_id)"
+                      [attr.tabindex]="($any(userProfile).graduate_linkedVersionId || $any(userProfile).graduate_linked_version_id) ? 0 : null"
+                      (click)="($any(userProfile).graduate_linkedVersionId || $any(userProfile).graduate_linked_version_id) && openVersionPreview($any(userProfile).graduate_linkedVersionId || $any(userProfile).graduate_linked_version_id)"
+                      (mouseenter)="onVersionMouseEnter({id: $any(userProfile).graduate_linkedVersionId, originalName: userProfile.graduate_degree}, $event)"
+                      (mousemove)="onVersionMouseMove({id: $any(userProfile).graduate_linkedVersionId}, $event)"
+                      (mouseleave)="onTitleMouseLeave()"
+                      [attr.title]="null"
+                    >
                       {{ userProfile.graduate_degree || 'N/A' }}
-                    </ng-template>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -269,14 +275,17 @@
                 <div class="form-group">
                   <label>i. Degree</label>
                   <div class="form-control-static">
-                    <ng-container *ngIf="userProfile.post_graduate_degree_hyperlink; else pgDegreeText">
-                      <a [href]="userProfile.post_graduate_degree_hyperlink" target="_blank" rel="noopener">
-                        {{ userProfile.post_graduate_degree || 'N/A' }}
-                      </a>
-                    </ng-container>
-                    <ng-template #pgDegreeText>
+                    <span
+                      [class.preview-link]="($any(userProfile).post_graduate_linkedVersionId || $any(userProfile).post_graduate_linked_version_id)"
+                      [attr.tabindex]="($any(userProfile).post_graduate_linkedVersionId || $any(userProfile).post_graduate_linked_version_id) ? 0 : null"
+                      (click)="($any(userProfile).post_graduate_linkedVersionId || $any(userProfile).post_graduate_linked_version_id) && openVersionPreview($any(userProfile).post_graduate_linkedVersionId || $any(userProfile).post_graduate_linked_version_id)"
+                      (mouseenter)="onVersionMouseEnter({id: $any(userProfile).post_graduate_linkedVersionId, originalName: userProfile.post_graduate_degree}, $event)"
+                      (mousemove)="onVersionMouseMove({id: $any(userProfile).post_graduate_linkedVersionId}, $event)"
+                      (mouseleave)="onTitleMouseLeave()"
+                      [attr.title]="null"
+                    >
                       {{ userProfile.post_graduate_degree || 'N/A' }}
-                    </ng-template>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -367,7 +376,19 @@
                 </thead>
                 <tbody>
                   <tr *ngFor="let teaching of userProfile.teaching_fsuu">
-                    <td>{{teaching.rankPosition || teaching.rank_position || 'N/A'}}</td>
+                    <td>
+                      <span
+                        [class.preview-link]="teaching.linkedVersionId || teaching.linked_version_id"
+                        [attr.tabindex]="(teaching.linkedVersionId || teaching.linked_version_id) ? 0 : null"
+                        (click)="(teaching.linkedVersionId || teaching.linked_version_id) && openVersionPreview(teaching.linkedVersionId || teaching.linked_version_id)"
+                        (mouseenter)="onTitleMouseEnter({ title: teaching.rankPosition || teaching.rank_position, linkedVersionId: teaching.linkedVersionId }, $event)"
+                        (mousemove)="onTitleMouseMove({ linkedVersionId: teaching.linkedVersionId }, $event)"
+                        (mouseleave)="onTitleMouseLeave()"
+                        [attr.title]="null"
+                      >
+                        {{teaching.rankPosition || teaching.rank_position || 'N/A'}}
+                      </span>
+                    </td>
                     <td>{{teaching.institution || 'N/A'}}</td>
                     <td>{{teaching.dates || 'N/A'}}</td>
                     <td>{{teaching.years || 'N/A'}}</td>
@@ -396,7 +417,19 @@
                 </thead>
                 <tbody>
                   <tr *ngFor="let teaching of userProfile.teaching_outside">
-                    <td>{{teaching.rankPosition || teaching.rank_position || 'N/A'}}</td>
+                    <td>
+                      <span
+                        [class.preview-link]="teaching.linkedVersionId || teaching.linked_version_id"
+                        [attr.tabindex]="(teaching.linkedVersionId || teaching.linked_version_id) ? 0 : null"
+                        (click)="(teaching.linkedVersionId || teaching.linked_version_id) && openVersionPreview(teaching.linkedVersionId || teaching.linked_version_id)"
+                        (mouseenter)="onTitleMouseEnter({ title: teaching.rankPosition || teaching.rank_position, linkedVersionId: teaching.linkedVersionId }, $event)"
+                        (mousemove)="onTitleMouseMove({ linkedVersionId: teaching.linkedVersionId }, $event)"
+                        (mouseleave)="onTitleMouseLeave()"
+                        [attr.title]="null"
+                      >
+                        {{teaching.rankPosition || teaching.rank_position || 'N/A'}}
+                      </span>
+                    </td>
                     <td>{{teaching.institution || 'N/A'}}</td>
                     <td>{{teaching.dates || 'N/A'}}</td>
                     <td>{{teaching.years || 'N/A'}}</td>
@@ -425,7 +458,19 @@
                 </thead>
                 <tbody>
                   <tr *ngFor="let exp of userProfile.professional_experience">
-                    <td>{{exp.rankPosition || exp.rank_position || 'N/A'}}</td>
+                    <td>
+                      <span
+                        [class.preview-link]="exp.linkedVersionId || exp.linked_version_id"
+                        [attr.tabindex]="(exp.linkedVersionId || exp.linked_version_id) ? 0 : null"
+                        (click)="(exp.linkedVersionId || exp.linked_version_id) && openVersionPreview(exp.linkedVersionId || exp.linked_version_id)"
+                        (mouseenter)="onTitleMouseEnter({ title: exp.rankPosition || exp.rank_position, linkedVersionId: exp.linkedVersionId }, $event)"
+                        (mousemove)="onTitleMouseMove({ linkedVersionId: exp.linkedVersionId }, $event)"
+                        (mouseleave)="onTitleMouseLeave()"
+                        [attr.title]="null"
+                      >
+                        {{exp.rankPosition || exp.rank_position || 'N/A'}}
+                      </span>
+                    </td>
                     <td>{{exp.institution || 'N/A'}}</td>
                     <td>{{exp.dates || 'N/A'}}</td>
                     <td>{{exp.years || 'N/A'}}</td>
@@ -460,7 +505,19 @@
               </thead>
               <tbody>
                 <tr *ngFor="let exam of userProfile.examinations_passed">
-                  <td>{{exam.title || 'N/A'}}</td>
+                  <td>
+                    <span
+                      [class.preview-link]="exam.linkedVersionId || exam.linked_version_id"
+                      [attr.tabindex]="(exam.linkedVersionId || exam.linked_version_id) ? 0 : null"
+                      (click)="(exam.linkedVersionId || exam.linked_version_id) && openVersionPreview(exam.linkedVersionId || exam.linked_version_id)"
+                      (mouseenter)="onTitleMouseEnter({ title: exam.title, linkedVersionId: exam.linkedVersionId || exam.linked_version_id }, $event)"
+                      (mousemove)="onTitleMouseMove({ linkedVersionId: exam.linkedVersionId || exam.linked_version_id }, $event)"
+                      (mouseleave)="onTitleMouseLeave()"
+                      [attr.title]="null"
+                    >
+                      {{exam.title || 'N/A'}}
+                    </span>
+                  </td>
                   <td>{{exam.rating || 'N/A'}}</td>
                   <td>{{exam.yearDate || exam.year_date || 'N/A'}}</td>
                   <td>{{exam.licenseNo || exam.license_no || 'N/A'}}</td>
@@ -500,9 +557,9 @@
                   <tr *ngFor="let seminar of userProfile.seminars_training">
                     <td>
                       <span
-                        [class.preview-link]="seminar.linkedVersionId"
-                        [attr.tabindex]="seminar.linkedVersionId ? 0 : null"
-                        (click)="seminar.linkedVersionId && openVersionPreview(seminar.linkedVersionId)"
+                        [class.preview-link]="seminar.linkedVersionId || seminar.linked_version_id"
+                        [attr.tabindex]="(seminar.linkedVersionId || seminar.linked_version_id) ? 0 : null"
+                        (click)="(seminar.linkedVersionId || seminar.linked_version_id) && openVersionPreview(seminar.linkedVersionId || seminar.linked_version_id)"
                         (mouseenter)="onTitleMouseEnter(seminar, $event)"
                         (mousemove)="onTitleMouseMove(seminar, $event)"
                         (mouseleave)="onTitleMouseLeave()"
@@ -579,7 +636,19 @@
               </thead>
               <tbody>
                 <tr *ngFor="let course of userProfile.short_courses">
-                  <td>{{course.courseTitle || course.course_title || 'N/A'}}</td>
+                  <td>
+                    <span
+                      [class.preview-link]="course.linkedVersionId || course.linked_version_id"
+                      [attr.tabindex]="(course.linkedVersionId || course.linked_version_id) ? 0 : null"
+                      (click)="(course.linkedVersionId || course.linked_version_id) && openVersionPreview(course.linkedVersionId || course.linked_version_id)"
+                      (mouseenter)="onTitleMouseEnter({ title: course.courseTitle || course.course_title, linkedVersionId: course.linkedVersionId || course.linked_version_id }, $event)"
+                      (mousemove)="onTitleMouseMove({ linkedVersionId: course.linkedVersionId || course.linked_version_id }, $event)"
+                      (mouseleave)="onTitleMouseLeave()"
+                      [attr.title]="null"
+                    >
+                      {{course.courseTitle || course.course_title || 'N/A'}}
+                    </span>
+                  </td>
                   <td>{{course.institution || 'N/A'}}</td>
                   <td>{{course.dateFinished || course.date_finished || 'N/A'}}</td>
                   <td>{{course.venuePlatform || course.venue_platform || 'N/A'}}</td>
@@ -612,7 +681,19 @@
               </thead>
               <tbody>
                 <tr *ngFor="let honor of userProfile.honors_awards">
-                  <td>{{honor.title || 'N/A'}}</td>
+                  <td>
+                    <span
+                      [class.preview-link]="honor.linkedVersionId || honor.linked_version_id"
+                      [attr.tabindex]="(honor.linkedVersionId || honor.linked_version_id) ? 0 : null"
+                      (click)="(honor.linkedVersionId || honor.linked_version_id) && openVersionPreview(honor.linkedVersionId || honor.linked_version_id)"
+                      (mouseenter)="onTitleMouseEnter({ title: honor.title, linkedVersionId: honor.linkedVersionId || honor.linked_version_id }, $event)"
+                      (mousemove)="onTitleMouseMove({ linkedVersionId: honor.linkedVersionId || honor.linked_version_id }, $event)"
+                      (mouseleave)="onTitleMouseLeave()"
+                      [attr.title]="null"
+                    >
+                      {{honor.title || 'N/A'}}
+                    </span>
+                  </td>
                   <td>{{honor.activityEvent || honor.activity_event || 'N/A'}}</td>
                   <td>{{honor.sponsor || 'N/A'}}</td>
                   <td>{{honor.venueDate || honor.venue_date || 'N/A'}}</td>
@@ -644,7 +725,19 @@
               </thead>
               <tbody>
                 <tr *ngFor="let org of userProfile.professional_organizations">
-                  <td>{{org.organization || 'N/A'}}</td>
+                  <td>
+                    <span
+                      [class.preview-link]="org.linkedVersionId || org.linked_version_id"
+                      [attr.tabindex]="(org.linkedVersionId || org.linked_version_id) ? 0 : null"
+                      (click)="(org.linkedVersionId || org.linked_version_id) && openVersionPreview(org.linkedVersionId || org.linked_version_id)"
+                      (mouseenter)="onTitleMouseEnter({ title: org.organization, linkedVersionId: org.linkedVersionId || org.linked_version_id }, $event)"
+                      (mousemove)="onTitleMouseMove({ linkedVersionId: org.linkedVersionId || org.linked_version_id }, $event)"
+                      (mouseleave)="onTitleMouseLeave()"
+                      [attr.title]="null"
+                    >
+                      {{org.organization || 'N/A'}}
+                    </span>
+                  </td>
                   <td>{{org.designation || 'N/A'}}</td>
                   <td>{{org.inclusiveDates || org.inclusive_dates || 'N/A'}}</td>
                 </tr>
@@ -676,7 +769,19 @@
               </thead>
               <tbody>
                 <tr *ngFor="let activity of userProfile.scholarship_activities">
-                  <td>{{activity.titleTopicActivity || activity.title_topic_activity || 'N/A'}}</td>
+                  <td>
+                    <span
+                      [class.preview-link]="activity.linkedVersionId"
+                      [attr.tabindex]="activity.linkedVersionId ? 0 : null"
+                      (click)="activity.linkedVersionId && openVersionPreview(activity.linkedVersionId)"
+                      (mouseenter)="onTitleMouseEnter({ title: activity.titleTopicActivity || activity.title_topic_activity, linkedVersionId: activity.linkedVersionId }, $event)"
+                      (mousemove)="onTitleMouseMove({ linkedVersionId: activity.linkedVersionId }, $event)"
+                      (mouseleave)="onTitleMouseLeave()"
+                      [attr.title]="null"
+                    >
+                      {{activity.titleTopicActivity || activity.title_topic_activity || 'N/A'}}
+                    </span>
+                  </td>
                   <td>{{activity.designationRole || activity.designation_role || 'N/A'}}</td>
                   <td>{{activity.inclusiveDates || activity.inclusive_dates || 'N/A'}}</td>
                   <td>{{activity.venue || 'N/A'}}</td>
@@ -708,7 +813,19 @@
               </thead>
               <tbody>
                 <tr *ngFor="let paper of userProfile.paper_presentations">
-                  <td>{{paper.titleOfPaper || paper.title_of_paper || 'N/A'}}</td>
+                  <td>
+                    <span
+                      [class.preview-link]="paper.linkedVersionId || paper.linked_version_id"
+                      [attr.tabindex]="(paper.linkedVersionId || paper.linked_version_id) ? 0 : null"
+                      (click)="(paper.linkedVersionId || paper.linked_version_id) && openVersionPreview(paper.linkedVersionId || paper.linked_version_id)"
+                      (mouseenter)="onTitleMouseEnter({ title: paper.titleOfPaper || paper.title_of_paper, linkedVersionId: paper.linkedVersionId || paper.linked_version_id }, $event)"
+                      (mousemove)="onTitleMouseMove({ linkedVersionId: paper.linkedVersionId || paper.linked_version_id }, $event)"
+                      (mouseleave)="onTitleMouseLeave()"
+                      [attr.title]="null"
+                    >
+                      {{paper.titleOfPaper || paper.title_of_paper || 'N/A'}}
+                    </span>
+                  </td>
                   <td>{{paper.conferenceOrganizer || paper.conference_organizer || 'N/A'}}</td>
                   <td>{{paper.venueDate || paper.venue_date || 'N/A'}}</td>
                 </tr>
@@ -740,7 +857,19 @@
               </thead>
               <tbody>
                 <tr *ngFor="let publication of userProfile.publications">
-                  <td>{{publication.authors || 'N/A'}}</td>
+                  <td>
+                    <span
+                      [class.preview-link]="publication.linkedVersionId || publication.linked_version_id"
+                      [attr.tabindex]="(publication.linkedVersionId || publication.linked_version_id) ? 0 : null"
+                      (click)="(publication.linkedVersionId || publication.linked_version_id) && openVersionPreview(publication.linkedVersionId || publication.linked_version_id)"
+                      (mouseenter)="onTitleMouseEnter({ title: publication.authors, linkedVersionId: publication.linkedVersionId || publication.linked_version_id }, $event)"
+                      (mousemove)="onTitleMouseMove({ linkedVersionId: publication.linkedVersionId || publication.linked_version_id }, $event)"
+                      (mouseleave)="onTitleMouseLeave()"
+                      [attr.title]="null"
+                    >
+                      {{publication.authors || 'N/A'}}
+                    </span>
+                  </td>
                   <td>{{publication.title || 'N/A'}}</td>
                   <td>{{publication.publication || 'N/A'}}</td>
                   <td>{{publication.yearPublished || publication.year_published || 'N/A'}}</td>
@@ -775,7 +904,19 @@
                 </thead>
                 <tbody>
                   <tr *ngFor="let activity of userProfile.community_on_campus">
-                    <td>{{activity.nameOfActivity || activity.name_of_activity || 'N/A'}}</td>
+                    <td>
+                      <span
+                        [class.preview-link]="activity.linkedVersionId || activity.linked_version_id"
+                        [attr.tabindex]="(activity.linkedVersionId || activity.linked_version_id) ? 0 : null"
+                        (click)="(activity.linkedVersionId || activity.linked_version_id) && openVersionPreview(activity.linkedVersionId || activity.linked_version_id)"
+                        (mouseenter)="onTitleMouseEnter({ title: activity.nameOfActivity || activity.name_of_activity, linkedVersionId: activity.linkedVersionId || activity.linked_version_id }, $event)"
+                        (mousemove)="onTitleMouseMove({ linkedVersionId: activity.linkedVersionId || activity.linked_version_id }, $event)"
+                        (mouseleave)="onTitleMouseLeave()"
+                        [attr.title]="null"
+                      >
+                        {{activity.nameOfActivity || activity.name_of_activity || 'N/A'}}
+                      </span>
+                    </td>
                     <td>{{activity.role || 'N/A'}}</td>
                     <td>{{activity.inclusiveDates || activity.inclusive_dates || 'N/A'}}</td>
                   </tr>
@@ -804,7 +945,19 @@
                 </thead>
                 <tbody>
                   <tr *ngFor="let activity of userProfile.community_off_campus">
-                    <td>{{activity.nameOfActivity || activity.name_of_activity || 'N/A'}}</td>
+                    <td>
+                      <span
+                        [class.preview-link]="activity.linkedVersionId || activity.linked_version_id"
+                        [attr.tabindex]="(activity.linkedVersionId || activity.linked_version_id) ? 0 : null"
+                        (click)="(activity.linkedVersionId || activity.linked_version_id) && openVersionPreview(activity.linkedVersionId || activity.linked_version_id)"
+                        (mouseenter)="onTitleMouseEnter({ title: activity.nameOfActivity || activity.name_of_activity, linkedVersionId: activity.linkedVersionId || activity.linked_version_id }, $event)"
+                        (mousemove)="onTitleMouseMove({ linkedVersionId: activity.linkedVersionId || activity.linked_version_id }, $event)"
+                        (mouseleave)="onTitleMouseLeave()"
+                        [attr.title]="null"
+                      >
+                        {{activity.nameOfActivity || activity.name_of_activity || 'N/A'}}
+                      </span>
+                    </td>
                     <td>{{activity.agencyOrganization || activity.agency_organization || 'N/A'}}</td>
                     <td>{{activity.natureOfActivity || activity.nature_of_activity || 'N/A'}}</td>
                     <td>{{activity.role || 'N/A'}}</td>

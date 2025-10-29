@@ -11,6 +11,7 @@ import { TranslationService } from '@core/services/translation.service';
 import { BaseComponent } from 'src/app/base.component';
 import { DocumentCommentService } from './document-comment.service';
 import { ToastrService } from 'ngx-toastr';
+import { CommonService } from '@core/services/common.service';
 
 @Component({
   selector: 'app-document-comment',
@@ -28,7 +29,8 @@ export class DocumentCommentComponent extends BaseComponent implements OnInit {
     private dialogRef: MatDialogRef<DocumentCommentComponent>,
     private commonDialogService: CommonDialogService,
     private translationService: TranslationService,
-    private toastrService: ToastrService
+    private toastrService: ToastrService,
+    private commonService: CommonService
   ) {
     super();
   }

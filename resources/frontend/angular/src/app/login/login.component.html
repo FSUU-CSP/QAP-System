@@ -1,12 +1,12 @@
 <div class="container-fluid p-0">
   <div class="row g-0">
-    <div class="col-lg-8">
+    <div class="col-lg-7">
       <div class="auth-bg">
         <div *ngIf="bannerImage" class="bg-overlay" style='background-image: url({{bannerImage}});'></div>
         <div *ngIf="!bannerImage" class="bg-overlay" style='background-image: url("assets/images/fsuu-building.jpg");'></div>
       </div>
     </div>
-    <div class="col-lg-4">
+    <div class="col-lg-5">
       <div class="auth-content p-4 d-flex align-items-center min-vh-100">
         <div class="w-100">
           <div class="row justify-content-center">
@@ -14,10 +14,22 @@
               <div>
                 <div class="text-center">
                   <div class="m-b-10" *ngIf="!isRegisterMode">
-                    <a class="logo-full">
-                      <img *ngIf="logoImage" [src]="logoImage" alt="FSUU Logo">
-                      <img *ngIf="!logoImage" src="assets/images/fsuu-logo.png" alt="FSUU Logo">
-                    </a>
+                    <div class="logo-container">
+                      <a class="logo-full">
+                        <img *ngIf="logoImage" [src]="logoImage" alt="FSUU Logo">
+                        <img *ngIf="!logoImage" src="assets/images/headerlogo.png" alt="FSUU Logo">
+                      </a>
+                      <!-- Rotating ring -->
+                      <div class="rotating-ring"></div>
+                      <!-- Pulsing glow -->
+                      <div class="pulsing-glow"></div>
+                      <!-- Orbiting dots -->
+                      <div class="orbit-dots">
+                        <span class="dot dot-1" style="top: -6px; left: 50%; margin-left: -4px;"></span>
+                        <span class="dot dot-2" style="animation-delay: 1s; top: 50%; right: -6px; margin-top: -4px;"></span>
+                        <span class="dot dot-3" style="animation-delay: 2s; bottom: -6px; left: 50%; margin-left: -4px;"></span>
+                      </div>
+                    </div>
                   </div>
                   <h2 class="auth-title" *ngIf="!isRegisterMode">{{'LOGIN_TO_CONTINUE' | translate}}</h2>
                   <h2 class="auth-title" *ngIf="isRegisterMode">{{'SIGN_UP' | translate}}</h2>

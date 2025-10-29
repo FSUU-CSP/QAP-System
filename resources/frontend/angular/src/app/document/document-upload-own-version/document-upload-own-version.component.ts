@@ -7,6 +7,7 @@ import {
 } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { DocumentVersion } from '@core/domain-classes/documentVersion';
+import { DocumentMetaData } from '@core/domain-classes/documentMetaData';
 import { FileInfo } from '@core/domain-classes/file-info';
 import { TranslationService } from '@core/services/translation.service';
 import { environment } from '@environments/environment';
@@ -37,6 +38,15 @@ export class DocumentUploadOwnVersionComponent
   conversionMessage = '';
   willBeConverted = false;
   supportedFormats = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'txt', 'rtf'];
+  // Category-aware flags
+  isTOR = false;
+  isCreative = false;
+  isSeminar = false;
+  isOtherCredentials = false;
+  isProfessional = false;
+  isCommunityOnCampus = false;
+  isCommunityOffCampus = false;
+  isResearch = false;
   constructor(
     private fb: UntypedFormBuilder,
     @Inject(MAT_DIALOG_DATA) public data: DocumentInfo,
@@ -52,6 +62,7 @@ export class DocumentUploadOwnVersionComponent
 
   ngOnInit(): void {
     this.createDocumentForm();
+    this.configureCategory();
   }
 
   createDocumentForm() {
@@ -59,10 +70,54 @@ export class DocumentUploadOwnVersionComponent
       url: ['', [Validators.required]],
       extension: [''],
       originalName: [''],
+      // Seminar/Training fields
       hostOrganizer: [''],
       eventDates: [''],
       venue: [''],
+      // TOR fields
+      torDegree: [''],
+      torMinorMajor: [''],
+      torSchoolAttended: [''],
+      torYearGraduated: [''],
+      torAwardsReceived: [''],
+      torSpecialOrderNumber: [''],
+      // Creative Efforts fields
+      creTitle: [''],
+      creDesignation: [''],
+      creInclusiveDates: [''],
+      creVenue: [''],
+      // Other Credentials / Other Qualifications
+      ocSchoolAttended: [''],
+      ocYearDate: [''],
+      // Professional Experience
+      peRankPosition: [''],
+      peInstitution: [''],
+      peDates: [''],
+      peYears: [''],
+      // Community Involvement - On Campus
+      ciOnRole: [''],
+      ciOnInclusiveDates: [''],
+      // Community Involvement - Off Campus
+      ciOffAgencyOrganization: [''],
+      ciOffNatureOfActivity: [''],
+      ciOffRole: [''],
+      ciOffInclusiveDates: [''],
+      // Research
+      resConferenceOrganizer: [''],
+      resVenueDate: [''],
     });
+  }
+
+  private configureCategory() {
+    const cat = (this.data?.categoryName || (this.data as any)?.category?.name || '').toLowerCase();
+    this.isTOR = cat === 'tor';
+    this.isCreative = cat === 'creative efforts';
+    this.isOtherCredentials = cat.includes('other credentials') || cat.includes('other qualifications');
+    this.isProfessional = cat.includes('professional experience');
+    this.isCommunityOnCampus = cat.includes('on campus');
+    this.isCommunityOffCampus = cat.includes('off campus');
+    this.isResearch = cat.includes('research');
+    this.isSeminar = !this.isTOR && !this.isCreative && !this.isOtherCredentials && !this.isProfessional && !this.isCommunityOnCampus && !this.isCommunityOffCampus && !this.isResearch; // default existing labels
   }
 
   upload(files) {
@@ -111,17 +166,51 @@ export class DocumentUploadOwnVersionComponent
       }, 200);
     }
 
-    const documentversion: DocumentVersion = {
+    const documentversion: any = {
       documentId: this.data.id,
       url: this.fileData.fileName,
       fileData: this.fileData,
       extension: this.extension,
       location: this.data.location,
       originalName: (this.documentForm.get('originalName')?.value || '').trim() || this.fileData?.name,
-      hostOrganizer: this.documentForm.get('hostOrganizer').value,
-      eventDates: this.documentForm.get('eventDates').value,
-      venue: this.documentForm.get('venue').value,
+      // Map fields per category to existing version fields where sensible
+      hostOrganizer: this.isCreative ? this.documentForm.get('creDesignation').value : this.documentForm.get('hostOrganizer').value,
+      eventDates: this.isCreative ? this.documentForm.get('creInclusiveDates').value : this.documentForm.get('eventDates').value,
+      venue: this.isCreative ? this.documentForm.get('creVenue').value : this.documentForm.get('venue').value,
     };
+    // Include TOR/Creative fields so they persist in documentVersions as columns
+    if (this.isTOR) {
+      documentversion.torDegree = this.documentForm.get('torDegree').value;
+      documentversion.torMinorMajor = this.documentForm.get('torMinorMajor').value;
+      documentversion.torSchoolAttended = this.documentForm.get('torSchoolAttended').value;
+      documentversion.torYearGraduated = this.documentForm.get('torYearGraduated').value;
+      documentversion.torAwardsReceived = this.documentForm.get('torAwardsReceived').value;
+      documentversion.torSpecialOrderNumber = this.documentForm.get('torSpecialOrderNumber').value;
+    }
+    if (this.isCreative) {
+      documentversion.creTitle = this.documentForm.get('creTitle').value;
+      documentversion.creDesignation = this.documentForm.get('creDesignation').value;
+      documentversion.creInclusiveDates = this.documentForm.get('creInclusiveDates').value;
+      documentversion.creVenue = this.documentForm.get('creVenue').value;
+    }
+    // Map other categories to new documentVersions columns
+    // Always map all category fields; empty controls will become empty strings and be ignored by server
+    documentversion.peInstitution = this.documentForm.get('peInstitution')?.value || '';
+    documentversion.peDates = this.documentForm.get('peDates')?.value || '';
+    documentversion.peYears = this.documentForm.get('peYears')?.value || '';
+
+    documentversion.ocSchoolAttended = this.documentForm.get('ocSchoolAttended')?.value || '';
+    documentversion.ocYearDate = this.documentForm.get('ocYearDate')?.value || '';
+
+    documentversion.ciOnRole = this.documentForm.get('ciOnRole')?.value || '';
+    documentversion.ciOnInclusiveDates = this.documentForm.get('ciOnInclusiveDates')?.value || '';
+
+    documentversion.ciOffAgencyOrganization = this.documentForm.get('ciOffAgencyOrganization')?.value || '';
+    documentversion.ciOffNatureOfActivity = this.documentForm.get('ciOffNatureOfActivity')?.value || '';
+    documentversion.ciOffInclusiveDates = this.documentForm.get('ciOffInclusiveDates')?.value || '';
+
+    documentversion.resConferenceOrganizer = this.documentForm.get('resConferenceOrganizer')?.value || '';
+    documentversion.resVenueDate = this.documentForm.get('resVenueDate')?.value || '';
     
     this.sub$.sink = this.documentService
       .saveOwnVersionDocument(documentversion)
@@ -141,15 +230,67 @@ export class DocumentUploadOwnVersionComponent
               extendedTimeOut: 2000
             });
           } else {
-            this.toastrService.success(successMessage);
+          this.toastrService.success(successMessage);
           }
           
+          // After upload, ensure all category fields are persisted even if not included in first payload
+          let versionId = response?.versionId || response?.id || response?.data?.id;
+          if (versionId && typeof versionId !== 'string') {
+            versionId = (versionId as any)?.uuid || (versionId as any)?.toString?.() || '';
+          }
+          if (versionId) {
+            const fieldsPayload: any = {
+              peInstitution: documentversion.peInstitution,
+              peDates: documentversion.peDates,
+              peYears: documentversion.peYears,
+              ocSchoolAttended: documentversion.ocSchoolAttended,
+              ocYearDate: documentversion.ocYearDate,
+              ciOnRole: documentversion.ciOnRole,
+              ciOnInclusiveDates: documentversion.ciOnInclusiveDates,
+              ciOffAgencyOrganization: documentversion.ciOffAgencyOrganization,
+              ciOffNatureOfActivity: documentversion.ciOffNatureOfActivity,
+              ciOffInclusiveDates: documentversion.ciOffInclusiveDates,
+              resConferenceOrganizer: documentversion.resConferenceOrganizer,
+              resVenueDate: documentversion.resVenueDate,
+            };
+            this.documentService.updateVersionFields(versionId, fieldsPayload).subscribe({ next: () => {}, error: () => {} });
+          }
+
           // Notify listeners that a new version was uploaded and close dialog
           try {
             // CommonService is provided via DocumentService dependency path
             (this.documentService as any).commonService?.notifyVersionUploaded?.(this.data.id);
           } catch {}
-          this.dialogRef.close(true);
+          // Persist category-specific metadata to parent document (TOR/Creative only now)
+          const meta: DocumentMetaData[] = [];
+          if (this.isTOR) {
+            const push = (k: string, v: string) => { if ((v || '').toString().trim()) meta.push({ metatag: `${k}:${v}` }); };
+            push('TOR_Degree', this.documentForm.get('torDegree').value);
+            push('TOR_MinorMajor', this.documentForm.get('torMinorMajor').value);
+            push('TOR_SchoolAttended', this.documentForm.get('torSchoolAttended').value);
+            push('TOR_YearGraduated', this.documentForm.get('torYearGraduated').value);
+            push('TOR_AwardsReceived', this.documentForm.get('torAwardsReceived').value);
+            push('TOR_SpecialOrderNumber', this.documentForm.get('torSpecialOrderNumber').value);
+          }
+          if (this.isCreative) {
+            const push = (k: string, v: string) => { if ((v || '').toString().trim()) meta.push({ metatag: `${k}:${v}` }); };
+            push('CRE_Title', this.documentForm.get('creTitle').value);
+            push('CRE_DesignationRole', this.documentForm.get('creDesignation').value);
+            push('CRE_InclusiveDates', this.documentForm.get('creInclusiveDates').value);
+            push('CRE_Venue', this.documentForm.get('creVenue').value);
+          }
+          // Other categories now persist directly in documentVersions
+
+          if (meta.length > 0) {
+            // Use narrow-scope append endpoint so default users can persist metadata
+            this.httpClient.post(`document/${this.data.id}/append-metadata`, { documentMetaDatas: meta })
+              .subscribe({
+                next: () => this.dialogRef.close(true),
+                error: () => this.dialogRef.close(true)
+              });
+          } else {
+            this.dialogRef.close(true);
+          }
         },
         (error) => {
           this.isConverting = false;

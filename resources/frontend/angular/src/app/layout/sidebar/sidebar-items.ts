@@ -25,7 +25,7 @@ export const ROUTES: RouteInfo[] = [
     icon: 'list',
     class: '',
     groupTitle: false,
-    claims: [],
+    claims: ['ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS'],
     submenu: [],
   },
   {

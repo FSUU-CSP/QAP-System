@@ -33,9 +33,9 @@
           </mat-menu>
         </li>
         <li class="nav-item" ngbDropdown [dir]="direction === 'rtl' ? 'ltr' : 'auto'">
-          <button mat-button [matMenuTriggerFor]="notificationMenu" class="nav-notification-icons">
+          <button mat-button [matMenuTriggerFor]="notificationMenu" class="nav-notification-icons position-relative">
             <app-feather-icons [icon]="'bell'" [class]="'header-icon'"></app-feather-icons>
-            <span *ngIf="isUnReadNotification" class="label-count bg-orange"></span>
+            <span *ngIf="newNotificationCount > 0" class="notif-badge">{{newNotificationCount > 99 ? '99+' : newNotificationCount}}</span>
           </button>
           <mat-menu #notificationMenu="matMenu" class="nfc-menu">
             <div class="nfc-header">
@@ -57,7 +57,7 @@
                         <span class="table-img msg-user" *ngIf="!notification.documentId">
                           <i class="material-icons-two-tone nfc-type-icon nfc-green">event_available</i>
                         </span>
-                        <span class="menu-info" [dir]="direction === 'rtl' ? 'rtl' : 'ltr'">
+                        <span class="menu-info notification-item" [class.unread]="!notification.isRead" [dir]="direction === 'rtl' ? 'rtl' : 'ltr'">
                           <ng-container *ngIf="!notification.message && notification.documentId">
                             <span class="menu-title ">
                               <b> <small> {{notification.documentName | limitTo: '25'}}</small></b>
@@ -66,9 +66,9 @@
                             </span>
                           </ng-container>
                           <ng-container *ngIf="notification.message">
-                            <small class="menu-title">{{notification.message}}
+                            <small class="menu-title clip-2"><span [innerHTML]="notification.message"></span>
                               <ng-container *ngIf="notification.documentId">
-                                ::{{notification.documentName | limitTo: '25'}}
+                                <span class="doc-name">{{notification.documentName | limitTo: '40'}}</span>
                               </ng-container>
                             </small>
                           </ng-container>

@@ -14,6 +14,7 @@ import { OverlayPanel } from '@shared/overlay-panel/overlay-panel.service';
 import { ToastrService } from 'ngx-toastr';
 import { BaseComponent } from 'src/app/base.component';
 import { DocumentService } from '../document.service';
+import { SecurityService } from '@core/security/security.service';
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentCommentComponent } from '../document-comment/document-comment.component';
 
@@ -24,6 +25,55 @@ import { DocumentCommentComponent } from '../document-comment/document-comment.c
 })
 export class DocumentVersionHistoryComponent extends BaseComponent implements OnInit {
   documentVersions: DocumentVersion[] = [];
+  currentUserId: string | null = null;
+  // Cached document metatags (key -> value) for categories stored as metadata
+  private metaMap: { [key: string]: string } = {};
+  // Determine table layout based on category
+  get isTorCategory(): boolean {
+    const name = (this.data as any)?.categoryName || (this.data as any)?.category?.name || '';
+    return typeof name === 'string' && name.toLowerCase().includes('tor');
+  }
+  get isCreativeCategory(): boolean {
+    const name = (this.data as any)?.categoryName || (this.data as any)?.category?.name || '';
+    return typeof name === 'string' && name.toLowerCase().includes('creative');
+  }
+  get isProfessionalCategory(): boolean {
+    const name = (this.data as any)?.categoryName || (this.data as any)?.category?.name || '';
+    return typeof name === 'string' && name.toLowerCase().includes('professional experience');
+  }
+  get isOtherCredentialsCategory(): boolean {
+    const name = (this.data as any)?.categoryName || (this.data as any)?.category?.name || '';
+    const n = typeof name === 'string' ? name.toLowerCase() : '';
+    return n.includes('other credentials') || n.includes('other qualifications');
+  }
+  get isOnCampusCategory(): boolean {
+    const name = (this.data as any)?.categoryName || (this.data as any)?.category?.name || '';
+    return typeof name === 'string' && name.toLowerCase().includes('on campus');
+  }
+  get isOffCampusCategory(): boolean {
+    const name = (this.data as any)?.categoryName || (this.data as any)?.category?.name || '';
+    return typeof name === 'string' && name.toLowerCase().includes('off campus');
+  }
+  get isResearchCategory(): boolean {
+    const name = (this.data as any)?.categoryName || (this.data as any)?.category?.name || '';
+    return typeof name === 'string' && name.toLowerCase().includes('research');
+  }
+
+  // Helper to safely read dynamic fields on version without template type errors
+  getVersionProp(version: DocumentVersion, prop: string): any {
+    try {
+      return (version as any)?.[prop];
+    } catch {
+      return undefined;
+    }
+  }
+  // Hover preview state
+  private hoverOverlayRef: any = null;
+  private hoverTimer: any = null;
+  private hoveredVersionId: string | null = null;
+  private hoverCloseTimer: any = null;
+  private overlayEnterHandler = () => this.cancelHoverClose();
+  private overlayLeaveHandler = () => this.queueHoverClose();
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: DocumentInfo,
     private overlay: OverlayPanel,
@@ -33,17 +83,23 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
     private commonService: CommonService,
     private translationService: TranslationService,
     private commandDialogService: CommonDialogService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private securityService: SecurityService
   ) {
     super();
+    try {
+      this.currentUserId = this.securityService.getUserDetail()?.user?.id || null;
+    } catch { this.currentUserId = null; }
   }
 
   ngOnInit(): void {
     this.loadDocumentVersions(true);
+    this.loadDocumentMetadata();
     // Listen for live uploads and refresh
     this.sub$.sink = this.commonService.versionUploaded$.subscribe((docId) => {
       if (docId === this.data.id) {
         this.loadDocumentVersions(true);
+        this.loadDocumentMetadata();
       }
     });
   }
@@ -65,6 +121,128 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
         this.toastrService.error('Failed to load document versions');
       }
     );
+  }
+
+  // Load document metatags for categories that use metadata (e.g., Professional, On/Off Campus, Other Credentials)
+  private loadDocumentMetadata(): void {
+    try {
+      this.sub$.sink = this.documentService
+        .getdocumentMetadataById(this.data.id)
+        .subscribe((res: any) => {
+          const next: { [key: string]: string } = {};
+          const items = Array.isArray(res) ? res : (res?.data || res?.result || []);
+          (items || []).forEach((item: any) => {
+            const raw: string = item?.metatag || item;
+            if (typeof raw === 'string') {
+              const idx = raw.indexOf(':');
+              if (idx > 0) {
+                const key = raw.substring(0, idx).trim();
+                const val = raw.substring(idx + 1).trim();
+                if (key) next[key] = val;
+              }
+            }
+          });
+          this.metaMap = next;
+        }, () => {});
+    } catch {}
+  }
+
+  getMeta(key: string): string {
+    const val = this.metaMap ? this.metaMap[key] : undefined;
+    return (val !== undefined && val !== null && String(val).trim() !== '') ? String(val) : '-';
+  }
+
+  onVersionMouseEnter(version: DocumentVersion, $event: MouseEvent) {
+    if (!version?.id) { return; }
+    clearTimeout(this.hoverTimer);
+    this.hoverTimer = setTimeout(() => {
+      if (this.hoverOverlayRef && this.hoveredVersionId === version.id) {
+        this.onVersionMouseMove(version, $event);
+        return;
+      }
+
+      const x = Math.max(10, Math.min(window.innerWidth - 360, $event.clientX + 16));
+      const y = Math.max(10, Math.min(window.innerHeight - 260, $event.clientY + 16));
+
+      if (this.hoverOverlayRef) {
+        try { this.hoverOverlayRef.close(); } catch {}
+        this.hoverOverlayRef = null;
+      }
+
+      this.hoverOverlayRef = this.overlay.open(BasePreviewComponent, {
+        origin: 'global',
+        position: { left: `${x}px`, top: `${y}px` },
+        hasBackdrop: false,
+        closeOnBackdropClick: false,
+        panelClass: ['file-preview-overlay-container', 'hover-preview', 'white-background'],
+        width: '360px',
+        height: '240px',
+        data: {
+          id: version.id,
+          isVersion: true,
+          isFromPreview: true,
+          documentId: version.id,
+          name: this.getDisplayName(version) || 'Preview',
+          extension: 'pdf',
+          showFirstPageOnly: true
+        }
+      });
+      this.hoveredVersionId = version.id;
+
+      try {
+        const panelEl = this.hoverOverlayRef.getPanelEl();
+        if (panelEl) {
+          panelEl.addEventListener('mouseenter', this.overlayEnterHandler);
+          panelEl.addEventListener('mouseleave', this.overlayLeaveHandler);
+        }
+      } catch {}
+    }, 250);
+  }
+
+  onVersionMouseMove(version: DocumentVersion, $event: MouseEvent) {
+    if (!this.hoverOverlayRef) { return; }
+    const x = Math.max(10, Math.min(window.innerWidth - 360, $event.clientX + 16));
+    const y = Math.max(10, Math.min(window.innerHeight - 260, $event.clientY + 16));
+    try {
+      const el = this.hoverOverlayRef.getPanelEl();
+      if (el) {
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+      }
+    } catch {}
+  }
+
+  onVersionMouseLeave() {
+    this.queueHoverClose();
+  }
+
+  private queueHoverClose() {
+    clearTimeout(this.hoverTimer);
+    clearTimeout(this.hoverCloseTimer);
+    this.hoverCloseTimer = setTimeout(() => this.closeHover(), 200);
+  }
+
+  private cancelHoverClose() {
+    clearTimeout(this.hoverCloseTimer);
+  }
+
+  private closeHover() {
+    clearTimeout(this.hoverTimer);
+    this.hoverTimer = null;
+    clearTimeout(this.hoverCloseTimer);
+    this.hoverCloseTimer = null;
+    if (this.hoverOverlayRef) {
+      try {
+        const panelEl = this.hoverOverlayRef.getPanelEl();
+        if (panelEl) {
+          panelEl.removeEventListener('mouseenter', this.overlayEnterHandler);
+          panelEl.removeEventListener('mouseleave', this.overlayLeaveHandler);
+        }
+      } catch {}
+      this.hoverOverlayRef.close();
+      this.hoverOverlayRef = null;
+    }
+    this.hoveredVersionId = null;
   }
 
   onDocumentView(document: DocumentInfo) {
@@ -97,6 +275,21 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
       width: '600px',
       maxHeight: '80vh'
     });
+    // Persist per-version read state immediately for this version only
+    if (version?.id) {
+      this.commonService.markNotificationsReadByVersion(this.data.id, version.id as string).subscribe(() => {
+        // Optimistically clear just this row's unread count
+        (version as any).unreadCount = 0;
+        // Also notify outer list to decrement its unread count badge
+        try {
+          window.dispatchEvent(new CustomEvent('doc-decrement-unread', { detail: { documentId: this.data.id, decrement: 1 } }));
+        } catch {}
+      });
+    }
+  }
+
+  hasUnreadForVersion(version: DocumentVersion): boolean {
+    return ((version as any)?.unreadCount || 0) > 0;
   }
 
   downloadDocument(version: DocumentVersion) {

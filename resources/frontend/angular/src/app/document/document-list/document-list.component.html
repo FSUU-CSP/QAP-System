@@ -110,8 +110,15 @@
             <ng-container matColumnDef="action">
               <th mat-header-cell *matHeaderCellDef>{{'ACTION' | translate}} </th>
               <td mat-cell *matCellDef="let document">
-                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Action">
+                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Action" class="position-relative"
+                        [matTooltip]="(document.unreadComments||0) > 0 ? ('You have ' + (document.unreadComments || 0) + ' unread comment' + ((document.unreadComments || 0) > 1 ? 's' : '') + ' in this document') : ''"
+                        [matTooltipDisabled]="!(document.unreadComments>0)"
+                        matTooltipPosition="right">
                   <mat-icon>more_vert</mat-icon>
+                  <span *ngIf="(document.unreadComments||0) > 0"
+                        class="position-absolute top-25 start-55 translate-middle p-1 bg-danger border border-light rounded-circle">
+                    <span class="visually-hidden">Unread comments</span>
+                  </span>
                 </button>
                 <mat-menu #menu="matMenu">
                   <button class="btn btn-light btn-sm" mat-menu-item (click)="onDocumentView(document)"
@@ -175,7 +182,9 @@
                    (click)="onDocumentView(document)"
                    (mouseenter)="onDocumentHover(document, $event)"
                    (mousemove)="onDocumentHoverMove($event)"
-                   (mouseleave)="onDocumentHoverLeave()">{{document.name}}</a>
+                   (mouseleave)="onDocumentHoverLeave()">
+                  {{document.name}}
+                </a>
               </td>
             </ng-container>
             
@@ -183,6 +192,13 @@
               <th mat-header-cell *matHeaderCellDef mat-sort-header>{{'DOCUMENT_CATEGORY' | translate}}</th>
               <td mat-cell *matCellDef="let document"> 
                 <span class="category-badge">{{document.categoryName}}</span>
+              </td>
+            </ng-container>
+            
+            <ng-container matColumnDef="documentsSubmitted">
+              <th mat-header-cell *matHeaderCellDef> Documents Submitted </th>
+              <td mat-cell *matCellDef="let document">
+                {{document.documentsSubmitted || 0}}
               </td>
             </ng-container>
             
@@ -229,15 +245,6 @@
   </div>
 </section>
 
-      <!-- Hover Preview -->
-      <div *ngIf="hoveredDocument"
-           class="document-hover-preview"
-           [style.left.px]="mousePosition.x + 10"
-           [style.top.px]="mousePosition.y - 50">
-        <h4 class="preview-title">{{hoveredDocument.name}}</h4>
-        <p class="preview-description">{{getDocumentDescription(hoveredDocument)}}</p>
-      </div>
-
-<div class="loading-shade" *ngIf="dataSource?.loading$ | async">
+      <div class="loading-shade" *ngIf="dataSource?.loading$ | async">
   <mat-spinner></mat-spinner>
 </div>

@@ -379,4 +379,41 @@ class DocumentController extends Controller
         $this->userNotificationRepository->markAsReadByDocumentId($id);
         return response()->json($this->documentRepository->getDocumentbyId($id));
     }
+
+    // Append metadata to a document for the current user (narrow scope for non-admins)
+    public function appendMetadata(Request $request, $id)
+    {
+        $userId = auth()->user()?->id;
+        if (!$userId) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        // Validate payload: expect an array of { metatag: string }
+        $meta = $request->input('documentMetaDatas', []);
+        if (!is_array($meta)) { $meta = []; }
+
+        // Authorization: user must be either the creator of the document
+        // or have an existing version they created (submitter). This keeps scope tight.
+        $doc = \App\Models\Documents::find($id);
+        if (!$doc) { return response()->json(['message' => 'Not found'], 404); }
+
+        $isOwner = $doc->createdBy === $userId;
+        $hasVersion = \App\Models\DocumentVersions::where('documentId', $id)->where('createdBy', $userId)->exists();
+        if (!$isOwner && !$hasVersion) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        foreach ($meta as $m) {
+            $tag = is_array($m) ? ($m['metatag'] ?? null) : null;
+            if (!$tag) { continue; }
+            try {
+                \App\Models\DocumentMetaDatas::create([
+                    'documentId' => $id,
+                    'metatag' => $tag,
+                ]);
+            } catch (\Throwable $t) {}
+        }
+
+        return response()->json(['ok' => true]);
+    }
 }

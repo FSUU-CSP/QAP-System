@@ -209,4 +209,19 @@ export class CommonService {
 
     return request$;
   }
+
+  // Mark all comment notifications for a document as read
+  markNotificationsReadByDocument(documentId: string): Observable<boolean> {
+    const url = `notifications/mark-read-by-document/${documentId}`;
+    return this.httpClient.post<boolean>(url, {}).pipe(
+      catchError(() => of(false))
+    );
+  }
+
+  markNotificationsReadByVersion(documentId: string, versionId: string): Observable<boolean> {
+    const url = `notifications/mark-read-by-version/${documentId}/${versionId}`;
+    return this.httpClient.post<boolean>(url, {}).pipe(
+      catchError(() => of(false))
+    );
+  }
 }

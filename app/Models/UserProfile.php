@@ -70,6 +70,10 @@ class UserProfile extends Model
         'undergraduate_degree_hyperlink',
         'graduate_degree_hyperlink',
         'post_graduate_degree_hyperlink',
+        // Linked version ids for preview links
+        'undergraduate_linked_version_id',
+        'graduate_linked_version_id',
+        'post_graduate_linked_version_id',
     ];
 
     protected $casts = [
@@ -159,6 +163,10 @@ class UserProfile extends Model
             'undergraduate_degree_hyperlink' => $array['undergraduate_degree_hyperlink'] ?? null,
             'graduate_degree_hyperlink' => $array['graduate_degree_hyperlink'] ?? null,
             'post_graduate_degree_hyperlink' => $array['post_graduate_degree_hyperlink'] ?? null,
+            // Linked version ids (snake_case for API)
+            'undergraduate_linkedVersionId' => $array['undergraduate_linked_version_id'] ?? null,
+            'graduate_linkedVersionId' => $array['graduate_linked_version_id'] ?? null,
+            'post_graduate_linkedVersionId' => $array['post_graduate_linked_version_id'] ?? null,
             'created_at' => $array['created_at'] ?? null,
             'updated_at' => $array['updated_at'] ?? null,
         ];

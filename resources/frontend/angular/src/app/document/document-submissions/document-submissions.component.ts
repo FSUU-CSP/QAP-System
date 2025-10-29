@@ -28,6 +28,9 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
 
   // For bulk mode
   bulkDocumentViews: DocumentView[] = [];
+  bulkCreativeViews: DocumentView[] = [];
+  bulkSeminarViews: DocumentView[] = [];
+  bulkTorViews: DocumentView[] = [];
   isBulkMode = false;
 
   // Header and filtering state
@@ -37,6 +40,7 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
   categoryNameForHeader: string | null = null;
   staticYearRange = '(2019-2024)';
   isExporting = false;
+  private categoryIdToName: Record<string, string> = {};
 
   constructor(
     private route: ActivatedRoute,
@@ -67,12 +71,23 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
 
       this.isLoading = true;
       try {
+        // Preload categories to resolve names as fallback
+        try {
+          const cats = await this.categoryService.getAllCategoriesForDropDown().toPromise() as any[];
+          (cats || []).forEach((c: any) => { if (c?.id) { this.categoryIdToName[c.id] = c?.name || ''; } });
+        } catch {}
+
         // Resolve category name for header if provided
         if (categoryId) {
           try {
-            const cats = await this.categoryService.getAllCategoriesForDropDown().toPromise() as any[];
-            const match = (cats || []).find((c: any) => c.id === categoryId);
-            this.categoryNameForHeader = match?.name || null;
+            const matchName = this.categoryIdToName[categoryId] || '';
+            if (matchName) {
+              this.categoryNameForHeader = matchName;
+            } else {
+              const cats = await this.categoryService.getAllCategoriesForDropDown().toPromise() as any[];
+              const match = (cats || []).find((c: any) => c.id === categoryId);
+              this.categoryNameForHeader = match?.name || null;
+            }
           } catch { this.categoryNameForHeader = null; }
         } else {
           this.categoryNameForHeader = null;
@@ -109,6 +124,7 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
     try {
       const doc = await this.documentService.getDocument(id).toPromise() as DocumentInfo;
       const name = doc?.name || 'Document';
+      const catName = (doc as any)?.categoryName || (doc?.categoryId ? (this.categoryIdToName[doc.categoryId] || '') : '');
       this.documentView = {
         documentId: id,
         name: name,
@@ -117,12 +133,13 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
         isVersion: false,
         id: id,
         isFromPreview: true,
+        categoryName: catName
       };
       this.isBulkMode = false;
       this.addReadAudit([id]);
     } catch (_) {
       // If fetch fails, still build a minimal view so the page renders
-      this.documentView = {
+        this.documentView = {
         documentId: id,
         name: 'Document',
         extension: 'metadata',
@@ -130,6 +147,7 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
         isVersion: false,
         id: id,
         isFromPreview: true,
+          categoryName: ''
       };
       this.isBulkMode = false;
       this.addReadAudit([id]);
@@ -141,6 +159,7 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
     for (const id of ids) {
       try {
         const doc = await this.documentService.getDocument(id).toPromise() as DocumentInfo;
+        const catName = (doc as any)?.categoryName || (doc?.categoryId ? (this.categoryIdToName[doc.categoryId] || '') : '');
         views.push({
           documentId: id,
           name: doc?.name || 'Document',
@@ -149,6 +168,7 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
           isVersion: false,
           id: id,
           isFromPreview: true,
+          categoryName: catName
         });
       } catch (_) {
         views.push({
@@ -159,12 +179,19 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
           isVersion: false,
           id: id,
           isFromPreview: true,
+          categoryName: ''
         });
       }
     }
     this.bulkDocumentViews = views;
     this.isBulkMode = true;
     this.addReadAudit(ids);
+    // Build per-category arrays for UI grouping (Creative, Seminars, TOR)
+    const isTor = (n?: string) => (n || '').toLowerCase().includes('tor');
+    const isCreative = (n?: string) => (n || '').toLowerCase().includes('creative');
+    this.bulkTorViews = views.filter(v => isTor((v as any).categoryName));
+    this.bulkCreativeViews = views.filter(v => isCreative((v as any).categoryName));
+    this.bulkSeminarViews = views.filter(v => !isTor((v as any).categoryName) && !isCreative((v as any).categoryName));
   }
 
   private addReadAudit(ids: string[]) {
@@ -205,9 +232,23 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
     try {
       this.isExporting = true;
 
-      // Collect versions based on current view (bulk or single) from groupedDocumentVersions in the child
-      // Simpler: rebuild from current filters by fetching versions for each displayed documentView
-      const rows: Array<{ title: string; host?: string; date?: string; venue?: string; user?: string; versionId?: string }>= [];
+      // Determine export table layout based on selected document categories (Seminars default)
+      const isAllTor = this.isBulkMode
+        ? this.bulkDocumentViews.every((d: any) => ((d?.categoryName || '').toLowerCase().includes('tor')))
+        : ((this.documentView as any)?.categoryName || '').toLowerCase().includes('tor');
+      const isAllCreative = !isAllTor && (this.isBulkMode
+        ? this.bulkDocumentViews.every((d: any) => ((d?.categoryName || '').toLowerCase().includes('creative')))
+        : ((this.documentView as any)?.categoryName || '').toLowerCase().includes('creative'));
+
+      // Collect versions fresh, and include TOR/Creative fields when present
+      type Row = {
+        title: string; user?: string; versionId?: string;
+        host?: string; date?: string; venue?: string;
+        torMinorMajor?: string; torSchoolAttended?: string; torYearGraduated?: string; torAwardsReceived?: string; torSpecialOrderNumber?: string;
+        creDesignation?: string; creInclusiveDates?: string; creVenue?: string;
+        cat?: 'tor' | 'creative' | 'seminars';
+      };
+      const rows: Row[] = [];
 
       if (this.isBulkMode) {
         // For each document, get versions then filter by allowed creators if set
@@ -220,10 +261,19 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
               .forEach(v => rows.push({
                 title: v.originalName || view.name,
                 host: v.hostOrganizer || '',
-                date: v.eventDates || (v.modifiedDate as any) || '',
+                date: (v as any).eventDates || (v.modifiedDate as any) || '',
                 venue: v.venue || '',
                 user: (v as any).createdByUser || '',
-                versionId: (v as any).id as any
+                versionId: (v as any).id as any,
+                torMinorMajor: (v as any).torMinorMajor || '',
+                torSchoolAttended: (v as any).torSchoolAttended || '',
+                torYearGraduated: (v as any).torYearGraduated || '',
+                torAwardsReceived: (v as any).torAwardsReceived || '',
+                torSpecialOrderNumber: (v as any).torSpecialOrderNumber || '',
+                creDesignation: (v as any).creDesignation || '',
+                creInclusiveDates: (v as any).creInclusiveDates || '',
+                creVenue: (v as any).creVenue || '',
+                cat: ((view as any)?.categoryName || '').toLowerCase().includes('tor') ? 'tor' : (((view as any)?.categoryName || '').toLowerCase().includes('creative') ? 'creative' : 'seminars')
               }));
           } catch {}
         }
@@ -236,10 +286,19 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
             .forEach(v => rows.push({
               title: v.originalName || this.documentView.name,
               host: v.hostOrganizer || '',
-              date: v.eventDates || (v.modifiedDate as any) || '',
+              date: (v as any).eventDates || (v.modifiedDate as any) || '',
               venue: v.venue || '',
               user: (v as any).createdByUser || '',
-              versionId: (v as any).id as any
+              versionId: (v as any).id as any,
+              torMinorMajor: (v as any).torMinorMajor || '',
+              torSchoolAttended: (v as any).torSchoolAttended || '',
+              torYearGraduated: (v as any).torYearGraduated || '',
+              torAwardsReceived: (v as any).torAwardsReceived || '',
+              torSpecialOrderNumber: (v as any).torSpecialOrderNumber || '',
+              creDesignation: (v as any).creDesignation || '',
+              creInclusiveDates: (v as any).creInclusiveDates || '',
+              creVenue: (v as any).creVenue || '',
+              cat: ((this.documentView as any)?.categoryName || '').toLowerCase().includes('tor') ? 'tor' : (((this.documentView as any)?.categoryName || '').toLowerCase().includes('creative') ? 'creative' : 'seminars')
             }));
         } catch {}
       }
@@ -277,14 +336,30 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
         children: [new TextRun({ text, font: 'Arial' })],
       });
 
-      const headerRow = new TableRow({
+      const headerRow = isAllTor ? new TableRow({
+        children: [
+          new TableCell({ children: [headerParagraph('Degree')], width: { size: 28, type: WidthType.PERCENTAGE } }),
+          new TableCell({ children: [headerParagraph('Major/Minor')], width: { size: 18, type: WidthType.PERCENTAGE } }),
+          new TableCell({ children: [headerParagraph('School Attended')], width: { size: 22, type: WidthType.PERCENTAGE } }),
+          new TableCell({ children: [headerParagraph('Year Graduated')], width: { size: 12, type: WidthType.PERCENTAGE } }),
+          new TableCell({ children: [headerParagraph('Awards Received')], width: { size: 10, type: WidthType.PERCENTAGE } }),
+          new TableCell({ children: [headerParagraph('Special Order no.')], width: { size: 10, type: WidthType.PERCENTAGE } }),
+        ],
+      }) : (isAllCreative ? new TableRow({
+        children: [
+          new TableCell({ children: [headerParagraph('Title/Topic/Activity')], width: { size: 40, type: WidthType.PERCENTAGE } }),
+          new TableCell({ children: [headerParagraph('Designation/Role')], width: { size: 20, type: WidthType.PERCENTAGE } }),
+          new TableCell({ children: [headerParagraph('Inclusive Date/s')], width: { size: 20, type: WidthType.PERCENTAGE } }),
+          new TableCell({ children: [headerParagraph('Venue')], width: { size: 20, type: WidthType.PERCENTAGE } }),
+        ],
+      }) : new TableRow({
         children: [
           new TableCell({ children: [headerParagraph('Title of Seminar/Training/Workshop')], width: { size: 40, type: WidthType.PERCENTAGE } }),
           new TableCell({ children: [headerParagraph('Host/Organizer')], width: { size: 20, type: WidthType.PERCENTAGE } }),
           new TableCell({ children: [headerParagraph('Date/s')], width: { size: 20, type: WidthType.PERCENTAGE } }),
           new TableCell({ children: [headerParagraph('Venue')], width: { size: 20, type: WidthType.PERCENTAGE } }),
         ],
-      });
+      }));
 
       // Build token map for version hyperlinks
       const versionIds = Array.from(new Set(rows.map(r => r.versionId).filter(Boolean) as string[]));
@@ -300,7 +375,7 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
       }
 
       // Group by user
-      const grouped: Record<string, { title: string; host?: string; date?: string; venue?: string; user?: string }[]> = {};
+      const grouped: Record<string, Row[]> = {};
       rows.forEach(r => {
         const key = r.user || 'Unknown User';
         if (!grouped[key]) grouped[key] = [];
@@ -313,38 +388,150 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
         // User header row spanning all columns with blue shading
         tableRows.push(new TableRow({
           children: [new TableCell({
-            columnSpan: 4,
+            columnSpan: (isAllTor ? 6 : 4),
             children: [new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before: 120, after: 120, line: 240 }, indent: { left: convertInchesToTwip(0.1) }, children: [new TextRun({ text: userName, bold: true, font: 'Arial' })] })],
             shading: { type: ShadingType.CLEAR, color: 'auto', fill: 'e3f2fd' },
           })],
         }));
 
         grouped[userName].forEach(r => {
+          const linkParagraph = (() => {
+            const vid = (r as any).versionId as string | undefined;
+            if (vid && tokenMap[vid]) {
+              const host = (typeof window !== 'undefined' && window.location) ? `${window.location.protocol}//${window.location.host}/` : '/';
+              const url = `${host}api/document/${vid}/officeviewer?isVersion=true&token=${tokenMap[vid]}`;
+              return new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before: 120, after: 120, line: 240 }, indent: { left: convertInchesToTwip(0.1) }, children: [
+                new ExternalHyperlink({ link: url, children: [ new TextRun({ text: r.title || '', underline: {}, color: '000000', font: 'Arial' }) ] })
+              ]});
+            }
+            return bodyParagraph(r.title || '');
+          })();
+
           tableRows.push(new TableRow({
             children: [
               new TableCell({ children: [
-                // Title with hyperlink if token available
-                (() => {
-                  const vid = (r as any).versionId as string | undefined;
-                  if (vid && tokenMap[vid]) {
-                    const host = (typeof window !== 'undefined' && window.location) ? `${window.location.protocol}//${window.location.host}/` : '/';
-                    const url = `${host}api/document/${vid}/officeviewer?isVersion=true&token=${tokenMap[vid]}`;
-                    return new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before: 120, after: 120, line: 240 }, indent: { left: convertInchesToTwip(0.1) }, children: [
-                      new ExternalHyperlink({ link: url, children: [ new TextRun({ text: r.title || '', underline: {}, color: '000000', font: 'Arial' }) ] })
-                    ]});
-                  }
-                  return bodyParagraph(r.title || '');
-                })()
+                linkParagraph
               ] }),
-              new TableCell({ children: [bodyParagraph(r.host || '')] }),
-              new TableCell({ children: [bodyParagraph(r.date || '')] }),
-              new TableCell({ children: [bodyParagraph(r.venue || '')] }),
+              ...(isAllTor ? [
+                new TableCell({ children: [bodyParagraph(r.torMinorMajor || '')] }),
+                new TableCell({ children: [bodyParagraph(r.torSchoolAttended || '')] }),
+                new TableCell({ children: [bodyParagraph(r.torYearGraduated || '')] }),
+                new TableCell({ children: [bodyParagraph(r.torAwardsReceived || '')] }),
+                new TableCell({ children: [bodyParagraph(r.torSpecialOrderNumber || '')] }),
+              ] : (isAllCreative ? [
+                new TableCell({ children: [bodyParagraph(r.creDesignation || '')] }),
+                new TableCell({ children: [bodyParagraph(r.creInclusiveDates || '')] }),
+                new TableCell({ children: [bodyParagraph(r.creVenue || '')] }),
+              ] : [
+                new TableCell({ children: [bodyParagraph(r.host || '')] }),
+                new TableCell({ children: [bodyParagraph(r.date || '')] }),
+                new TableCell({ children: [bodyParagraph(r.venue || '')] }),
+              ]))
             ],
           }));
         });
       });
 
       const table = new Table({ rows: tableRows, width: { size: 100, type: WidthType.PERCENTAGE } });
+
+      // If mixed categories, build separate tables for Creative (first), Seminars (second), TOR (last)
+      const creativeRows = rows.filter(r => r.cat === 'creative');
+      const seminarRows = rows.filter(r => r.cat === 'seminars');
+      const torRows = rows.filter(r => r.cat === 'tor');
+
+      const buildSection = (sectionRows: Row[], mode: 'creative' | 'seminars' | 'tor'): Table => {
+        const hRow = mode === 'tor' ? new TableRow({
+          children: [
+            new TableCell({ children: [headerParagraph('Degree')], width: { size: 28, type: WidthType.PERCENTAGE } }),
+            new TableCell({ children: [headerParagraph('Major/Minor')], width: { size: 18, type: WidthType.PERCENTAGE } }),
+            new TableCell({ children: [headerParagraph('School Attended')], width: { size: 22, type: WidthType.PERCENTAGE } }),
+            new TableCell({ children: [headerParagraph('Year Graduated')], width: { size: 12, type: WidthType.PERCENTAGE } }),
+            new TableCell({ children: [headerParagraph('Awards Received')], width: { size: 10, type: WidthType.PERCENTAGE } }),
+            new TableCell({ children: [headerParagraph('Special Order no.')], width: { size: 10, type: WidthType.PERCENTAGE } }),
+          ],
+        }) : (mode === 'creative' ? new TableRow({
+          children: [
+            new TableCell({ children: [headerParagraph('Title/Topic/Activity')], width: { size: 40, type: WidthType.PERCENTAGE } }),
+            new TableCell({ children: [headerParagraph('Designation/Role')], width: { size: 20, type: WidthType.PERCENTAGE } }),
+            new TableCell({ children: [headerParagraph('Inclusive Date/s')], width: { size: 20, type: WidthType.PERCENTAGE } }),
+            new TableCell({ children: [headerParagraph('Venue')], width: { size: 20, type: WidthType.PERCENTAGE } }),
+          ],
+        }) : new TableRow({
+          children: [
+            new TableCell({ children: [headerParagraph('Title of Seminar/Training/Workshop')], width: { size: 40, type: WidthType.PERCENTAGE } }),
+            new TableCell({ children: [headerParagraph('Host/Organizer')], width: { size: 20, type: WidthType.PERCENTAGE } }),
+            new TableCell({ children: [headerParagraph('Date/s')], width: { size: 20, type: WidthType.PERCENTAGE } }),
+            new TableCell({ children: [headerParagraph('Venue')], width: { size: 20, type: WidthType.PERCENTAGE } }),
+          ],
+        }));
+
+        const group: Record<string, Row[]> = {};
+        sectionRows.forEach(r => {
+          const key = r.user || 'Unknown User';
+          if (!group[key]) group[key] = [];
+          group[key].push(r);
+        });
+
+        const rowsOut: TableRow[] = [hRow];
+        Object.keys(group).forEach(userName => {
+          rowsOut.push(new TableRow({
+            children: [new TableCell({
+              columnSpan: mode === 'tor' ? 6 : 4,
+              children: [new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before: 120, after: 120, line: 240 }, indent: { left: convertInchesToTwip(0.1) }, children: [new TextRun({ text: userName, bold: true, font: 'Arial' })] })],
+              shading: { type: ShadingType.CLEAR, color: 'auto', fill: 'e3f2fd' },
+            })],
+          }));
+          group[userName].forEach(r => {
+            const linkParagraph = (() => {
+              const vid = (r as any).versionId as string | undefined;
+              if (vid && tokenMap[vid]) {
+                const host = (typeof window !== 'undefined' && window.location) ? `${window.location.protocol}//${window.location.host}/` : '/';
+                const url = `${host}api/document/${vid}/officeviewer?isVersion=true&token=${tokenMap[vid]}`;
+                return new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before: 120, after: 120, line: 240 }, indent: { left: convertInchesToTwip(0.1) }, children: [
+                  new ExternalHyperlink({ link: url, children: [ new TextRun({ text: r.title || '', underline: {}, color: '000000', font: 'Arial' }) ] })
+                ]});
+              }
+              return bodyParagraph(r.title || '');
+            })();
+
+            rowsOut.push(new TableRow({
+              children: [
+                new TableCell({ children: [linkParagraph] }),
+                ...(mode === 'tor' ? [
+                  new TableCell({ children: [bodyParagraph(r.torMinorMajor || '')] }),
+                  new TableCell({ children: [bodyParagraph(r.torSchoolAttended || '')] }),
+                  new TableCell({ children: [bodyParagraph(r.torYearGraduated || '')] }),
+                  new TableCell({ children: [bodyParagraph(r.torAwardsReceived || '')] }),
+                  new TableCell({ children: [bodyParagraph(r.torSpecialOrderNumber || '')] }),
+                ] : (mode === 'creative' ? [
+                  new TableCell({ children: [bodyParagraph(r.creDesignation || '')] }),
+                  new TableCell({ children: [bodyParagraph(r.creInclusiveDates || '')] }),
+                  new TableCell({ children: [bodyParagraph(r.creVenue || '')] }),
+                ] : [
+                  new TableCell({ children: [bodyParagraph(r.host || '')] }),
+                  new TableCell({ children: [bodyParagraph(r.date || '')] }),
+                  new TableCell({ children: [bodyParagraph(r.venue || '')] }),
+                ]))
+              ],
+            }));
+          });
+        });
+        return new Table({ rows: rowsOut, width: { size: 100, type: WidthType.PERCENTAGE } });
+      };
+
+      const docChildren: any[] = [...headerParas, new Paragraph({ text: '' })];
+      if (creativeRows.length) {
+        docChildren.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [ new TextRun({ text: 'CREATIVE EFFORTS', bold: true }) ], spacing: { before: 200, after: 200 } }));
+        docChildren.push(buildSection(creativeRows, 'creative'));
+      }
+      if (seminarRows.length) {
+        docChildren.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [ new TextRun({ text: 'SEMINARS AND TRAININGS', bold: true }) ], spacing: { before: 200, after: 200 } }));
+        docChildren.push(buildSection(seminarRows, 'seminars'));
+      }
+      if (torRows.length) {
+        docChildren.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [ new TextRun({ text: 'TOR', bold: true }) ], spacing: { before: 200, after: 200 } }));
+        docChildren.push(buildSection(torRows, 'tor'));
+      }
 
       const doc = new DocxDocument({
         styles: {
@@ -371,7 +558,7 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
               },
             },
           },
-          children: [...headerParas, new Paragraph({ text: '' }), table],
+          children: docChildren,
         }],
       });
 

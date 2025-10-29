@@ -127,6 +127,23 @@ export class DocumentService {
     if (document.eventDates) formData.append('eventDates', document.eventDates);
     if (document.venue) formData.append('venue', document.venue);
     if (document.originalName) formData.append('originalName', document.originalName);
+    // Professional Experience
+    formData.append('peInstitution', document.peInstitution ?? '');
+    formData.append('peDates', document.peDates ?? '');
+    formData.append('peYears', document.peYears ?? '');
+    // Other Credentials / Qualifications
+    formData.append('ocSchoolAttended', document.ocSchoolAttended ?? '');
+    formData.append('ocYearDate', document.ocYearDate ?? '');
+    // Community Involvement - On Campus
+    formData.append('ciOnRole', document.ciOnRole ?? '');
+    formData.append('ciOnInclusiveDates', document.ciOnInclusiveDates ?? '');
+    // Community Involvement - Off Campus
+    formData.append('ciOffAgencyOrganization', document.ciOffAgencyOrganization ?? '');
+    formData.append('ciOffNatureOfActivity', document.ciOffNatureOfActivity ?? '');
+    formData.append('ciOffInclusiveDates', document.ciOffInclusiveDates ?? '');
+    // Research
+    formData.append('resConferenceOrganizer', document.resConferenceOrganizer ?? '');
+    formData.append('resVenueDate', document.resVenueDate ?? '');
     return this.httpClient
       .post<DocumentInfo>(url, formData)
       .pipe(catchError(this.commonHttpErrorService.handleError));
@@ -142,8 +159,27 @@ export class DocumentService {
     if (document.eventDates) formData.append('eventDates', document.eventDates);
     if (document.venue) formData.append('venue', document.venue);
     if (document.originalName) formData.append('originalName', document.originalName);
+    // TOR fields
+    if (document.torDegree) formData.append('torDegree', document.torDegree);
+    if (document.torMinorMajor) formData.append('torMinorMajor', document.torMinorMajor);
+    if (document.torSchoolAttended) formData.append('torSchoolAttended', document.torSchoolAttended);
+    if (document.torYearGraduated) formData.append('torYearGraduated', document.torYearGraduated);
+    if (document.torAwardsReceived) formData.append('torAwardsReceived', document.torAwardsReceived);
+    if (document.torSpecialOrderNumber) formData.append('torSpecialOrderNumber', document.torSpecialOrderNumber);
+    // Creative Efforts fields
+    if (document.creTitle) formData.append('creTitle', document.creTitle);
+    if (document.creDesignation) formData.append('creDesignation', document.creDesignation);
+    if (document.creInclusiveDates) formData.append('creInclusiveDates', document.creInclusiveDates);
+    if (document.creVenue) formData.append('creVenue', document.creVenue);
     return this.httpClient
       .post<DocumentInfo>(url, formData)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  updateVersionFields(versionId: string, fields: any) {
+    const url = `documentversion/${versionId}/fields`;
+    return this.httpClient
+      .post(url, fields)
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 

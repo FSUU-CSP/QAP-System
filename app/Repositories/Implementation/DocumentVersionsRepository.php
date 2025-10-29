@@ -61,10 +61,10 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
         $userId = Auth::parseToken()->getPayload()->get('userId');
         $userRoles = \App\Models\UserRoles::where('userId', $userId)->with('role')->get();
         
-        // Check if user is Super Admin (and Admin/Dean when those roles are added)
+        // Check if user is Super Admin or Admin
         $isAdmin = $userRoles->contains(function ($userRole) {
             return $userRole->role && 
-                   ($userRole->role->name === 'Super Admin' || $userRole->role->name === 'Admin' || $userRole->role->name === 'Dean');
+                   ($userRole->role->name === 'Super Admin' || $userRole->role->name === 'Admin');
         });
 
         // Build query for document versions
@@ -77,8 +77,45 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
                 'documentVersions.hostOrganizer',
                 'documentVersions.eventDates',
                 'documentVersions.venue',
-                DB::raw("CONCAT(users.firstName,' ', users.lastName) as createdByUser")
+                // Professional Experience
+                'documentVersions.peInstitution',
+                'documentVersions.peDates',
+                'documentVersions.peYears',
+                // Other Credentials / Qualifications
+                'documentVersions.ocSchoolAttended',
+                'documentVersions.ocYearDate',
+                // Community Involvement - On Campus
+                'documentVersions.ciOnRole',
+                'documentVersions.ciOnInclusiveDates',
+                // Community Involvement - Off Campus
+                'documentVersions.ciOffAgencyOrganization',
+                'documentVersions.ciOffNatureOfActivity',
+                'documentVersions.ciOffInclusiveDates',
+                // Research
+                'documentVersions.resConferenceOrganizer',
+                'documentVersions.resVenueDate',
+                // TOR fields
+                'documentVersions.torDegree',
+                'documentVersions.torMinorMajor',
+                'documentVersions.torSchoolAttended',
+                'documentVersions.torYearGraduated',
+                'documentVersions.torAwardsReceived',
+                'documentVersions.torSpecialOrderNumber',
+                // Creative fields
+                'documentVersions.creTitle',
+                'documentVersions.creDesignation',
+                'documentVersions.creInclusiveDates',
+                'documentVersions.creVenue',
+                DB::raw("CONCAT(users.firstName,' ', users.lastName) as createdByUser"),
+                // Per-version unread count with safe parameter binding
             ])
+            ->selectRaw("(
+                    SELECT COUNT(*) FROM userNotifications un 
+                    WHERE un.documentId = ? 
+                      AND un.userId = ? 
+                      AND un.isRead = 0 
+                      AND un.message LIKE CONCAT('%v:', documentVersions.id, '%')
+                ) as unreadCount", [$id, $userId])
             ->leftJoin('users', 'documentVersions.createdBy', '=', 'users.id')
             ->where('documentVersions.documentId', $id);
 
@@ -232,6 +269,35 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
                 'hostOrganizer' => $request->input('hostOrganizer'),
                 'eventDates' => $request->input('eventDates'),
                 'venue' => $request->input('venue'),
+                // Professional Experience
+                'peInstitution' => $request->input('peInstitution'),
+                'peDates' => $request->input('peDates'),
+                'peYears' => $request->input('peYears'),
+                // Other Credentials / Qualifications
+                'ocSchoolAttended' => $request->input('ocSchoolAttended'),
+                'ocYearDate' => $request->input('ocYearDate'),
+                // Community Involvement - On Campus
+                'ciOnRole' => $request->input('ciOnRole'),
+                'ciOnInclusiveDates' => $request->input('ciOnInclusiveDates'),
+                // Community Involvement - Off Campus
+                'ciOffAgencyOrganization' => $request->input('ciOffAgencyOrganization'),
+                'ciOffNatureOfActivity' => $request->input('ciOffNatureOfActivity'),
+                'ciOffInclusiveDates' => $request->input('ciOffInclusiveDates'),
+                // Research
+                'resConferenceOrganizer' => $request->input('resConferenceOrganizer'),
+                'resVenueDate' => $request->input('resVenueDate'),
+                // TOR fields
+                'torDegree' => $request->input('torDegree'),
+                'torMinorMajor' => $request->input('torMinorMajor'),
+                'torSchoolAttended' => $request->input('torSchoolAttended'),
+                'torYearGraduated' => $request->input('torYearGraduated'),
+                'torAwardsReceived' => $request->input('torAwardsReceived'),
+                'torSpecialOrderNumber' => $request->input('torSpecialOrderNumber'),
+                // Creative Efforts fields
+                'creTitle' => $request->input('creTitle'),
+                'creDesignation' => $request->input('creDesignation'),
+                'creInclusiveDates' => $request->input('creInclusiveDates'),
+                'creVenue' => $request->input('creVenue'),
             ]);
 
             $model->createdDate = Carbon::now();
@@ -254,5 +320,31 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
                 'message' => 'Error in saving data.',
             ], 409);
         }
+    }
+
+    public function updateVersionFields($versionId, $request)
+    {
+        $fields = [
+            // Professional Experience
+            'peInstitution','peDates','peYears',
+            // Other Credentials / Qualifications
+            'ocSchoolAttended','ocYearDate',
+            // Community Involvement - On Campus
+            'ciOnRole','ciOnInclusiveDates',
+            // Community Involvement - Off Campus
+            'ciOffAgencyOrganization','ciOffNatureOfActivity','ciOffInclusiveDates',
+            // Research
+            'resConferenceOrganizer','resVenueDate',
+        ];
+        $data = [];
+        foreach ($fields as $f) {
+            if (!is_null($request->input($f))) {
+                $data[$f] = $request->input($f);
+            }
+        }
+        if (count($data) === 0) {
+            return false;
+        }
+        return DocumentVersions::where('id', $versionId)->update($data);
     }
 }

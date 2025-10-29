@@ -62,6 +62,13 @@
   width: 20%;
 }
 
+/* TOR specific column widths to avoid wrapping and crowding */
+.tor-major { width: 18%; white-space: nowrap; }
+.tor-school { width: 22%; }
+.tor-year { width: 14%; white-space: nowrap; }
+.tor-awards { width: 18%; white-space: nowrap; }
+.tor-order { width: 18%; white-space: nowrap; }
+
 .user-header-row {
   background-color: #e3f2fd;
   border-top: 2px solid #1976d2;
@@ -244,6 +251,19 @@
   padding: 60px 20px;
   color: #666;
   font-size: 16px;
+}
+
+/* Embedded mode (when used as a section) - reduce vertical whitespace */
+:host(.embedded) .document-metadata-modal {
+  min-height: auto;
+  padding: 10px 0 0 0;
+}
+:host(.embedded) .modal-header {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+}
+:host(.embedded) .table-container {
+  margin-top: 0;
 }
 
 /* Responsive design */

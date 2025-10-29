@@ -87,6 +87,12 @@ class DocumentVersionController extends Controller
             
             // Save document version with conversion info
             $result = $this->documentVersionRepository->saveNewDocumentVersion($request, $path);
+            // Provide stable versionId string in response
+            try {
+                $result['versionId'] = (string)($result['id'] ?? '');
+            } catch (\Throwable $e) {
+                $result['versionId'] = (string) ($result['id']['uuid'] ?? '');
+            }
             
             // Add conversion information to response
             if ($shouldConvert && $conversionResult['converted']) {
@@ -173,8 +179,30 @@ class DocumentVersionController extends Controller
                 ], 409);
             }
             
+            // Debug: capture category-specific fields received from client
+            $categoryFields = [
+                // Professional Experience
+                'peInstitution','peDates','peYears',
+                // Other Credentials / Qualifications
+                'ocSchoolAttended','ocYearDate',
+                // On Campus
+                'ciOnRole','ciOnInclusiveDates',
+                // Off Campus
+                'ciOffAgencyOrganization','ciOffNatureOfActivity','ciOffInclusiveDates',
+                // Research
+                'resConferenceOrganizer','resVenueDate',
+            ];
+            $received = $request->only($categoryFields + ['originalName']);
+            \Log::info('[OwnVersion] Received fields', $received);
+
             // Save document version as own version (not replacing the original)
             $result = $this->documentVersionRepository->saveOwnDocumentVersion($request, $path);
+            // Provide stable versionId string in response
+            try {
+                $result['versionId'] = (string)($result['id'] ?? '');
+            } catch (\Throwable $e) {
+                $result['versionId'] = (string) ($result['id']['uuid'] ?? '');
+            }
             
             // Add conversion information to response
             if ($shouldConvert && $conversionResult['converted']) {
@@ -185,6 +213,9 @@ class DocumentVersionController extends Controller
                     'message' => $conversionMessage
                 ];
             }
+
+            // Echo back what the server actually received for easier debugging on client
+            $result['received_fields'] = $received;
             
             return response()->json($result, 201);
             
@@ -199,5 +230,11 @@ class DocumentVersionController extends Controller
     public function restoreDocumentVersion($id, $versionId)
     {
         return response()->json($this->documentVersionRepository->restoreDocumentVersion($id, $versionId), 201);
+    }
+
+    public function updateVersionFields(Request $request, $versionId)
+    {
+        $updated = $this->documentVersionRepository->updateVersionFields($versionId, $request);
+        return response()->json(['updated' => (bool) $updated]);
     }
 }

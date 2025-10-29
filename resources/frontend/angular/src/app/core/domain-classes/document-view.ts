@@ -6,4 +6,5 @@ export interface DocumentView {
   isVersion: boolean;
   isFromPreview?:boolean;
   id?: string;
+  categoryName?: string;
 }

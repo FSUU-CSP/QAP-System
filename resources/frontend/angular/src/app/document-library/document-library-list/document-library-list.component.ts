@@ -61,6 +61,7 @@ export class DocumentLibraryListComponent
     'action',
     'name',
     'categoryName',
+    'documentsSubmitted',
     'location',
     'createdDate',
     'expiredDate',
@@ -83,8 +84,11 @@ export class DocumentLibraryListComponent
   // Hover preview properties
   private hoverPreviewRef: any = null;
   private hoverTimeout: any = null;
-  hoveredDocument: DocumentInfo | null = null;
+  private hoverCloseTimeout: any = null;
+  private hoveredDocumentId: string | null = null;
   mousePosition = { x: 0, y: 0 };
+  private readonly overlayEnterHandler = () => this.cancelHoverClose();
+  private readonly overlayLeaveHandler = () => this.queueHoverClose();
 
   constructor(
     private documentLibraryService: DocumentLibraryService,
@@ -112,7 +116,23 @@ export class DocumentLibraryListComponent
     this.getCategories();
     this.getResourceParameter();
     this.getLangDir();
+
+    // Listen for unread-clear events from comment dialog and refresh row badges
+    window.addEventListener('doc-unread-cleared', this.onUnreadCleared as any);
+    // Live refresh when notifications update (other users comment)
+    window.addEventListener('notif-refresh', this.onNotifRefresh as any);
   }
+
+  private onUnreadCleared = (e: any) => {
+    const docId = e?.detail?.documentId;
+    if (!docId) { return; }
+    const row = this.dataSource?.data?.find(d => d.id === docId);
+    if (row) { (row as any).unreadComments = 0; }
+  };
+
+  private onNotifRefresh = () => {
+    this.dataSource.loadDocuments(this.documentResource);
+  };
 
   getLangDir() {
     this.sub$.sink = this.translationService.lanDir$.subscribe(
@@ -314,37 +334,111 @@ export class DocumentLibraryListComponent
   }
 
   onDocumentHover(document: DocumentInfo, event: MouseEvent) {
-    // Clear any existing timeout
     if (this.hoverTimeout) {
       clearTimeout(this.hoverTimeout);
     }
-
-    // Set a delay before showing preview (300ms)
     this.hoverTimeout = setTimeout(() => {
-      this.showHoverPreview(document, event);
+      const x = Math.max(10, Math.min(window.innerWidth - 360, event.clientX + 16));
+      const y = Math.max(10, Math.min(window.innerHeight - 260, event.clientY + 16));
+
+      if (this.hoverPreviewRef && this.hoveredDocumentId === document.id) {
+        try {
+          const el = this.hoverPreviewRef.getPanelEl();
+          if (el) {
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+          }
+        } catch {}
+        return;
+      }
+
+      this.closeHover(true);
+
+      const parts = (document.url || '').split('.');
+      const extension = parts.length > 1 ? parts[parts.length - 1] : '';
+
+      this.hoverPreviewRef = this.overlay.open(BasePreviewComponent, {
+        origin: 'global',
+        position: { left: `${x}px`, top: `${y}px` },
+        hasBackdrop: false,
+        closeOnBackdropClick: false,
+        panelClass: ['file-preview-overlay-container', 'hover-preview', 'white-background'],
+        width: '360px',
+        height: '240px',
+        data: {
+          id: document.id,
+          isVersion: false,
+          isFromPreview: true,
+          documentId: document.id,
+          name: document.name,
+          extension,
+          showFirstPageOnly: true
+        }
+      });
+
+      this.hoveredDocumentId = document.id;
+
+      try {
+        const el = this.hoverPreviewRef.getPanelEl();
+        if (el) {
+          el.addEventListener('mouseenter', this.overlayEnterHandler);
+          el.addEventListener('mouseleave', this.overlayLeaveHandler);
+        }
+      } catch {}
     }, 300);
   }
 
   onDocumentHoverMove(event: MouseEvent) {
     this.mousePosition = { x: event.clientX, y: event.clientY };
+    if (!this.hoverPreviewRef) { return; }
+    const x = Math.max(10, Math.min(window.innerWidth - 360, event.clientX + 16));
+    const y = Math.max(10, Math.min(window.innerHeight - 260, event.clientY + 16));
+    try {
+      const el = this.hoverPreviewRef.getPanelEl();
+      if (el) {
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+      }
+    } catch {}
   }
 
   onDocumentHoverLeave() {
-    // Clear timeout if mouse leaves before delay
     if (this.hoverTimeout) {
       clearTimeout(this.hoverTimeout);
       this.hoverTimeout = null;
     }
-
-    // Close preview after a short delay to allow moving to preview
-    setTimeout(() => {
-      this.hoveredDocument = null;
-    }, 200);
+    this.queueHoverClose();
   }
 
-  private showHoverPreview(document: DocumentInfo, event: MouseEvent) {
-    this.hoveredDocument = document;
-    this.mousePosition = { x: event.clientX, y: event.clientY };
+  private queueHoverClose() {
+    if (this.hoverCloseTimeout) {
+      clearTimeout(this.hoverCloseTimeout);
+    }
+    this.hoverCloseTimeout = setTimeout(() => this.closeHover(), 200);
+  }
+
+  private cancelHoverClose() {
+    if (this.hoverCloseTimeout) {
+      clearTimeout(this.hoverCloseTimeout);
+      this.hoverCloseTimeout = null;
+    }
+  }
+
+  private closeHover(skipNull = false) {
+    if (this.hoverPreviewRef) {
+      try {
+        const el = this.hoverPreviewRef.getPanelEl();
+        if (el) {
+          el.removeEventListener('mouseenter', this.overlayEnterHandler);
+          el.removeEventListener('mouseleave', this.overlayLeaveHandler);
+        }
+      } catch {}
+      this.hoverPreviewRef.close();
+      this.hoverPreviewRef = null;
+    }
+    if (!skipNull) {
+      this.hoveredDocumentId = null;
+    }
   }
 
   getDocumentDescription(document: DocumentInfo): string {

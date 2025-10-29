@@ -12,6 +12,7 @@ use App\Models\DocumentDepartmentPermissions;
 use App\Models\Users;
 use App\Models\UserNotifications;
 use App\Models\UserRoles;
+use App\Models\Roles;
 use App\Models\UserClaims;
 use App\Models\Actions;
 use Carbon\Carbon;
@@ -51,13 +52,30 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
         $userRoles = UserRoles::select('roleId')
             ->where('userId', $userId)
             ->get();
+        $roleIds = $userRoles->pluck('roleId')->all();
+        $isAdmin = Roles::whereIn('id', $roleIds)
+            ->whereIn('name', ['Super Admin', 'Admin'])
+            ->exists();
         $userDepartmentId = Users::where('id', $userId)->value('departmentId');
 
         $query = Documents::select([
             'documents.id', 'documents.name', 'documents.url', 'documents.createdDate', 'documents.description', 'documents.location',
             'categories.id as categoryId', 'categories.name as categoryName',
-            DB::raw("CONCAT(users.firstName,' ', users.lastName) as createdByName")
+            DB::raw("CONCAT(users.firstName,' ', users.lastName) as createdByName"),
+            // Unread comments for current user: those comments on this parent or any of its versions,
+            // created by someone else and created after the user's last mark-as-read event
         ])
+            ->selectRaw('(
+                SELECT COUNT(*) FROM userNotifications un
+                WHERE un.documentId = documents.id
+                  AND un.userId = ?
+                  AND un.isRead = 0
+                  AND un.message LIKE ?
+                  AND (
+                      EXISTS (SELECT 1 FROM documents dd WHERE dd.id = documents.id AND dd.createdBy = ?)
+                      OR EXISTS (SELECT 1 FROM documentVersions dv WHERE dv.documentId = documents.id AND dv.createdBy = ?)
+                  )
+            ) as unreadComments', [$userId, '%comment%', $userId, $userId])
             ->join('categories', 'documents.categoryId', '=', 'categories.id')
             ->join('users', 'documents.createdBy', '=', 'users.id')
             ->where(function ($query) use ($userId, $userRoles, $userDepartmentId) {
@@ -129,6 +147,13 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                     });
                 });
             });
+
+        // Append documentsSubmitted column safely (admins see all, default users see own)
+        if ($isAdmin) {
+            $query->selectRaw('(SELECT COUNT(*) FROM documentVersions dv WHERE dv.documentId = documents.id) as documentsSubmitted');
+        } else {
+            $query->selectRaw('(SELECT COUNT(*) FROM documentVersions dv WHERE dv.documentId = documents.id AND dv.createdBy = ?) as documentsSubmitted', [$userId]);
+        }
 
         $orderByArray =  explode(' ', $attributes->orderBy);
         $orderBy = $orderByArray[0];
@@ -219,6 +244,10 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
         $userRoles = UserRoles::select('roleId')
             ->where('userId', $userId)
             ->get();
+        $roleIds = $userRoles->pluck('roleId')->all();
+        $isAdmin = Roles::whereIn('id', $roleIds)
+            ->whereIn('name', ['Super Admin', 'Admin'])
+            ->exists();
         $userDepartmentId = Users::where('id', $userId)->value('departmentId');
 
         $query = Documents::query()
@@ -480,6 +509,45 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                 $this->upsertDashboardClaimForUser($rolePermission['userId']);
             }
 
+            // Send email notifications to all unique assignees
+            try {
+                $uniqueUserIds = array_values(array_unique(array_map(function ($p) { return $p['userId']; }, $rolePermissions)));
+                if (count($uniqueUserIds) > 0) {
+                    $recipients = Users::whereIn('id', $uniqueUserIds)
+                        ->where('isDeleted', 0)
+                        ->pluck('email', 'id')
+                        ->toArray();
+
+                    $emailRepo = app('App\\Repositories\\Contracts\\EmailRepositoryInterface');
+                    $subject = 'New Document Assigned: ' . ($model->name ?? 'Document');
+                    $appUrl = config('app.url');
+                    $message = 'You have been granted access to the document: <strong>' . e($model->name) . "</strong>.<br/><br/>"
+                        . 'Description: ' . e($model->description ?? '-') . '<br/>'
+                        . 'Please log in to the Documentation Control System to view the file.'
+                        . ($appUrl ? ('<br/><a href="' . e($appUrl) . '">Open Application</a>') : '');
+
+                    foreach ($recipients as $email) {
+                        if (!$email) { continue; }
+                        try {
+                            $emailRepo->sendEmail([
+                                'to_address' => $email,
+                                'subject' => $subject,
+                                'message' => $message,
+                                'path' => null,
+                                'location' => null,
+                                'doc_url' => null,
+                                'file_name' => null,
+                            ]);
+                        } catch (\Throwable $t) {
+                            \Log::error('Failed sending assignment email', ['email' => $email, 'error' => $t->getMessage()]);
+                        }
+                    }
+                }
+            } catch (\Throwable $t) {
+                // Do not fail save on email issues
+                \Log::error('Assignment email dispatch error', ['error' => $t->getMessage()]);
+            }
+
             $userId = Auth::parseToken()->getPayload()->get('userId');
 
             $array = array_filter($documentUserPermissions, function ($item) use ($userId) {
@@ -572,6 +640,10 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
         $userRoles = UserRoles::select('roleId')
             ->where('userId', $userId)
             ->get();
+        $roleIds = $userRoles->pluck('roleId')->all();
+        $isAdmin = Roles::whereIn('id', $roleIds)
+            ->whereIn('name', ['Super Admin', 'Admin'])
+            ->exists();
         $userDepartmentId = Users::where('id', $userId)->value('departmentId');
         $query = Documents::select([
             'documents.id', 'documents.name', 'documents.url', 'documents.createdDate', 'documents.description',
@@ -583,7 +655,19 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             DB::raw("(SELECT max(documentRolePermissions.endDate) FROM documentRolePermissions
                      WHERE documentRolePermissions.documentId = documents.id and documentRolePermissions.isTimeBound =1
                      GROUP BY documentRolePermissions.documentId) as maxRolePermissionEndDate"),
+            // Unread comments for current user on parent or any versions
         ])
+            ->selectRaw('(
+                SELECT COUNT(*) FROM userNotifications un
+                WHERE un.documentId = documents.id
+                  AND un.userId = ?
+                  AND un.isRead = 0
+                  AND un.message LIKE ?
+                  AND (
+                      EXISTS (SELECT 1 FROM documents dd WHERE dd.id = documents.id AND dd.createdBy = ?)
+                      OR EXISTS (SELECT 1 FROM documentVersions dv WHERE dv.documentId = documents.id AND dv.createdBy = ?)
+                  )
+            ) as unreadComments', [$userId, '%comment%', $userId, $userId])
             ->join('categories', 'documents.categoryId', '=', 'categories.id')
             ->join('users', 'documents.createdBy', '=', 'users.id')
             ->where(function ($query) use ($userId, $userRoles, $userDepartmentId) {
@@ -654,6 +738,13 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                     });
                 });
             });
+
+        // Append documentsSubmitted column safely (admins see all, default users see own)
+        if ($isAdmin) {
+            $query->selectRaw('(SELECT COUNT(*) FROM documentVersions dv WHERE dv.documentId = documents.id) as documentsSubmitted');
+        } else {
+            $query->selectRaw('(SELECT COUNT(*) FROM documentVersions dv WHERE dv.documentId = documents.id AND dv.createdBy = ?) as documentsSubmitted', [$userId]);
+        }
 
         $orderByArray =  explode(' ', $attributes->orderBy);
         $orderBy = $orderByArray[0];
@@ -780,6 +871,10 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             ->where('userId', $userId)
             ->pluck('roleId')
             ->toArray();
+        // Admins can see all uploads; default users should only see their own uploads
+        $isAdmin = Roles::whereIn('id', $userRoleIds)
+            ->whereIn('name', ['Super Admin', 'Admin'])
+            ->exists();
         $userDepartmentId = Users::where('id', $userId)->value('departmentId');
 
         // Count uploaded versions (documentVersions) grouped by the parent document's category
@@ -873,7 +968,10 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                     });
                 });
             });
-
+        // For non-admins, restrict counts to versions uploaded by the current user only
+        if (!$isAdmin) {
+            $query = $query->where('documentVersions.createdBy', '=', $userId);
+        }
         $results = $query->groupBy('documents.categoryId', 'categories.name')->get();
 
         return $results;
