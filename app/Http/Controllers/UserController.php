@@ -380,6 +380,10 @@ class UserController extends Controller
                 'undergraduate_degree_hyperlink' => $profile->undergraduate_degree_hyperlink,
                 'graduate_degree_hyperlink' => $profile->graduate_degree_hyperlink,
                 'post_graduate_degree_hyperlink' => $profile->post_graduate_degree_hyperlink,
+                // Linked version IDs for document preview
+                'undergraduate_linked_version_id' => $profile->undergraduate_linked_version_id,
+                'graduate_linked_version_id' => $profile->graduate_linked_version_id,
+                'post_graduate_linked_version_id' => $profile->post_graduate_linked_version_id,
                 'created_at' => $profile->created_at,
                 'updated_at' => $profile->updated_at,
             ];

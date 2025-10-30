@@ -342,20 +342,29 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
             } catch {}
 
             const academicDegreesSection = this.createAcademicDegreesSection(profileWithLinks);
-            const trainingSection = this.createTrainingSection(this.userProfile);
-            const examinationsSection = this.createExaminationsSection(this.userProfile);
-            // Build token map for public hyperlinks (versionId -> token)
-            const tokenMap = await this.buildVersionTokenMap(this.userProfile?.seminars_training || []);
-            const scholarshipsSection = this.createScholarshipsSection(this.userProfile, tokenMap);
-            const shortCoursesSection = this.createShortCoursesSection(this.userProfile);
-            const honorsSection = this.createHonorsSection(this.userProfile);
-            const organizationsSection = this.createOrganizationsSection(this.userProfile);
-            // Build token map for Creative efforts (scholarship_activities) to hyperlink titles
+            // Build token maps for all sections that support linkedVersionId
+            const trainingTokenMap = await this.buildVersionTokenMap([...(this.userProfile?.teaching_fsuu || []), ...(this.userProfile?.teaching_outside || []), ...(this.userProfile?.professional_experience || [])]);
+            const examinationsTokenMap = await this.buildVersionTokenMap(this.userProfile?.examinations_passed || []);
+            const seminarsTokenMap = await this.buildVersionTokenMap(this.userProfile?.seminars_training || []);
+            const productiveTokenMap = await this.buildVersionTokenMap(this.userProfile?.productive_scholarships || []);
+            const shortCoursesTokenMap = await this.buildVersionTokenMap(this.userProfile?.short_courses || []);
+            const honorsTokenMap = await this.buildVersionTokenMap(this.userProfile?.honors_awards || []);
+            const organizationsTokenMap = await this.buildVersionTokenMap(this.userProfile?.professional_organizations || []);
             const creativeTokenMap = await this.buildVersionTokenMap((this.userProfile as any)?.scholarship_activities || []);
+            const presentationsTokenMap = await this.buildVersionTokenMap(this.userProfile?.paper_presentations || []);
+            const publicationsTokenMap = await this.buildVersionTokenMap(this.userProfile?.publications || []);
+            const communityTokenMap = await this.buildVersionTokenMap([...(this.userProfile?.community_on_campus || []), ...(this.userProfile?.community_off_campus || [])]);
+
+            const trainingSection = this.createTrainingSection(this.userProfile, trainingTokenMap);
+            const examinationsSection = this.createExaminationsSection(this.userProfile, examinationsTokenMap);
+            const scholarshipsSection = this.createScholarshipsSection(this.userProfile, seminarsTokenMap, productiveTokenMap);
+            const shortCoursesSection = this.createShortCoursesSection(this.userProfile, shortCoursesTokenMap);
+            const honorsSection = this.createHonorsSection(this.userProfile, honorsTokenMap);
+            const organizationsSection = this.createOrganizationsSection(this.userProfile, organizationsTokenMap);
             const activitiesSection = this.createActivitiesSection(this.userProfile, creativeTokenMap);
-            const presentationsSection = this.createPresentationsSection(this.userProfile);
-            const publicationsSection = this.createPublicationsSection(this.userProfile);
-            const communitySection = this.createCommunitySection(this.userProfile);
+            const presentationsSection = this.createPresentationsSection(this.userProfile, presentationsTokenMap);
+            const publicationsSection = this.createPublicationsSection(this.userProfile, publicationsTokenMap);
+            const communitySection = this.createCommunitySection(this.userProfile, communityTokenMap);
             const subjectsSection = this.createSubjectsSection(this.userProfile);
 
             // Create document with logo in header
@@ -1465,7 +1474,7 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
   }
 
   // Create training section (teaching experience)
-  private createTrainingSection(profileData: any) {
+  private createTrainingSection(profileData: any, tokenMap?: Record<string,string>) {
     const sections = [];
 
     // Teaching FSUU
@@ -1481,7 +1490,20 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
         }),
         this.createTableFromArray(
           ['Rank/Position', 'Institution', 'Date/s', 'No. of Years'],
-          profileData.teaching_fsuu.map((t: any) => [t.rankPosition || t.rank_position || '', t.institution || '', t.dates || '', t.years || '']),
+          profileData.teaching_fsuu.map((t: any) => {
+            const raw = t?.linkedVersionId ?? t?.linked_version_id ?? '';
+            const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+            if (versionId) {
+              const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+              const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+              const base = '/';
+              const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+              const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+              const hyperlink = new ExternalHyperlink({ children: [ new TextRun({ text: t.rankPosition || t.rank_position || '', color: '0563C1', underline: {} }) ], link: url });
+              return [hyperlink as any, t.institution || '', t.dates || '', t.years || ''];
+            }
+            return [t.rankPosition || t.rank_position || '', t.institution || '', t.dates || '', t.years || ''];
+          }),
           0.5
         ),
         new Paragraph({
@@ -1504,7 +1526,20 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
         }),
         this.createTableFromArray(
           ['Rank/Position', 'Institution', 'Date/s', 'No. of Years'],
-          profileData.teaching_outside.map((t: any) => [t.rankPosition || t.rank_position || '', t.institution || '', t.dates || '', t.years || '']),
+          profileData.teaching_outside.map((t: any) => {
+            const raw = t?.linkedVersionId ?? t?.linked_version_id ?? '';
+            const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+            if (versionId) {
+              const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+              const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+              const base = '/';
+              const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+              const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+              const hyperlink = new ExternalHyperlink({ children: [ new TextRun({ text: t.rankPosition || t.rank_position || '', color: '0563C1', underline: {} }) ], link: url });
+              return [hyperlink as any, t.institution || '', t.dates || '', t.years || ''];
+            }
+            return [t.rankPosition || t.rank_position || '', t.institution || '', t.dates || '', t.years || ''];
+          }),
           0.5
         ),
         new Paragraph({
@@ -1527,7 +1562,20 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
         }),
         this.createTableFromArray(
           ['Rank/Position', 'Institution', 'Date/s', 'No. of Years'],
-          profileData.professional_experience.map((exp: any) => [exp.rankPosition || exp.rank_position || '', exp.institution || '', exp.dates || '', exp.years || '']),
+          profileData.professional_experience.map((exp: any) => {
+            const raw = exp?.linkedVersionId ?? exp?.linked_version_id ?? '';
+            const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+            if (versionId) {
+              const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+              const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+              const base = '/';
+              const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+              const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+              const hyperlink = new ExternalHyperlink({ children: [ new TextRun({ text: exp.rankPosition || exp.rank_position || '', color: '0563C1', underline: {} }) ], link: url });
+              return [hyperlink as any, exp.institution || '', exp.dates || '', exp.years || ''];
+            }
+            return [exp.rankPosition || exp.rank_position || '', exp.institution || '', exp.dates || '', exp.years || ''];
+          }),
           0.5
         ),
         new Paragraph({
@@ -1541,7 +1589,7 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
   }
 
   // Create examinations section
-  private createExaminationsSection(profileData: any) {
+  private createExaminationsSection(profileData: any, tokenMap?: Record<string,string>) {
     if (!this.hasArrayData(profileData.examinations_passed)) {
       return [];
     }
@@ -1553,7 +1601,20 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
       }),
       this.createTableFromArray(
         ['Title', 'Rating', 'Year/Date', 'License No.', 'Validity'],
-        profileData.examinations_passed.map((exam: any) => [exam.title || '', exam.rating || '', exam.yearDate || exam.year_date || '', exam.licenseNo || exam.license_no || '', exam.validity || '']),
+        profileData.examinations_passed.map((exam: any) => {
+          const raw = exam?.linkedVersionId ?? exam?.linked_version_id ?? '';
+          const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+          if (versionId) {
+            const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+            const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+            const base = '/';
+            const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+            const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+            const hyperlink = new ExternalHyperlink({ children: [ new TextRun({ text: exam.title || '', color: '0563C1', underline: {} }) ], link: url });
+            return [hyperlink as any, exam.rating || '', exam.yearDate || exam.year_date || '', exam.licenseNo || exam.license_no || '', exam.validity || ''];
+          }
+          return [exam.title || '', exam.rating || '', exam.yearDate || exam.year_date || '', exam.licenseNo || exam.license_no || '', exam.validity || ''];
+        }),
         0.5
       ),
     ];
@@ -1582,7 +1643,7 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     return map;
   }
 
-  private createScholarshipsSection(profileData: any, tokenMap?: Record<string,string>) {
+  private createScholarshipsSection(profileData: any, seminarsTokenMap?: Record<string,string>, productiveTokenMap?: Record<string,string>) {
     const sections = [];
 
     // Productive Scholarships
@@ -1598,7 +1659,20 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
         }),
         this.createTableFromArray(
           ['Title', 'Activity/Event', 'Sponsor', 'Venue and Date'],
-          profileData.productive_scholarships.map((scholarship: any) => [scholarship.title || '', scholarship.activityEvent || scholarship.activity_event || '', scholarship.sponsor || '', scholarship.venueDate || scholarship.venue_date || '']),
+          profileData.productive_scholarships.map((scholarship: any) => {
+            const raw = scholarship?.linkedVersionId ?? scholarship?.linked_version_id ?? '';
+            const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+            if (versionId) {
+              const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+              const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+              const base = '/';
+              const token = (productiveTokenMap && productiveTokenMap[versionId]) || 'PUBLIC_TOKEN';
+              const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+              const hyperlink = new ExternalHyperlink({ children: [ new TextRun({ text: scholarship.title || '', color: '0563C1', underline: {} }) ], link: url });
+              return [hyperlink as any, scholarship.activityEvent || scholarship.activity_event || '', scholarship.sponsor || '', scholarship.venueDate || scholarship.venue_date || ''];
+            }
+            return [scholarship.title || '', scholarship.activityEvent || scholarship.activity_event || '', scholarship.sponsor || '', scholarship.venueDate || scholarship.venue_date || ''];
+          }),
           0.5
         ),
         new Paragraph({
@@ -1628,7 +1702,7 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
               const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
               const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
               const base = '/';
-              const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+              const token = (seminarsTokenMap && seminarsTokenMap[versionId]) || 'PUBLIC_TOKEN';
               const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
               const hyperlink = new ExternalHyperlink({
                 children: [new TextRun({ text: seminar.title || '', style: undefined, color: '0563C1', underline: {} })],
@@ -1651,7 +1725,7 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
   }
 
   // Create short courses section
-  private createShortCoursesSection(profileData: any) {
+  private createShortCoursesSection(profileData: any, tokenMap?: Record<string,string>) {
     if (!this.hasArrayData(profileData.short_courses)) {
       return [];
     }
@@ -1659,14 +1733,27 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     return [
       this.createTableFromArray(
         ['Course Title', 'Institution', 'Date Finished', 'Venue/Platform'],
-        profileData.short_courses.map((course: any) => [course.courseTitle || course.course_title || '', course.institution || '', course.dateFinished || course.date_finished || '', course.venuePlatform || course.venue_platform || '']),
+        profileData.short_courses.map((course: any) => {
+          const raw = course?.linkedVersionId ?? course?.linked_version_id ?? '';
+          const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+          if (versionId) {
+            const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+            const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+            const base = '/';
+            const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+            const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+            const hyperlink = new ExternalHyperlink({ children: [ new TextRun({ text: course.courseTitle || course.course_title || '', color: '0563C1', underline: {} }) ], link: url });
+            return [hyperlink as any, course.institution || '', course.dateFinished || course.date_finished || '', course.venuePlatform || course.venue_platform || ''];
+          }
+          return [course.courseTitle || course.course_title || '', course.institution || '', course.dateFinished || course.date_finished || '', course.venuePlatform || course.venue_platform || ''];
+        }),
         0.5
       ),
     ];
   }
 
   // Create honors section
-  private createHonorsSection(profileData: any) {
+  private createHonorsSection(profileData: any, tokenMap?: Record<string,string>) {
     if (!this.hasArrayData(profileData.honors_awards)) {
       return [];
     }
@@ -1674,14 +1761,27 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     return [
       this.createTableFromArray(
         ['Title', 'Activity/Event', 'Sponsor', 'Venue and Date'],
-        profileData.honors_awards.map((honor: any) => [honor.title || '', honor.activityEvent || honor.activity_event || '', honor.sponsor || '', honor.venueDate || honor.venue_date || '']),
+        profileData.honors_awards.map((honor: any) => {
+          const raw = honor?.linkedVersionId ?? honor?.linked_version_id ?? '';
+          const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+          if (versionId) {
+            const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+            const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+            const base = '/';
+            const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+            const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+            const hyperlink = new ExternalHyperlink({ children: [ new TextRun({ text: honor.title || '', color: '0563C1', underline: {} }) ], link: url });
+            return [hyperlink as any, honor.activityEvent || honor.activity_event || '', honor.sponsor || '', honor.venueDate || honor.venue_date || ''];
+          }
+          return [honor.title || '', honor.activityEvent || honor.activity_event || '', honor.sponsor || '', honor.venueDate || honor.venue_date || ''];
+        }),
         0.5
       ),
     ];
   }
 
   // Create organizations section
-  private createOrganizationsSection(profileData: any) {
+  private createOrganizationsSection(profileData: any, tokenMap?: Record<string,string>) {
     if (!this.hasArrayData(profileData.professional_organizations)) {
       return [];
     }
@@ -1689,7 +1789,20 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     return [
       this.createTableFromArray(
         ['Organization', 'Designation', 'Inclusive Dates'],
-        profileData.professional_organizations.map((org: any) => [org.organization || '', org.designation || '', org.inclusiveDates || org.inclusive_dates || '']),
+        profileData.professional_organizations.map((org: any) => {
+          const raw = org?.linkedVersionId ?? org?.linked_version_id ?? '';
+          const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+          if (versionId) {
+            const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+            const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+            const base = '/';
+            const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+            const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+            const hyperlink = new ExternalHyperlink({ children: [ new TextRun({ text: org.organization || '', color: '0563C1', underline: {} }) ], link: url });
+            return [hyperlink as any, org.designation || '', org.inclusiveDates || org.inclusive_dates || ''];
+          }
+          return [org.organization || '', org.designation || '', org.inclusiveDates || org.inclusive_dates || ''];
+        }),
         0.5
       ),
     ];
@@ -1707,9 +1820,12 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
         profileData.scholarship_activities.map((activity: any) => {
           const raw = activity?.linkedVersionId ?? activity?.linked_version_id ?? '';
           const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
-          if (versionId && tokenMap && tokenMap[versionId]) {
-            const host = (typeof window !== 'undefined' && window.location) ? `${window.location.protocol}//${window.location.host}/` : '/';
-            const url = `${host}api/document/${versionId}/officeviewer?isVersion=true&token=${tokenMap[versionId]}`;
+          if (versionId) {
+            const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+            const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+            const base = '/';
+            const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+            const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
             const hyperlink = new ExternalHyperlink({ link: url, children: [ new TextRun({ text: activity.titleTopicActivity || activity.title_topic_activity || '', color: '0563C1', underline: {} }) ] });
             return [hyperlink as any, activity.designationRole || activity.designation_role || '', activity.inclusiveDates || activity.inclusive_dates || '', activity.venue || ''];
           }
@@ -1721,7 +1837,7 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
   }
 
   // Create presentations section
-  private createPresentationsSection(profileData: any) {
+  private createPresentationsSection(profileData: any, tokenMap?: Record<string,string>) {
     if (!this.hasArrayData(profileData.paper_presentations)) {
       return [];
     }
@@ -1729,14 +1845,27 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     return [
       this.createTableFromArray(
         ['Title of Paper', 'Conference/Organizer', 'Venue and Date'],
-        profileData.paper_presentations.map((paper: any) => [paper.titleOfPaper || paper.title_of_paper || '', paper.conferenceOrganizer || paper.conference_organizer || '', paper.venueDate || paper.venue_date || '']),
+        profileData.paper_presentations.map((paper: any) => {
+          const raw = paper?.linkedVersionId ?? paper?.linked_version_id ?? '';
+          const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+          if (versionId) {
+            const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+            const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+            const base = '/';
+            const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+            const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+            const hyperlink = new ExternalHyperlink({ children: [ new TextRun({ text: paper.titleOfPaper || paper.title_of_paper || '', color: '0563C1', underline: {} }) ], link: url });
+            return [hyperlink as any, paper.conferenceOrganizer || paper.conference_organizer || '', paper.venueDate || paper.venue_date || ''];
+          }
+          return [paper.titleOfPaper || paper.title_of_paper || '', paper.conferenceOrganizer || paper.conference_organizer || '', paper.venueDate || paper.venue_date || ''];
+        }),
         0.5
       ),
     ];
   }
 
   // Create publications section
-  private createPublicationsSection(profileData: any) {
+  private createPublicationsSection(profileData: any, tokenMap?: Record<string,string>) {
     if (!this.hasArrayData(profileData.publications)) {
       return [];
     }
@@ -1744,14 +1873,27 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     return [
       this.createTableFromArray(
         ['Author/s', 'Title', 'Publication', 'Year Published'],
-        profileData.publications.map((publication: any) => [publication.authors || '', publication.title || '', publication.publication || '', publication.yearPublished || publication.year_published || '']),
+        profileData.publications.map((publication: any) => {
+          const raw = publication?.linkedVersionId ?? publication?.linked_version_id ?? '';
+          const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+          if (versionId) {
+            const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+            const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+            const base = '/';
+            const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+            const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+            const hyperlink = new ExternalHyperlink({ children: [ new TextRun({ text: publication.authors || '', color: '0563C1', underline: {} }) ], link: url });
+            return [hyperlink as any, publication.title || '', publication.publication || '', publication.yearPublished || publication.year_published || ''];
+          }
+          return [publication.authors || '', publication.title || '', publication.publication || '', publication.yearPublished || publication.year_published || ''];
+        }),
         0.5
       ),
     ];
   }
 
   // Create community section
-  private createCommunitySection(profileData: any) {
+  private createCommunitySection(profileData: any, tokenMap?: Record<string,string>) {
     const sections = [];
 
     // On Campus
@@ -1767,7 +1909,20 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
         }),
         this.createTableFromArray(
           ['Name of Activity', 'Role', 'Inclusive Date/s'],
-          profileData.community_on_campus.map((activity: any) => [activity.nameOfActivity || activity.name_of_activity || '', activity.role || '', activity.inclusiveDates || activity.inclusive_dates || '']),
+          profileData.community_on_campus.map((activity: any) => {
+            const raw = activity?.linkedVersionId ?? activity?.linked_version_id ?? '';
+            const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+            if (versionId) {
+              const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+              const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+              const base = '/';
+              const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+              const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+              const hyperlink = new ExternalHyperlink({ children: [ new TextRun({ text: activity.nameOfActivity || activity.name_of_activity || '', color: '0563C1', underline: {} }) ], link: url });
+              return [hyperlink as any, activity.role || '', activity.inclusiveDates || activity.inclusive_dates || ''];
+            }
+            return [activity.nameOfActivity || activity.name_of_activity || '', activity.role || '', activity.inclusiveDates || activity.inclusive_dates || ''];
+          }),
           0.5
         ),
         new Paragraph({
@@ -1790,7 +1945,20 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
         }),
         this.createTableFromArray(
           ['Name of Activity', 'Name of Agency/Organization/Institution', 'Nature of Activity', 'Role', 'Inclusive Dates'],
-          profileData.community_off_campus.map((activity: any) => [activity.nameOfActivity || activity.name_of_activity || '', activity.agencyOrganization || activity.agency_organization || '', activity.natureOfActivity || activity.nature_of_activity || '', activity.role || '', activity.inclusiveDates || activity.inclusive_dates || '']),
+          profileData.community_off_campus.map((activity: any) => {
+            const raw = activity?.linkedVersionId ?? activity?.linked_version_id ?? '';
+            const versionId = Array.isArray(raw) ? (raw[0] || '') : (raw || '');
+            if (versionId) {
+              const host = (typeof window !== 'undefined' && window.location && window.location.host) ? window.location.host : '';
+              const protocol = (typeof window !== 'undefined' && window.location) ? window.location.protocol : 'http:';
+              const base = '/';
+              const token = (tokenMap && tokenMap[versionId]) || 'PUBLIC_TOKEN';
+              const url = `${protocol}//${host}${base}api/document/${versionId}/officeviewer?isVersion=true&token=${token}`;
+              const hyperlink = new ExternalHyperlink({ children: [ new TextRun({ text: activity.nameOfActivity || activity.name_of_activity || '', color: '0563C1', underline: {} }) ], link: url });
+              return [hyperlink as any, activity.agencyOrganization || activity.agency_organization || '', activity.natureOfActivity || activity.nature_of_activity || '', activity.role || '', activity.inclusiveDates || activity.inclusive_dates || ''];
+            }
+            return [activity.nameOfActivity || activity.name_of_activity || '', activity.agencyOrganization || activity.agency_organization || '', activity.natureOfActivity || activity.nature_of_activity || '', activity.role || '', activity.inclusiveDates || activity.inclusive_dates || ''];
+          }),
           0.5
         ),
         new Paragraph({
