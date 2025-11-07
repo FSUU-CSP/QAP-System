@@ -3,6 +3,13 @@
     margin-left: 0px !important;
 }
 
+/* Ensure inputs align across a row even if some labels wrap to two lines */
+label {
+    display: inline-block;
+    min-height: auto; /* enforce 2-line height to align inputs */
+    margin-bottom: 4px;
+}
+
 // PDF Conversion Styles
 .conversion-progress {
     background: #f8f9fa;

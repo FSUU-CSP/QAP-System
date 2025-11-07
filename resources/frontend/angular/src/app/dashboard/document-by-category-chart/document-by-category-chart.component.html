@@ -4,8 +4,14 @@
       <h2>{{'DOCUMENTS_BY_CATEGORY' | translate}}</h2>
     </div>
     <div class="body">
-      <ngx-charts-pie-chart [results]="single" legendTitle="{{'DOCUMENT_CATEGORIES' | translate}}" [legend]="true"
-        [labels]="true">
+      <ngx-charts-pie-chart 
+        [results]="single" 
+        [view]="view"
+        legendTitle="{{'DOCUMENT_CATEGORIES' | translate}}" 
+        [legend]="true"
+        [labels]="true"
+        [doughnut]="false"
+        [arcWidth]="0.25">
       </ngx-charts-pie-chart>
     </div>
   </div>

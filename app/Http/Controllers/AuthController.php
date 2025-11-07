@@ -232,6 +232,34 @@ class AuthController extends Controller
 
             $user = $this->userRepository->createUser($userData);
 
+            // Assign default user claims
+            $defaultClaims = [
+                'DASHBOARD_VIEW_DASHBOARD',
+                // Removed ALL_DOCUMENTS_VIEW_DOCUMENTS for default users
+                'ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT',
+                'ASSIGNED_DOCUMENTS_SEND_EMAIL',
+                'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
+                'ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS',
+                'PROFILES_VIEW_MY_PROFILE',
+                // Default claims for submissions feature
+                'DOCUMENT_SUBMISSIONS_VIEW',
+                'DOCUMENT_SUBMISSIONS_COMMENT',
+                'DOCUMENT_SUBMISSIONS_DOWNLOAD',
+            ];
+
+            foreach ($defaultClaims as $claimType) {
+                $actionId = \App\Models\Actions::where('code', $claimType)->value('id');
+                if (!$actionId) {
+                    \Illuminate\Support\Facades\Log::warning("Missing action for claimType: $claimType during user registration for user ID: {$user->id}, email: {$user->email}");
+                }
+                \App\Models\UserClaims::create([
+                    'id' => \Illuminate\Support\Str::uuid(),
+                    'userId' => $user->id,
+                    'actionId' => $actionId ?? null, // Set to null if missing
+                    'claimType' => $claimType,
+                ]);
+            }
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'User registered successfully',

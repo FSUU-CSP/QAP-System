@@ -43,4 +43,20 @@ export class CategoryService {
     const url = `category/dropdown`;
     return this.httpClient.get<Category[]>(url);
   }
+
+  // Dynamic fields
+  getCategoryFields(categoryId: string) {
+    const url = `category/${categoryId}/fields`;
+    return this.httpClient.get<any[]>(url);
+  }
+
+  getOwnCategoryFields(categoryId: string) {
+    const url = `category/${categoryId}/own-fields`;
+    return this.httpClient.get<any[]>(url);
+  }
+
+  saveCategoryFields(categoryId: string, fields: any[]) {
+    const url = `category/${categoryId}/fields`;
+    return this.httpClient.put<any>(url, { fields });
+  }
 }

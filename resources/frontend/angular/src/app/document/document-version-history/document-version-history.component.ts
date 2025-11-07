@@ -14,6 +14,7 @@ import { OverlayPanel } from '@shared/overlay-panel/overlay-panel.service';
 import { ToastrService } from 'ngx-toastr';
 import { BaseComponent } from 'src/app/base.component';
 import { DocumentService } from '../document.service';
+import { CategoryService } from '@core/services/category.service';
 import { SecurityService } from '@core/security/security.service';
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentCommentComponent } from '../document-comment/document-comment.component';
@@ -28,6 +29,9 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
   currentUserId: string | null = null;
   // Cached document metatags (key -> value) for categories stored as metadata
   private metaMap: { [key: string]: string } = {};
+  // Dynamic category fields
+  dynamicLabels: string[] = [];
+  dynamicKeys: string[] = [];
   // Determine table layout based on category
   get isTorCategory(): boolean {
     const name = (this.data as any)?.categoryName || (this.data as any)?.category?.name || '';
@@ -84,7 +88,8 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
     private translationService: TranslationService,
     private commandDialogService: CommonDialogService,
     private dialog: MatDialog,
-    private securityService: SecurityService
+    private securityService: SecurityService,
+    private categoryService: CategoryService
   ) {
     super();
     try {
@@ -93,6 +98,8 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
   }
 
   ngOnInit(): void {
+    // Load dynamic field definitions immediately
+    this.initDynamicFields();
     this.loadDocumentVersions(true);
     this.loadDocumentMetadata();
     // Listen for live uploads and refresh
@@ -100,8 +107,61 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
       if (docId === this.data.id) {
         this.loadDocumentVersions(true);
         this.loadDocumentMetadata();
+        this.initDynamicFields();
       }
     });
+  }
+
+  private slugify(label: string): string {
+    return (label || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  }
+
+  private initDynamicFields() {
+    const categoryId = (this.data as any)?.categoryId || (this.data as any)?.categoryID || (this.data as any)?.category_id;
+    if (categoryId) {
+      this.categoryService.getCategoryFields(categoryId).subscribe((fields: any[]) => {
+        const defs = (fields || []).map((f: any) => ({ label: f?.label || '', key: f?.field_key || f?.key || this.slugify(f?.label || '') }));
+        this.dynamicLabels = defs.map(d => d.label);
+        this.dynamicKeys = defs.map(d => d.key);
+      }, () => { this.dynamicLabels = []; this.dynamicKeys = []; });
+      return;
+    }
+    // Fallback: fetch document to read categoryId
+    this.documentService.getDocument(this.data.id as string).subscribe((doc: any) => {
+      const cid = doc?.categoryId || doc?.categoryID || doc?.category_id;
+      if (cid) {
+        this.categoryService.getCategoryFields(cid).subscribe((fields: any[]) => {
+          const defs = (fields || []).map((f: any) => ({ label: f?.label || '', key: f?.field_key || f?.key || this.slugify(f?.label || '') }));
+          this.dynamicLabels = defs.map(d => d.label);
+          this.dynamicKeys = defs.map(d => d.key);
+        }, () => { this.dynamicLabels = []; this.dynamicKeys = []; });
+      } else {
+        // Last resort: lookup by category name
+        const cname = ((this.data as any)?.categoryName || (this.data as any)?.category?.name || '').trim();
+        if (!cname) { this.dynamicLabels = []; this.dynamicKeys = []; return; }
+        this.categoryService.getAllCategoriesForDropDown().subscribe((cats: any[]) => {
+          const match = (cats || []).find((c: any) => ((c?.name || '') + '').toLowerCase() === cname.toLowerCase());
+          const id = match?.id;
+          if (!id) { this.dynamicLabels = []; this.dynamicKeys = []; return; }
+          this.categoryService.getCategoryFields(id).subscribe((fields: any[]) => {
+            const defs = (fields || []).map((f: any) => ({ label: f?.label || '', key: f?.field_key || f?.key || this.slugify(f?.label || '') }));
+            this.dynamicLabels = defs.map(d => d.label);
+            this.dynamicKeys = defs.map(d => d.key);
+          }, () => { this.dynamicLabels = []; this.dynamicKeys = []; });
+        });
+      }
+    }, () => { this.dynamicLabels = []; this.dynamicKeys = []; });
+  }
+
+  getDynamicValue(version: DocumentVersion, index: number): string {
+    if (index === 0) { return version?.originalName || '-'; }
+    try {
+      const raw = (version as any)?.extraData;
+      const obj = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
+      const key = this.dynamicKeys[index] || '';
+      const val = obj ? obj[key] : undefined;
+      return (val && ('' + val).trim()) ? String(val) : '-';
+    } catch { return '-'; }
   }
 
   closeDialog() {
@@ -286,6 +346,20 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
         } catch {}
       });
     }
+  }
+
+  archiveDocument() {
+    this.commandDialogService
+      .deleteConformationDialog(
+        this.translationService.getValue('ARE_YOU_SURE_YOU_WANT_TO_ARCHIVE') || 'Are you sure you want to archive this document?'
+      )
+      .subscribe((confirm: boolean) => {
+        if (!confirm) return;
+        this.sub$.sink = this.documentService.archiveDocument(this.data.id as string).subscribe(() => {
+          this.toastrService.success('Document archived');
+          this.dialogRef.close(true);
+        });
+      });
   }
 
   hasUnreadForVersion(version: DocumentVersion): boolean {

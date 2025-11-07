@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, OnInit, Inject, Optional, HostBinding } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, OnInit, Inject, Optional, HostBinding, ChangeDetectorRef } from '@angular/core';
 import { DocumentView } from '@core/domain-classes/document-view';
 import { DocumentVersion } from '@core/domain-classes/documentVersion';
 import { CommonService } from '@core/services/common.service';
@@ -11,6 +11,9 @@ import { HttpEventType } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
 import { TranslationService } from '@core/services/translation.service';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { CategoryService } from '@core/services/category.service';
+ 
+import { DocumentService } from 'src/app/document/document.service';
 
 @Component({
   selector: 'app-document-metadata-modal',
@@ -48,6 +51,37 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
     const name = (this.document as any)?.categoryName || (this.document as any)?.category?.name || '';
     return typeof name === 'string' && name.toLowerCase().includes('creative');
   }
+  get isResearchCategory(): boolean {
+    const all = (arr?: any[]) => Array.isArray(arr) && arr.length > 0 && arr.every((d: any) => ((d?.categoryName || d?.category?.name || '') + '').toLowerCase().includes('research'));
+    if (this.isBulkMode) return all(this.documents);
+    const name = (this.document as any)?.categoryName || (this.document as any)?.category?.name || '';
+    return typeof name === 'string' && name.toLowerCase().includes('research');
+  }
+  get isProfessionalCategory(): boolean {
+    const all = (arr?: any[]) => Array.isArray(arr) && arr.length > 0 && arr.every((d: any) => ((d?.categoryName || d?.category?.name || '') + '').toLowerCase().includes('professional experience'));
+    if (this.isBulkMode) return all(this.documents);
+    const name = (this.document as any)?.categoryName || (this.document as any)?.category?.name || '';
+    return typeof name === 'string' && name.toLowerCase().includes('professional experience');
+  }
+  get isOtherCredentialsCategory(): boolean {
+    const test = (n: string) => n.includes('other credentials') || n.includes('other qualifications');
+    const all = (arr?: any[]) => Array.isArray(arr) && arr.length > 0 && arr.every((d: any) => test((((d?.categoryName || d?.category?.name || '') + '').toLowerCase())));
+    if (this.isBulkMode) return all(this.documents);
+    const name = ((this.document as any)?.categoryName || (this.document as any)?.category?.name || '').toLowerCase();
+    return test(name);
+  }
+  get isCommunityOnCategory(): boolean {
+    const all = (arr?: any[]) => Array.isArray(arr) && arr.length > 0 && arr.every((d: any) => ((d?.categoryName || d?.category?.name || '') + '').toLowerCase().includes('on campus'));
+    if (this.isBulkMode) return all(this.documents);
+    const name = (this.document as any)?.categoryName || (this.document as any)?.category?.name || '';
+    return typeof name === 'string' && name.toLowerCase().includes('on campus');
+  }
+  get isCommunityOffCategory(): boolean {
+    const all = (arr?: any[]) => Array.isArray(arr) && arr.length > 0 && arr.every((d: any) => ((d?.categoryName || d?.category?.name || '') + '').toLowerCase().includes('off campus'));
+    if (this.isBulkMode) return all(this.documents);
+    const name = (this.document as any)?.categoryName || (this.document as any)?.category?.name || '';
+    return typeof name === 'string' && name.toLowerCase().includes('off campus');
+  }
   hoveredVersion: DocumentVersion | null = null;
   previewUrl: SafeResourceUrl | null = null;
   isPreviewLoading = false;
@@ -62,6 +96,9 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
     private toastrService: ToastrService,
     private translationService: TranslationService,
     private overlay: OverlayPanel,
+    private categoryService: CategoryService,
+    private documentService: DocumentService,
+    private cdr: ChangeDetectorRef,
     @Optional() @Inject(MAT_DIALOG_DATA) private dialogData?: any
   ) {
     super();
@@ -75,6 +112,9 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
       this.documents = this.dialogData.documents;
       this.isBulkMode = this.dialogData.isBulkMode || false;
 
+      // Prefetch dynamic fields ASAP from inputs (do not wait for versions)
+      this.initDynamicFromInputs();
+
       if (this.document && !this.isBulkMode) {
         this.loadDocumentVersions();
       } else if (this.documents && this.isBulkMode) {
@@ -87,9 +127,11 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
   ngOnChanges(changes: SimpleChanges): void {
     // Handle both single document and bulk mode
     if (changes['document'] && this.document && !this.isBulkMode) {
+      this.initDynamicFromInputs();
       this.loadDocumentVersions();
     }
     if (changes['documents'] && this.documents && this.isBulkMode) {
+      this.initDynamicFromInputs();
       this.loadBulkDocumentVersions();
     }
 
@@ -126,6 +168,255 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
     });
   }
 
+  private initDynamicFromInputs() {
+    if (!this.isBulkMode && this.document) {
+      // If dynamic fields are pre-fetched from parent, use them immediately
+      const preLabels = (this.document as any)?.dynamicLabels as string[] | undefined;
+      const preKeys = (this.document as any)?.dynamicKeys as string[] | undefined;
+      if (preLabels && preLabels.length > 0) {
+        this.isDynamic = true;
+        this.dynamicLabels = preLabels;
+        this.dynamicKeys = (preKeys || preLabels.map(l => this.slugify(l)));
+        return;
+      }
+      const passedCategoryId = (this.document as any)?.categoryId;
+      if (passedCategoryId) {
+        this.loadDynamicFieldsByCategoryId(passedCategoryId);
+      } else {
+        this.loadDynamicFieldsByDocumentId(this.document?.documentId);
+        // Also try by category name as best-effort fallback
+        const cname = (this.document as any)?.categoryName || (this.document as any)?.category?.name;
+        if (cname) { this.loadDynamicFieldsForName(cname); }
+      }
+      return;
+    }
+    if (this.isBulkMode && this.documents && this.documents.length > 0) {
+      const first = this.documents[0] as any;
+      if (first?.dynamicLabels && first.dynamicLabels.length > 0) {
+        this.isDynamic = true;
+        this.dynamicLabels = first.dynamicLabels;
+        this.dynamicKeys = (first.dynamicKeys || first.dynamicLabels.map((l: string) => this.slugify(l)));
+        return;
+      }
+      if (first?.categoryId) {
+        this.loadDynamicFieldsByCategoryId(first.categoryId);
+      } else if (first?.documentId) {
+        this.loadDynamicFieldsByDocumentId(first.documentId);
+      }
+    }
+  }
+
+  // ===== Dynamic category fields support =====
+  isDynamic = false;
+  dynamicLabels: string[] = [];
+  dynamicKeys: string[] = [];
+  // Simple in-memory cache to avoid repeated /category/{id}/fields calls
+  private categoryFieldCache: { [categoryId: string]: { labels: string[]; keys: string[] } } = {};
+  // Once headers are resolved (either from category fields or inferred),
+  // don't allow later async paths to clear them
+  private dynamicResolved = false;
+
+  private slugify(label: string): string {
+    return (label || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  }
+
+  private loadDynamicFieldsForName(categoryName?: string) {
+    const name = (categoryName || '').trim();
+    if (!name) { this.isDynamic = false; this.dynamicLabels = []; this.dynamicKeys = []; return; }
+    this.categoryService.getAllCategoriesForDropDown().subscribe((cats: any[]) => {
+      const match = (cats || []).find((c: any) => ((c?.name || '') + '').toLowerCase() === name.toLowerCase());
+      const id = match?.id;
+      if (!id) { this.isDynamic = false; this.dynamicLabels = []; this.dynamicKeys = []; return; }
+      const cached = this.categoryFieldCache[id];
+      if (cached) {
+        this.isDynamic = true;
+        this.dynamicLabels = [...cached.labels];
+        this.dynamicKeys = [...cached.keys];
+        this.dynamicResolved = true;
+        this.cdr.detectChanges();
+        return;
+      }
+      this.categoryService.getCategoryFields(id).subscribe((fields: any[]) => {
+        const defs = (fields || []).map((f: any) => ({
+          label: f?.label || '',
+          key: f?.field_key || f?.key || this.slugify(f?.label || '')
+        }));
+        if (defs.length > 0) {
+          this.isDynamic = true;
+          this.dynamicLabels = defs.map(d => d.label);
+          this.dynamicKeys = defs.map(d => d.key);
+          this.categoryFieldCache[id] = { labels: [...this.dynamicLabels], keys: [...this.dynamicKeys] };
+          this.dynamicResolved = true;
+          this.cdr.detectChanges();
+        } else {
+          // Keep any inferred labels; do not clear
+          return;
+        }
+      }, () => { return; });
+    });
+  }
+
+  private loadDynamicFieldsByDocumentId(documentId?: string) {
+    const id = (documentId || '').trim();
+    if (!id) { this.isDynamic = false; this.dynamicLabels = []; this.dynamicKeys = []; return; }
+    this.documentService.getDocument(id).subscribe((doc: any) => {
+      const categoryId = doc?.categoryId || doc?.categoryID || doc?.category_id;
+      if (!categoryId) { this.isDynamic = false; this.dynamicLabels = []; this.dynamicKeys = []; return; }
+      const cached = this.categoryFieldCache[categoryId];
+      if (cached) {
+        this.isDynamic = true;
+        this.dynamicLabels = [...cached.labels];
+        this.dynamicKeys = [...cached.keys];
+        this.dynamicResolved = true;
+        this.cdr.detectChanges();
+        return;
+      }
+      this.categoryService.getCategoryFields(categoryId).subscribe((fields: any[]) => {
+        const defs = (fields || []).map((f: any) => ({
+          label: f?.label || '',
+          key: f?.field_key || f?.key || this.slugify(f?.label || '')
+        }));
+        if (defs.length > 0) {
+          this.isDynamic = true;
+          this.dynamicLabels = defs.map(d => d.label);
+          this.dynamicKeys = defs.map(d => d.key);
+          this.categoryFieldCache[categoryId] = { labels: [...this.dynamicLabels], keys: [...this.dynamicKeys] };
+          this.dynamicResolved = true;
+          this.cdr.detectChanges();
+        } else {
+          // Keep any inferred labels; do not clear
+          return;
+        }
+      }, () => { return; });
+    }, () => { return; });
+  }
+
+  private loadDynamicFieldsByCategoryId(categoryId?: string) {
+    const id = (categoryId || '').trim();
+    if (!id) { this.isDynamic = false; this.dynamicLabels = []; this.dynamicKeys = []; return; }
+    const cached = this.categoryFieldCache[id];
+    if (cached) {
+      this.isDynamic = true;
+      this.dynamicLabels = [...cached.labels];
+      this.dynamicKeys = [...cached.keys];
+      this.dynamicResolved = true;
+      this.cdr.detectChanges();
+      return;
+    }
+    this.categoryService.getCategoryFields(id).subscribe((fields: any[]) => {
+      const defs = (fields || []).map((f: any) => ({
+        label: f?.label || '',
+        key: f?.field_key || f?.key || this.slugify(f?.label || '')
+      }));
+      if (defs.length > 0) {
+        this.isDynamic = true;
+        this.dynamicLabels = defs.map(d => d.label);
+        this.dynamicKeys = defs.map(d => d.key);
+        this.categoryFieldCache[id] = { labels: [...this.dynamicLabels], keys: [...this.dynamicKeys] };
+        this.dynamicResolved = true;
+        this.cdr.detectChanges();
+      } else {
+        // Keep any inferred labels; do not clear
+        return;
+      }
+    }, () => { return; });
+  }
+
+  get dynamicColSpan(): number {
+    // Dynamic-only layout: number of dynamic labels (at least 1)
+    return Math.max((this.dynamicLabels?.length || 0), 1);
+  }
+ 
+
+  getDynamicValue(version: DocumentVersion, index: number): string {
+    if (!this.isDynamic) return '-';
+    // index 0 corresponds to Field 1 (originalName)
+    if (index === 0) { return (version?.originalName || '-') as any; }
+    try {
+      const key = this.dynamicKeys[index] || '';
+      // Prefer top-level field when available (e.g., seminars/creative/tor etc.)
+      const topLevelVal = (version as any)[key];
+      if (topLevelVal !== undefined && topLevelVal !== null && ('' + topLevelVal).trim() !== '') {
+        return '' + topLevelVal;
+      }
+      const raw = (version as any)?.extraData;
+      const obj = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
+      const val = obj ? obj[key] : undefined;
+      return (val && ('' + val).trim()) ? val : '-';
+    } catch { return '-'; }
+  }
+
+  private unslugify(key: string): string {
+    if (!key) return '';
+    const s = key.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  private inferColumnsFromVersions(versions: DocumentVersion[] | undefined) {
+    if (!versions || versions.length === 0) return;
+    // Use first submission (not current version) when available
+    const first = versions.find(v => !(v as any).isCurrentVersion) || versions[0];
+    try {
+      const raw = (first as any)?.extraData;
+      const obj = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
+      let keys = Object.keys(obj || {});
+
+      // If no extraData keys, infer from top-level known fields
+      if (keys.length === 0) {
+        const candidates: Array<{ key: string; label: string }> = [];
+        const addIf = (k: string, l: string) => { if ((first as any)[k] !== undefined) candidates.push({ key: k, label: l }); };
+        // Seminars & Trainings
+        addIf('hostOrganizer', 'Host/Organizer');
+        addIf('eventDates', 'Date/s');
+        addIf('venue', 'Venue');
+        // TOR
+        addIf('torMinorMajor', 'Major/Minor');
+        addIf('torSchoolAttended', 'School Attended');
+        addIf('torYearGraduated', 'Year Graduated');
+        addIf('torAwardsReceived', 'Awards Received');
+        addIf('torSpecialOrderNumber', 'Special Order no.');
+        // Creative Efforts
+        addIf('creDesignation', 'Designation/Role');
+        addIf('creInclusiveDates', 'Inclusive Date/s');
+        addIf('creVenue', 'Venue');
+        // Research
+        addIf('resConferenceOrganizer', 'Conference Organizer');
+        addIf('resVenueDate', 'Venue/Date');
+        // Professional Experience
+        addIf('peInstitution', 'Institution');
+        addIf('peDates', 'Inclusive Date/s');
+        addIf('peYears', 'No. of Years');
+        // Other Credentials
+        addIf('ocSchoolAttended', 'School Attended');
+        addIf('ocYearDate', 'Year/Date');
+        // Community Involvement
+        addIf('ciOnRole', 'Role');
+        addIf('ciOnInclusiveDates', 'Inclusive Date/s');
+        addIf('ciOffAgencyOrganization', 'Agency/Organization');
+        addIf('ciOffNatureOfActivity', 'Nature of Activity');
+        addIf('ciOffInclusiveDates', 'Inclusive Date/s');
+
+        if (candidates.length > 0) {
+          this.isDynamic = true;
+          const firstTitle = candidates.some(c => c.key === 'hostOrganizer') ? 'Title of Seminar/Training/Workshop' : 'Title';
+          this.dynamicLabels = [firstTitle, ...candidates.map(c => c.label)];
+          this.dynamicKeys = ['originalName', ...candidates.map(c => c.key)];
+          this.dynamicResolved = true;
+          this.cdr.detectChanges();
+          return;
+        }
+      }
+
+      if (keys.length > 0) {
+        this.isDynamic = true;
+        this.dynamicLabels = ['Title', ...keys.map(k => this.unslugify(k))];
+        this.dynamicKeys = ['originalName', ...keys];
+        this.dynamicResolved = true;
+        this.cdr.detectChanges();
+      }
+    } catch { /* ignore */ }
+  }
+
   loadDocumentVersions() {
     if (!this.document?.documentId) return;
 
@@ -144,7 +435,44 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
         }
         this.documentVersions = submitted;
         console.log('Filtered document versions (submissions only):', this.documentVersions);
+        // Immediately infer columns from versions so UI renders even without category access
+        if (!this.dynamicResolved && (!this.dynamicLabels || this.dynamicLabels.length === 0)) {
+          this.inferColumnsFromVersions(this.documentVersions);
+        }
+        // Load dynamic field definitions for this category (single document)
+        // Prefer categoryId passed from parent; fallback to document details
+        const passedCategoryId = (this.document as any)?.categoryId;
+        if (passedCategoryId) {
+          this.loadDynamicFieldsByCategoryId(passedCategoryId);
+        } else {
+          this.loadDynamicFieldsByDocumentId(this.document?.documentId);
+        }
+        // Fallback: if labels are still empty (e.g., role cannot read category fields), infer from first version extraData
+        setTimeout(() => {
+          if (!this.dynamicResolved && (!this.dynamicLabels || this.dynamicLabels.length === 0)) {
+            const first = this.documentVersions && this.documentVersions[0];
+            if (first) {
+              let keys: string[] = [];
+              try {
+                const raw = (first as any)?.extraData;
+                const obj = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
+                keys = Object.keys(obj || {});
+              } catch { keys = []; }
+              this.isDynamic = true;
+              this.dynamicLabels = ['Title', ...keys.map(k => this.unslugify(k))];
+              this.dynamicKeys = ['originalName', ...keys];
+              this.dynamicResolved = true;
+            }
+          }
+        }, 0);
         this.groupDocumentsByUser();
+        // Final safety: ensure at least one column (Title) so rows render
+        if (!this.dynamicResolved && (!this.dynamicLabels || this.dynamicLabels.length === 0)) {
+          this.isDynamic = true;
+          this.dynamicLabels = ['Title'];
+          this.dynamicKeys = ['originalName'];
+          this.dynamicResolved = true;
+        }
         console.log('Grouped versions:', this.groupedDocumentVersions);
       },
       (error) => {
@@ -164,7 +492,7 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
     const token = ++this.bulkLoadToken;
 
     // Limit concurrency to reduce rate-limiting on the API
-    const loadWithLimit = async (concurrency = 3) => {
+    const loadWithLimit = async (concurrency = 1) => {
       const docs = [...this.documents!];
       const results: { document: DocumentView; versions: DocumentVersion[] }[] = [];
       let index = 0;
@@ -175,7 +503,25 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
           const document = docs[currentIndex];
           if (!document) break;
           try {
-            const versions = await this.commonService.getDocumentVersions(document.documentId, true).toPromise();
+            // stronger retry/backoff with jitter for 429s
+            let attempts = 0;
+            let versions: any = [];
+            while (attempts < 5) {
+              try {
+                versions = await this.commonService.getDocumentVersions(document.documentId, true).toPromise();
+                break;
+              } catch (err: any) {
+                const status = err?.status || err?.statusCode;
+                if (status === 429) {
+                  const base = 800 * (attempts + 1);
+                  const jitter = Math.floor(Math.random() * 400);
+                  await new Promise(r => setTimeout(r, base + jitter));
+                  attempts++;
+                  continue;
+                }
+                throw err;
+              }
+            }
             let submittedVersions = (versions || []).filter(v => !v.isCurrentVersion);
             if (this.allowedCreatorUserIds && this.allowedCreatorUserIds.length > 0) {
               const allowed = new Set(this.allowedCreatorUserIds);
@@ -186,6 +532,8 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
             console.error(`Error loading versions for document ${document.name}:`, error);
             results.push({ document, versions: [] });
           }
+          // pacing delay to respect rate limits (with jitter)
+          await new Promise(r => setTimeout(r, 350 + Math.floor(Math.random() * 200)));
         }
       };
 
@@ -194,11 +542,53 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
       return results;
     };
 
-    loadWithLimit(3).then(results => {
+    loadWithLimit(2).then(results => {
       if (token !== this.bulkLoadToken) return; // stale load
       this.isLoading = false;
       this.allDocumentVersions = results.filter(result => result.versions.length > 0);
+      // For bulk view, try to load dynamic fields based on the first document's category
+      const first = this.documents && this.documents[0];
+      // Immediately infer columns from versions before trying to fetch category fields
+      if (!this.dynamicResolved && (!this.dynamicLabels || this.dynamicLabels.length === 0)) {
+        const firstGroup = this.allDocumentVersions && this.allDocumentVersions[0];
+        this.inferColumnsFromVersions(firstGroup?.versions);
+      }
+      const passedCategoryId = first ? (first as any).categoryId : '';
+      if (passedCategoryId) {
+        this.loadDynamicFieldsByCategoryId(passedCategoryId);
+      } else if (first && (first as any).documentId) {
+        this.loadDynamicFieldsByDocumentId((first as any).documentId);
+      } else {
+        const cname = (this.documents && this.documents[0]) ? ((this.documents[0] as any).categoryName || (this.documents[0] as any).category?.name || '') : '';
+        this.loadDynamicFieldsForName(cname);
+      }
+      // Fallback: infer from first version extraData if labels are empty
+      setTimeout(() => {
+        if (!this.dynamicResolved && (!this.dynamicLabels || this.dynamicLabels.length === 0)) {
+          const firstGroup = this.allDocumentVersions && this.allDocumentVersions[0];
+          const firstVersion = firstGroup && firstGroup.versions && firstGroup.versions[0];
+          if (firstVersion) {
+            let keys: string[] = [];
+            try {
+              const raw = (firstVersion as any)?.extraData;
+              const obj = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
+              keys = Object.keys(obj || {});
+            } catch { keys = []; }
+            this.isDynamic = true;
+            this.dynamicLabels = ['Title', ...keys.map(k => this.unslugify(k))];
+            this.dynamicKeys = ['originalName', ...keys];
+            this.dynamicResolved = true;
+          }
+        }
+      }, 0);
       this.groupBulkDocumentsByUser();
+      // Final safety: ensure at least one column (Title) so rows render
+      if (!this.dynamicResolved && (!this.dynamicLabels || this.dynamicLabels.length === 0)) {
+        this.isDynamic = true;
+        this.dynamicLabels = ['Title'];
+        this.dynamicKeys = ['originalName'];
+        this.dynamicResolved = true;
+      }
       console.log('Bulk document versions loaded:', this.allDocumentVersions);
       console.log('Grouped bulk versions:', this.groupedDocumentVersions);
     });

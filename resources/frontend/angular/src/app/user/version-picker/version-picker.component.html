@@ -1,0 +1,68 @@
+<div class="vp-container">
+  <div class="vp-header">
+    <h3 class="m-0">{{ data.title || 'Select Documents' }}</h3>
+    <div class="vp-subtitle">This Will Link the Selected Versions to Your Profile</div>
+  </div>
+
+  <div class="vp-controls">
+    <div class="vp-cats">
+      <button *ngFor="let c of categories" class="cat-pill" [class.active]="c===selectedCategory" (click)="setCategory(c)">
+        {{ c }}
+      </button>
+    </div>
+    <div class="search-box">
+      <span class="search-icon"></span>
+      <input class="form-control search-input" placeholder="Search by name or category..." [(ngModel)]="filterText" (ngModelChange)="onFilterChange()" />
+    </div>
+    <div class="vp-toolbar">
+      <button class="btn btn-outline-secondary btn-sm" (click)="clearSelection()">Deselect All ({{ selectedCount }})</button>
+      <button class="btn btn-outline-secondary btn-sm" (click)="filterText=''">Clear</button>
+    </div>
+  </div>
+
+  <div class="vp-table table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th style="width:48px"></th>
+          <th>Name</th>
+          <th style="width:200px">Uploaded</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let it of pagedItems" (click)="toggle(it.id)">
+          <td class="sel-cell">
+            <input type="checkbox" class="circle-check" [checked]="isChecked(it.id)" (click)="$event.stopPropagation(); toggle(it.id)" />
+          </td>
+          <td class="name-cell">{{ it.label }}</td>
+          <td>{{ it.modifiedDate | date:'M/d/yy, h:mm a' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="vp-pager">
+    <div class="pager-left">
+      <label>Rows per page</label>
+      <select class="form-select form-select-sm" [ngModel]="pageSize" (ngModelChange)="setPageSize($event)">
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="25">25</option>
+        <option [ngValue]="50">50</option>
+      </select>
+      <span class="range">{{ pageStart + 1 }}–{{ pageEnd }} of {{ totalCount }}</span>
+    </div>
+    <div class="pager-right">
+      <button class="btn btn-light btn-sm" [disabled]="pageIndex===0" (click)="prevPage()">Prev</button>
+      <span class="page-index">Page {{ pageIndex + 1 }} / {{ totalPages }}</span>
+      <button class="btn btn-light btn-sm" [disabled]="pageIndex>=totalPages-1" (click)="nextPage()">Next</button>
+    </div>
+  </div>
+
+  <div class="vp-actions">
+    <button class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+    <button class="btn btn-primary" [disabled]="selectedCount===0" (click)="confirm()">Add Selected ({{ selectedCount }})</button>
+  </div>
+</div>
+
+
+

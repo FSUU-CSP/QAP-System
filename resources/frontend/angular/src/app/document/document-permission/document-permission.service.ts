@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { DocumentPermission } from '@core/domain-classes/document-permission';
 import { DocumentRolePermission } from '@core/domain-classes/document-role-permission';
 import { DocumentUserPermission } from '@core/domain-classes/document-user-permission';
+import { DocumentDepartmentPermission } from '@core/domain-classes/document-department-permission';
 import { PermissionUserRole } from '@core/domain-classes/permission-user-role';
 import { CommonError } from '@core/error-handler/common-error';
 import { CommonHttpErrorService } from '@core/error-handler/common-http-error.service';
@@ -41,6 +42,13 @@ export class DocumentPermissionService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
+  deleteDocumentDepartmentPermission(id: string): Observable<void | CommonError> {
+    const url = `documentDepartmentPermission/${id}`;
+    return this.httpClient
+      .delete<void>(url)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
   addDocumentUserPermission(
     documentUserPermissions: DocumentUserPermission[]
   ): Observable<void | CommonError> {
@@ -56,6 +64,15 @@ export class DocumentPermissionService {
     const url = 'documentRolePermission';
     return this.httpClient
       .post<void>(url, { documentRolePermissions })
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  addDocumentDepartmentPermission(
+    documentDepartmentPermissions: DocumentDepartmentPermission[]
+  ): Observable<void | CommonError> {
+    const url = 'documentDepartmentPermission';
+    return this.httpClient
+      .post<void>(url, { documentDepartmentPermissions })
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 

@@ -23,17 +23,24 @@
 .auth-content {
     height: 100vh;
     display: flex;
-    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    
     position: relative;
     
-    @media (max-width: 1200px) { background: #f8f9fa; }
+    @media (max-width: 1200px) { background: #f1f2f7; }
     @media (max-width: 576px) { padding: 20px 15px !important; }
     @media (max-width: 480px) { padding: 15px 10px !important; }
 }
 
-.logo-full { display: block; text-align: center; margin-bottom: 20px; }
-.logo-full img { max-width: 100%; height: auto; max-height: 80px; width: auto; }
-.logo-full img { @media (max-width: 576px) { max-height: 60px; } @media (max-width: 480px) { max-height: 50px; } }
+// Two-column grid for paired fields
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    @media (max-width: 576px) { grid-template-columns: 1fr; }
+}
+
+// Replace old logo styles with minimized responsive grouping
+.logo-container{position:relative;width:150px;height:150px;margin:0 auto 20px}.animation-wrapper{position:relative;width:100%;height:100%}.logo-full{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;justify-content:center;img{max-width:80%;max-height:80%}}.rotating-ring{position:absolute;top:0;left:0;width:100%;height:100%;border:2px solid rgba(102,117,223,0.5);border-radius:50%;animation:rotate 4s linear infinite}.pulsing-glow{position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle,rgba(102,117,223,0.3)0,transparent 70%);border-radius:50%;animation:pulse 2s ease-in-out infinite;opacity:0.5}.orbit-dots{position:absolute;top:0;left:0;width:100%;height:100%}.dot{position:absolute;width:8px;height:8px;background:#6675df;border-radius:50%;animation:orbit 3s linear infinite}.dot-1{animation-delay:0s}.dot-2{animation-delay:1s}.dot-3{animation-delay:2s}@media(max-width:576px){.logo-container{width:120px;height:120px;margin-bottom:15px}.dot{width:6px;height:6px}}@media(max-width:480px){.logo-container{width:100px;height:100px;margin-bottom:10px}.dot{width:5px;height:5px}} @keyframes rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}} @keyframes pulse{0%{transform:scale(0.9);opacity:0.5}50%{transform:scale(1.1);opacity:0.8}100%{transform:scale(0.9);opacity:0.5}} @keyframes orbit{0%{transform:rotate(0deg) translateX(75px) rotate(0deg)}100%{transform:rotate(360deg) translateX(75px) rotate(-360deg)}}
 
 .auth-form-group {
     position: relative;
@@ -184,14 +191,87 @@
     }
 }
 
+.form-outline { position: relative; }
+.form-outline .form-control {
+    border: 2px solid #e2e8f0;
+    background: rgba(255, 255, 255, 0.9);
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    border-radius: 12px;
+    height: 56px;
+    padding: 18px 20px;
+}
+.form-outline .form-control:focus { border-color: #6675df; box-shadow: 0 0 0 4px rgba(102, 117, 223, 0.1); background: #fff; }
+.form-outline .form-control.ng-invalid.ng-touched { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1); }
+.form-outline .form-label {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #64748b;
+    padding: 0 4px;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    background: transparent;
+}
+/* Float the label when focused or when input has value */
+.form-outline .form-control:focus ~ .form-label,
+.form-outline .form-control:not(:placeholder-shown) ~ .form-label,
+.department-dropdown.open .form-label {
+    top: -8px;
+    transform: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6675df;
+    background: #fff;
+}
+
+.department-dropdown { position: relative; cursor: pointer; }
+.department-dropdown.open .material-icons { transform: rotate(90deg); transition: transform 0.2s ease; }
+.department-display { display: flex; align-items: center; color: #374151; }
+.department-display::placeholder { color: #9ca3af; }
+.department-dropdown .dropdown-panel {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 10px);
+    min-width: 260px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    padding: 8px;
+    z-index: 50;
+    max-height: 260px;
+    overflow: auto;
+}
+.department-dropdown .dropdown-panel::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 14px;
+    width: 0; height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 8px solid #fff;
+}
+.department-dropdown .dropdown-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #374151;
+}
+.department-dropdown .dropdown-item:hover { background: #f3f4f6; }
+
 .input-icon-right {
     position: absolute;
     right: 15px;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 2;
+    z-index: 10;
     cursor: pointer;
     color: #6c757d;
+    pointer-events: auto;
     
     @media (max-width: 576px) {
         right: 12px;
@@ -287,11 +367,56 @@ input, select, textarea {
 .m-b-10 { margin-bottom: 1rem; }
 
 // Form container
-.p-2 { background: rgba(255, 255, 255, 0.95); border-radius: 20px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1); backdrop-filter: blur(10px); }
-.p-2 { @media (max-width: 1200px) { max-width: 500px; margin: 0 auto; } }
+.auth-card { background: #fff; border-radius: 20px; box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1); backdrop-filter: blur(10px); padding: 44px 42px; }
+.auth-card { @media (max-width: 768px) { padding: 32px 24px; } @media (max-width: 576px) { padding: 28px 18px; } }
 
 // Logo
 .logo-full img { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1)); }
+
+/* Logo ring enhancements: outer glow pulse and sweeping quarter arc */
+.logo-container { position: relative; width: clamp(100px, 22vw, 150px); height: clamp(100px, 22vw, 150px); }
+.logo-full { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3; }
+.rotating-ring { z-index: 2; border: 3px solid rgba(124,131,255,0.6) !important; }
+.pulsing-glow { z-index: 1; opacity: 0.25 !important; background: radial-gradient(circle, rgba(124,131,255,0.15) 0%, transparent 70%) !important; }
+
+/* Outer glow that pulses outside the circle */
+.logo-container::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 0 0 0 0 rgba(124, 131, 255, 0.45);
+    animation: pumpGlow 2.2s ease-in-out infinite;
+    z-index: 0;
+}
+
+/* 1/4 sweeping arc that continuously circles the ring */
+.rotating-ring::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    border-top-color: #7c83ff; /* quarter arc */
+    border-right-color: #7c83ff;
+    animation: spinArc 1.8s linear infinite;
+}
+
+@keyframes pumpGlow {
+    0%   { box-shadow: 0 0 0 0 rgba(124,131,255,0.45); }
+    60%  { box-shadow: 0 0 0 14px rgba(124,131,255,0.0); }
+    100% { box-shadow: 0 0 0 0 rgba(124,131,255,0.0); }
+}
+
+@keyframes spinArc {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
 
 // Auth title and subtitle
 .auth-title { font-size: 28px; font-weight: 700; color: #1e293b; margin: 0 0 8px 0; background: linear-gradient(135deg, #6675df 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
@@ -307,7 +432,7 @@ input, select, textarea {
 .loading-shade { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; backdrop-filter: blur(4px); }
 
 /* Position the password visibility icon inside input */
-.input-icon-right { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 2; cursor: pointer; color: #6c757d; }
+.input-icon-right { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 10; cursor: pointer; color: #6c757d; pointer-events: auto; }
 
 /* Optional: left icon in the email input */
 .input-with-left-icon { position: relative; }

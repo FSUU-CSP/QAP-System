@@ -26,6 +26,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { AccountProfileComponent } from './account-profile/account-profile.component';
 import { ViewProfileComponent } from './view-profile/view-profile.component';
 import { GenerateProfileComponent } from './generate-profile/generate-profile.component';
+import { VersionPickerComponent } from './version-picker/version-picker.component';
 
 @NgModule({
   declarations: [
@@ -39,6 +40,7 @@ import { GenerateProfileComponent } from './generate-profile/generate-profile.co
     AccountProfileComponent,
     ViewProfileComponent,
     GenerateProfileComponent,
+    VersionPickerComponent,
   ],
   imports: [
     CommonModule,

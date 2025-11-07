@@ -25,7 +25,7 @@ class EmailVerificationService
             Mail::send('emails.verification', [
                 'verificationCode' => $verificationCode,
                 'firstName' => $firstName,
-                'expiresAt' => Carbon::now()->addSeconds(120)->format('H:i:s')
+                'expiresAt' => Carbon::now()->addSeconds(300)->format('H:i:s')
             ], function ($message) use ($email, $firstName) {
                 $message->to($email)
                         ->subject('URIOS Document Management System - Email Verification')

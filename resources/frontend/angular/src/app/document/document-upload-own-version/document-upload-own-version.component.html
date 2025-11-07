@@ -18,21 +18,29 @@
       </div>
     </div>
 
-    <div class="row mt-3" *ngIf="!(isProfessional || isOtherCredentials || isCommunityOffCampus || isCommunityOnCampus || isResearch)">
+    <!-- Always show Original Name; label switches to first dynamic field when available -->
+    <div class="row mt-3">
       <div class="col-md-6">
-        <label *ngIf="isSeminar">Name</label>
-        <label *ngIf="isTOR">Degree</label>
-        <label *ngIf="isCreative">Title/Topic/Activity</label>
+        <label>
+          <ng-container *ngIf="isDynamicCategory && dynamicFields?.length; else staticNameLabel">{{originalNameLabel}}</ng-container>
+          <ng-template #staticNameLabel>
+            <ng-container *ngIf="isTOR; else nonTorLabel">Degree</ng-container>
+            <ng-template #nonTorLabel>
+              <ng-container *ngIf="isCreative; else defaultNameLabel">Title/Topic/Activity</ng-container>
+              <ng-template #defaultNameLabel>Name</ng-template>
+            </ng-template>
+          </ng-template>
+        </label>
         <input type="text" class="form-control" formControlName="originalName" placeholder="Enter title/name">
       </div>
-      <div class="col-md-6" *ngIf="isTOR">
+      <div class="col-md-6" *ngIf="isTOR && !isDynamicCategory">
         <label>Minor/Major</label>
         <input type="text" class="form-control" formControlName="torMinorMajor" placeholder="Enter minor/major">
       </div>
     </div>
 
     <!-- Additional metadata fields -->
-    <div class="row mt-3" *ngIf="isSeminar">
+    <div class="row mt-3" *ngIf="!isDynamicCategory && isSeminar">
       <div class="col-md-4">
         <label>Host/Organizer</label>
         <input type="text" class="form-control" formControlName="hostOrganizer" placeholder="Enter host or organizer">
@@ -47,7 +55,7 @@
       </div>
     </div>
 
-    <div class="row mt-3" *ngIf="isTOR">
+    <div class="row mt-3" *ngIf="!isDynamicCategory && isTOR">
       <div class="col-md-4">
         <label>School Attended</label>
         <input type="text" class="form-control" formControlName="torSchoolAttended" placeholder="Enter school attended">
@@ -62,14 +70,14 @@
       </div>
     </div>
 
-    <div class="row mt-3" *ngIf="isTOR">
+    <div class="row mt-3" *ngIf="!isDynamicCategory && isTOR">
       <div class="col-md-6">
         <label>Special order number</label>
         <input type="text" class="form-control" formControlName="torSpecialOrderNumber" placeholder="Enter special order number">
       </div>
     </div>
 
-    <div class="row mt-3" *ngIf="isCreative">
+    <div class="row mt-3" *ngIf="!isDynamicCategory && isCreative">
       <div class="col-md-4">
         <label>Designation/Role</label>
         <input type="text" class="form-control" formControlName="creDesignation" placeholder="Enter designation/role">
@@ -85,7 +93,7 @@
     </div>
     
     <!-- Other Credentials / Other Qualifications -->
-    <div class="row mt-3" *ngIf="isOtherCredentials">
+    <div class="row mt-3" *ngIf="!isDynamicCategory && isOtherCredentials">
       <div class="col-md-4">
         <label>Title</label>
         <input type="text" class="form-control" formControlName="originalName" placeholder="Enter title">
@@ -101,7 +109,7 @@
     </div>
 
     <!-- Professional Experience -->
-    <div class="row mt-3" *ngIf="isProfessional">
+    <div class="row mt-3" *ngIf="!isDynamicCategory && isProfessional">
       <div class="col-md-3">
         <label>Rank/Position</label>
         <input type="text" class="form-control" formControlName="originalName" placeholder="Enter rank/position">
@@ -121,7 +129,7 @@
     </div>
 
     <!-- Community Involvement - On Campus -->
-    <div class="row mt-3" *ngIf="isCommunityOnCampus">
+    <div class="row mt-3" *ngIf="!isDynamicCategory && isCommunityOnCampus">
       <div class="col-md-6">
         <label>Name of Activity</label>
         <input type="text" class="form-control" formControlName="originalName" placeholder="Enter name of activity">
@@ -137,7 +145,7 @@
     </div>
 
     <!-- Community Involvement - Off Campus -->
-    <div class="row mt-3" *ngIf="isCommunityOffCampus">
+    <div class="row mt-3" *ngIf="!isDynamicCategory && isCommunityOffCampus">
       <div class="col-md-6">
         <label>Name of Activity</label>
         <input type="text" class="form-control" formControlName="originalName" placeholder="Enter name of activity">
@@ -160,8 +168,21 @@
       </div>
     </div>
 
+    <!-- Dynamic fields (first maps to NAME/TITLE, others to extraData; 3 columns per row) -->
+    <div class="row mt-3" *ngIf="isDynamicCategory && dynamicExtras?.length">
+      <ng-container *ngFor="let f of dynamicExtras">
+        <div class="col-md-4 mb-3">
+          <label>{{f.label}}</label>
+          <ng-container [ngSwitch]="f.input_type">
+            <textarea class="form-control" *ngSwitchCase="'textarea'" [formControlName]="f.__cn" rows="3" [placeholder]="f.placeholder || ''"></textarea>
+            <input class="form-control" *ngSwitchDefault [type]="f.input_type || 'text'" [formControlName]="f.__cn" [placeholder]="f.placeholder || ''" />
+          </ng-container>
+        </div>
+      </ng-container>
+    </div>
+
     <!-- Research -->
-    <div class="row mt-3" *ngIf="isResearch">
+    <div class="row mt-3" *ngIf="!isDynamicCategory && isResearch">
       <div class="col-md-6">
         <label>Title of Paper</label>
         <input type="text" class="form-control" formControlName="originalName" placeholder="Enter title of paper">

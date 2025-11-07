@@ -192,3 +192,20 @@
   box-shadow: 0 4px 12px rgba(0,0,0,0.25);
   border-radius: 4px;
 }
+
+/* Floating scroll buttons */
+.vp-scroll-fab {
+  position: fixed;
+  right: 16px;
+  z-index: 1030;
+  background-color: #ffffff !important;
+  border: 1px solid #aaaaaa !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2) !important;
+}
+
+.vp-scroll-fab i {
+  color: #333333 !important;
+}
+
+.vp-scroll-up { top: 240px; }
+.vp-scroll-down { top: 280px; }

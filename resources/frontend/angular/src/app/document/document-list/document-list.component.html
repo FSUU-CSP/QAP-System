@@ -27,16 +27,16 @@
       <!-- Enhanced Search Section -->
       <div class="search-section">
         <div class="row">
-          <div class="col-md-3">
+          <div class="col-12 col-sm-6 col-lg-3">
             <label class="form-label">{{'SEARCH_DOCUMENT_BY_NAME_OR_DESCRIPTION' | translate}}</label>
             <input class="form-control" placeholder="{{'SEARCH_DOCUMENT_BY_NAME_OR_DESCRIPTION' | translate}}"
               type="text" #input>
           </div>
-          <div class="col-md-3">
+          <div class="col-12 col-sm-6 col-lg-3">
             <label class="form-label">{{'SEARCH_DOCUMENT_BY_META_TAGS' | translate}}</label>
             <input class="form-control" placeholder="{{'SEARCH_DOCUMENT_BY_META_TAGS' | translate}}" #metatag>
           </div>
-          <div class="col-md-2">
+          <div class="col-12 col-sm-6 col-lg-3">
             <label class="form-label">{{'SELECT_CATEGORY' | translate}}</label>
             <ng-select #categorySelect placeholder="{{'SELECT_CATEGORY' | translate}}" (change)="onCategoryChange($event)">
               <ng-option *ngFor="let category of allCategories" [value]="category.id">
@@ -53,20 +53,20 @@
               </ng-option>
             </ng-select>
           </div>
-          <div class="col-md-3">
+          <div class="col-12 col-sm-6 col-lg-3">
             <label class="form-label">Search by Department</label>
             <ng-select #departmentSelect [clearable]="true" placeholder="Select Department" (change)="onDepartmentFilterChange($event)" [(ngModel)]="selectedDepartmentIdForFilter">
               <ng-option *ngFor="let department of departments" [value]="department.id">{{department.name}}</ng-option>
             </ng-select>
           </div>
-          <div class="col-md-2">
+          <div class="col-12 col-sm-6 col-lg-2">
             <label class="form-label">{{'STORAGE' | translate}}</label>
             <ng-select (change)="onStorageChange($event)" placeholder="{{'STORAGE' | translate}}">
               <ng-option [value]="'local'">{{'LOCAL' | translate}}</ng-option>
               <ng-option [value]="'s3'">{{'S3' | translate}}</ng-option>
             </ng-select>
           </div>
-          <div class="col-md-2">
+          <div class="col-12 col-sm-6 col-lg-2">
             <label class="form-label">{{'CREATED_DATE' | translate}}</label>
             <input [max]="max" class="form-control" placeholder="{{'CREATED_DATE' | translate}}"
               [formControl]="createdDate" [owlDateTimeTrigger]="date1" [owlDateTime]="date1">
@@ -77,7 +77,7 @@
 
       <!-- Enhanced Action Buttons -->
       <div class="action-buttons" *ngIf="selection.hasValue()">
-        <button mat-raised-button color="accent" style="margin-right: 12px;" (click)="onViewSelectedDocument()">
+        <button mat-raised-button color="accent" style="margin-right: 12px;" *hasClaim="'ALL_DOCUMENTS_PREVIEW_DOCUMENT'" (click)="onViewSelectedDocument()">
           <mat-icon>visibility</mat-icon>
           Preview
         </button>
@@ -85,6 +85,16 @@
           (click)="onSharedSelectDocument()">
           <mat-icon>share</mat-icon>
           {{'SHARE' | translate}}
+        </button>
+        <button mat-raised-button color="warn" class="ms-2" *hasClaim="'ALL_DOCUMENTS_ARCHIVE_DOCUMENT'"
+          (click)="bulkArchiveSelected()" [disabled]="isBulkProcessing">
+          <mat-icon>archive</mat-icon>
+          Archive
+        </button>
+        <button mat-raised-button color="warn" class="ms-2" *hasClaim="'ALL_DOCUMENTS_DELETE_DOCUMENT'"
+          (click)="bulkDeleteSelected()" [disabled]="isBulkProcessing">
+          <mat-icon>delete</mat-icon>
+          Delete
         </button>
       </div>
 

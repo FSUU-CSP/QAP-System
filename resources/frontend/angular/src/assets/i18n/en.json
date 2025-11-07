@@ -428,5 +428,10 @@
   "ADD_DEPARTMENT": "Add Department",
   "EDIT_DEPARTMENT": "Edit Department",
   "BACK_TO_REGISTRATION": "Back to Registration",
-  "SENDING_VERIFICATION": "Sending Verification..."
+  "SENDING_VERIFICATION": "Sending Verification...",
+  "ARCHIVE_SUBMISSION_DOCUMENT": "Archive Submission Document",
+  "VIEW_ALL_SUBMITTED_DOCUMENTS": "View all submitted documents",
+  "ALL_SUBMITTED_DOCUMENTS": "All Submitted Documents",
+  "SELECT_DEPARTMENTS": "Select Departments",
+  "PREVIEW_DOCUMENT": "Preview Document"
 }

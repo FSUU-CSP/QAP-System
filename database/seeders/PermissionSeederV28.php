@@ -24,6 +24,7 @@ class PermissionSeederV28 extends Seeder
             'DOCUMENT_SUBMISSIONS_VIEW',
             'DOCUMENT_SUBMISSIONS_COMMENT',
             'DOCUMENT_SUBMISSIONS_DOWNLOAD',
+            'DOCUMENT_SUBMISSIONS_ARCHIVE',
 
         ];
 

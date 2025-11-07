@@ -161,12 +161,17 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::get('/category/dropdown', [CategoryController::class, 'GetAllCategoriesForDropDown']);
+    // Public read for category dynamic fields (used by upload modal, previews, etc.)
+    Route::get('/category/{id}/fields', [\App\Http\Controllers\CategoryFieldController::class, 'getFields']);
     Route::middleware('hasToken:DOCUMENT_CATEGORY_MANAGE_DOCUMENT_CATEGORY')->group(function () {
         Route::get('category', [CategoryController::class, 'index']);
         Route::post('/category', [CategoryController::class, 'create']);
         Route::put('/category/{id}', [CategoryController::class, 'update']);
         Route::delete('/category/{id}', [CategoryController::class, 'destroy']);
         Route::get('/category/{id}/subcategories', [CategoryController::class, 'subcategories']);
+        // Dynamic category fields (admin/manage only)
+        Route::get('/category/{id}/own-fields', [\App\Http\Controllers\CategoryFieldController::class, 'getOwnFields']);
+        Route::put('/category/{id}/fields', [\App\Http\Controllers\CategoryFieldController::class, 'saveFields']);
     });
 
     // Folder routes - Removed (not used in this system)

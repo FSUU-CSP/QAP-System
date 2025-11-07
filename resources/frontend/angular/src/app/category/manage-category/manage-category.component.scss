@@ -1,0 +1,62 @@
+.manage-category {
+  .section-title {
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: .06em;
+    color: #676a6c;
+    margin: 8px 0 12px;
+    text-transform: uppercase;
+  }
+
+  .field-builder {
+    .field-card {
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fff;
+      width: 100%;
+      position: relative;
+    }
+    .form-check-input { margin-top: 0; vertical-align: middle; }
+    .form-check-label { margin-bottom: 0; }
+    .remove-btn { display: flex; align-items: center; }
+    .remove-btn-abs { position: absolute; top: 8px; right: 8px; }
+    .field-inline { align-items: center; flex-wrap: nowrap; }
+    .type-wrap { min-width: 160px; }
+    .req-wrap { min-width: 120px; }
+    .remove-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px; // match form-control height
+      margin-left: 6px;
+      text-decoration: none !important;
+    }
+    .remove-btn i { line-height: 1; }
+    .divider { border-top: 1px solid #eee; margin: 10px 0; }
+    .small-label { font-size: 12px; font-weight: 600; color: #868686; text-transform: uppercase; }
+    .required-strong { font-weight: 600; }
+    .add-field-wrapper {
+      margin-top: 8px;
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-start;
+  width: 50%;
+  .btn-dark {
+    background-color: #111;
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 18px;
+  }
+  .btn-light {
+    background: #f5f5f5;
+    border-radius: 8px;
+    padding: 8px 18px;
+  }
+}
+

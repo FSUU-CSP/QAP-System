@@ -54,6 +54,14 @@
                     </ng-option>
                   </ng-select>
                 </div>
+                <div class="col-md-4">
+                  <ng-select [multiple]="true" placeholder="{{'SELECT_DEPARTMENTS' | translate}}"
+                    formControlName="selectedDepartments">
+                    <ng-option *ngFor="let d of departments" [value]="d">
+                      {{d.name}}
+                    </ng-option>
+                  </ng-select>
+                </div>
               </div>
               <div class="row" *ngIf="reminderForm.get('isRepeated').value">
                 <div class="col-md-6">

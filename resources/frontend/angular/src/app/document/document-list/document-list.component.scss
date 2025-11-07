@@ -38,9 +38,12 @@
     
     // Hover tooltip for full text display - using Angular Material tooltips
     .ng-select {
+      width: 100%;
+      .ng-select-container { width: 100%; }
       .ng-dropdown-panel {
-        max-width: 300px !important;
-        width: 300px !important;
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
       }
       
       .ng-dropdown-panel-items {
@@ -182,13 +185,22 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 992px) {
   .document-list-container {
     .search-section .row > div { margin-bottom: 15px; }
     .table-container {
       overflow-x: auto;
       .mat-table { min-width: 800px; }
     }
+  }
+}
+
+@media (max-width: 576px) {
+  .document-list-container {
+    .search-section {
+      padding: 12px;
+    }
+    .search-section .row > div { margin-bottom: 12px; }
   }
 }
 

@@ -4,6 +4,7 @@ import { DocumentPermissionListComponent } from './document-permission-list/docu
 import { DocumentPermissionRoutingModule } from './document-permission-routing.module';
 import { ManageUserPermissionComponent } from './manage-user-permission/manage-user-permission.component';
 import { ManageRolePermissionComponent } from './manage-role-permission/manage-role-permission.component';
+import { ManageDepartmentPermissionComponent } from './manage-department-permission/manage-department-permission.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DocumentPermissionMultipleComponent } from './document-permission-multiple/document-permission-multiple.component';
 import { TranslateModule } from '@ngx-translate/core';
@@ -29,6 +30,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
     DocumentPermissionListComponent,
     ManageUserPermissionComponent,
     ManageRolePermissionComponent,
+    ManageDepartmentPermissionComponent,
     DocumentPermissionMultipleComponent,
   ],
   imports: [

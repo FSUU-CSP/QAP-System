@@ -3,6 +3,23 @@
     <div class="block-header">
       <div class="breadcrumb-main">
         <div class="row header-row">
+          <div class="col-12 d-flex justify-content-between align-items-center mb-2">
+            <div class="back-btn-container">
+              <button class="btn btn-outline-secondary btn-sm" (click)="onBack()">
+                <i class="fas fa-arrow-left"></i>
+                Back
+              </button>
+            </div>
+            <div class="export-btn-container">
+              <button class="btn btn-outline-secondary btn-sm" (click)="exportDocuments()" [disabled]="isExporting">
+                <i *ngIf="!isExporting" class="fas fa-file-word"></i>
+                <span *ngIf="isExporting" class="me-2">
+                  <mat-spinner diameter="16" strokeWidth="2"></mat-spinner>
+                </span>
+                Export Documents
+              </button>
+            </div>
+          </div>
           <div class="col-12">
             <div class="breadcrumb-title text-center">
               <div class="fsuu-header-line">Father Saturnino Urios University</div>
@@ -18,15 +35,6 @@
               </div>
               <div class="fsuu-header-line year-line">{{ staticYearRange }}</div>
             </div>
-          </div>
-          <div class="export-btn-container">
-            <button class="btn btn-outline-secondary btn-sm" (click)="exportDocuments()" [disabled]="isExporting">
-              <i *ngIf="!isExporting" class="fas fa-file-word"></i>
-              <span *ngIf="isExporting" class="me-2">
-                <mat-spinner diameter="16" strokeWidth="2"></mat-spinner>
-              </span>
-              Export Documents
-            </button>
           </div>
         </div>
 
@@ -46,31 +54,22 @@
         [allowedCreatorUserIds]="allowedCreatorUserIds">
       </app-document-metadata-modal>
 
-      <!-- Render separate table containers in order: Creative Efforts, Seminars, TOR -->
+      <!-- Render separate table containers per category -->
       <ng-container *ngIf="isBulkMode">
-        <app-document-metadata-modal
-          *ngIf="bulkCreativeViews?.length"
-          [documents]="bulkCreativeViews"
-          [isBulkMode]="true"
-          [hideHeader]="true"
-          [allowedCreatorUserIds]="allowedCreatorUserIds">
-        </app-document-metadata-modal>
+        <!-- Dynamic categories (each categoryId becomes its own table) -->
+        <ng-container *ngFor="let g of dynamicCategoryGroupViews">
+          <div class="category-heading" *ngIf="g?.length">
+            {{ (g[0]?.categoryName || 'CATEGORY') | uppercase }}
+          </div>
+          <app-document-metadata-modal
+            [documents]="g"
+            [isBulkMode]="true"
+            [hideHeader]="true"
+            [allowedCreatorUserIds]="allowedCreatorUserIds">
+          </app-document-metadata-modal>
+        </ng-container>
 
-        <app-document-metadata-modal
-          *ngIf="bulkSeminarViews?.length"
-          [documents]="bulkSeminarViews"
-          [isBulkMode]="true"
-          [hideHeader]="true"
-          [allowedCreatorUserIds]="allowedCreatorUserIds">
-        </app-document-metadata-modal>
-
-        <app-document-metadata-modal
-          *ngIf="bulkTorViews?.length"
-          [documents]="bulkTorViews"
-          [isBulkMode]="true"
-          [hideHeader]="true"
-          [allowedCreatorUserIds]="allowedCreatorUserIds">
-        </app-document-metadata-modal>
+        <!-- Static (legacy) category sections removed: everything renders via dynamic groups above -->
       </ng-container>
     </div>
   </div>

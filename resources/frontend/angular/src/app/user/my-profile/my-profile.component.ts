@@ -25,6 +25,7 @@ import { forkJoin, of, firstValueFrom } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { DocumentVersion } from '@core/domain-classes/documentVersion';
 import { CommonService } from '@core/services/common.service';
+import { VersionPickerComponent, VersionPickerItem } from '../version-picker/version-picker.component';
 import { DocumentInfo } from '@core/domain-classes/document-info';
 
 // Import export libraries
@@ -103,9 +104,10 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     venue?: string;
   }> = [];
 
-  private scholarshipDocMetaById: { [id: string]: { originalName: string; hostOrganizer?: string; eventDates?: string; venue?: string } } = {};
+  private scholarshipDocMetaById: { [id: string]: { originalName: string; hostOrganizer?: string; eventDates?: string; venue?: string; extra?: any; categoryId?: string } } = {};
   private processedScholarshipDocIds: Set<string> = new Set<string>();
   selectedScholarshipDocId: string | null = null;
+  private idToLabel: { [id: string]: string } = {};
 
   constructor(
     private router: Router,
@@ -485,6 +487,10 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                   resConferenceOrganizer: (v as any).resConferenceOrganizer || '',
                   resVenueDate: (v as any).resVenueDate || '',
                 });
+                // Parse dynamic extraData if present
+                let extraObj: any = {};
+                try { extraObj = (v as any).extraData ? (typeof (v as any).extraData === 'string' ? JSON.parse((v as any).extraData) : (v as any).extraData) : {}; } catch { extraObj = {}; }
+
                 this.scholarshipDocMetaById[v.id] = {
                   originalName: v.originalName || v.url || 'File',
                   hostOrganizer: v.hostOrganizer || '',
@@ -512,6 +518,8 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
                   ciOffInclusiveDates: (v as any).ciOffInclusiveDates || '',
                   resConferenceOrganizer: (v as any).resConferenceOrganizer || '',
                   resVenueDate: (v as any).resVenueDate || '',
+                  extra: extraObj,
+                  categoryId: (doc as any)?.categoryId || undefined,
                   id: v.id,
                 } as any;
               });
@@ -573,6 +581,9 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
             // Also populate Academic and Creative dropdowns
             this.academicDocDisplayOptions = display;
             this.creativeDocDisplayOptions = display;
+            // Build quick lookup for chips
+            display.filter(d => !d.isHeader && d.id)
+              .forEach(d => { if (d.id) this.idToLabel[d.id] = d.label || d.id; });
             this.isLoadingScholarshipOptions = false;
             this.isLoadingAcademicOptions = false;
             this.isLoadingCreativeOptions = false;
@@ -613,12 +624,14 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       );
     });
 
+    // Prefer dynamic extraData when available
+    const [host, dates, venue] = this.getExtraValues(meta, ['host|organizer', 'date|inclusive', 'venue|place']);
     const values = {
       title: meta.originalName || '',
-      activity_event: meta.hostOrganizer || '',
-      sponsor: meta.eventDates || '',
-      venue_date: meta.venue || '',
-    };
+      activity_event: host || meta.hostOrganizer || '',
+      sponsor: dates || meta.eventDates || '',
+      venue_date: venue || meta.venue || '',
+    } as any;
 
     if (emptyRowIndex >= 0) {
       (this.seminarsTrainingArray.at(emptyRowIndex) as UntypedFormGroup).patchValue({
@@ -654,13 +667,16 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     const meta: any = this.scholarshipDocMetaById[id];
     if (!meta) return;
     // Fill ONLY undergraduate section and set its linkedVersionId
+    const [degree, major, school, year, awards, so] = this.getExtraValues(meta,
+      ['degree|course|program|title', 'major|minor|special', 'school|university|college', 'year|graduated|grad', 'award|honor', 'special|order|so']
+    );
     this.extendedUserForm.patchValue({
-      undergraduate_degree: meta.torDegree || meta.originalName || '',
-      undergraduate_major_minor: meta.torMinorMajor || '',
-      undergraduate_school: meta.torSchoolAttended || '',
-      undergraduate_year_graduated: meta.torYearGraduated || '',
-      undergraduate_awards: meta.torAwardsReceived || '',
-      undergraduate_special_order: meta.torSpecialOrderNumber || '',
+      undergraduate_degree: degree || meta.torDegree || meta.originalName || '',
+      undergraduate_major_minor: major || meta.torMinorMajor || '',
+      undergraduate_school: school || meta.torSchoolAttended || '',
+      undergraduate_year_graduated: year || meta.torYearGraduated || '',
+      undergraduate_awards: awards || meta.torAwardsReceived || '',
+      undergraduate_special_order: so || meta.torSpecialOrderNumber || '',
       undergraduate_linkedVersionId: this.findVersionIdByMeta(meta),
     });
     this.processedUndergradDocIds.add(id);
@@ -674,13 +690,16 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     const meta: any = this.scholarshipDocMetaById[id];
     if (!meta) return;
     // Fill ONLY graduate section and set its linkedVersionId
+    const [degree, major, school, year, awards, so] = this.getExtraValues(meta,
+      ['degree|course|program|title', 'major|minor|special', 'school|university|college', 'year|graduated|grad', 'award|honor', 'special|order|so']
+    );
     this.extendedUserForm.patchValue({
-      graduate_degree: meta.torDegree || meta.originalName || '',
-      graduate_major_minor: meta.torMinorMajor || '',
-      graduate_school: meta.torSchoolAttended || '',
-      graduate_year_graduated: meta.torYearGraduated || '',
-      graduate_awards: meta.torAwardsReceived || '',
-      graduate_special_order: meta.torSpecialOrderNumber || '',
+      graduate_degree: degree || meta.torDegree || meta.originalName || '',
+      graduate_major_minor: major || meta.torMinorMajor || '',
+      graduate_school: school || meta.torSchoolAttended || '',
+      graduate_year_graduated: year || meta.torYearGraduated || '',
+      graduate_awards: awards || meta.torAwardsReceived || '',
+      graduate_special_order: so || meta.torSpecialOrderNumber || '',
       graduate_linkedVersionId: this.findVersionIdByMeta(meta),
     });
     this.processedGraduateDocIds.add(id);
@@ -694,16 +713,77 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     const meta: any = this.scholarshipDocMetaById[id];
     if (!meta) return;
     // Fill ONLY post-graduate section and set its linkedVersionId
+    const [degree, major, school, year, awards, so] = this.getExtraValues(meta,
+      ['degree|course|program|title', 'major|minor|special', 'school|university|college', 'year|graduated|grad', 'award|honor', 'special|order|so']
+    );
     this.extendedUserForm.patchValue({
-      post_graduate_degree: meta.torDegree || meta.originalName || '',
-      post_graduate_major_minor: meta.torMinorMajor || '',
-      post_graduate_school: meta.torSchoolAttended || '',
-      post_graduate_year_graduated: meta.torYearGraduated || '',
-      post_graduate_awards: meta.torAwardsReceived || '',
-      post_graduate_special_order: meta.torSpecialOrderNumber || '',
+      post_graduate_degree: degree || meta.torDegree || meta.originalName || '',
+      post_graduate_major_minor: major || meta.torMinorMajor || '',
+      post_graduate_school: school || meta.torSchoolAttended || '',
+      post_graduate_year_graduated: year || meta.torYearGraduated || '',
+      post_graduate_awards: awards || meta.torAwardsReceived || '',
+      post_graduate_special_order: so || meta.torSpecialOrderNumber || '',
       post_graduate_linkedVersionId: this.findVersionIdByMeta(meta),
     });
     this.processedPostGradDocIds.add(id);
+  }
+
+  // Modal picker integration
+  async openVersionPicker(controlName: string, source: 'academic' | 'scholarship' | 'creative') {
+    const base = source === 'academic' ? this.academicDocDisplayOptions
+                : source === 'creative' ? this.creativeDocDisplayOptions
+                : this.scholarshipDocDisplayOptions;
+    const items: VersionPickerItem[] = (base || [])
+      .filter((it: any) => !it.isHeader)
+      .map((it: any) => ({ id: it.id, label: it.label, categoryName: it.categoryName, modifiedDate: it.modifiedDate }));
+
+    const pre = this.extendedUserForm.get(controlName)?.value || [];
+    const ref = this.dialog.open(VersionPickerComponent, {
+      width: '900px',
+      maxHeight: '80vh',
+      data: { title: 'Select uploaded document versions to link', items, preselected: pre, multi: true }
+    });
+    const selected: string[] = await ref.afterClosed().toPromise();
+    if (Array.isArray(selected)) {
+      this.extendedUserForm.get(controlName)?.setValue(selected);
+      // trigger existing logic for first-selected mapping per section
+      switch (controlName) {
+        case 'selectedUndergradDocs': this.onUndergradDocChange(null); break;
+        case 'selectedGraduateDocs': this.onGraduateDocChange(null); break;
+        case 'selectedPostGradDocs': this.onPostGradDocChange(null); break;
+        case 'selectedScholarshipDocs': this.onScholarshipDocChange(null); break;
+        case 'selectedTeachingFsuuDocs': this.onTeachingFsuuDocChange(null); break;
+        case 'selectedTeachingOutsideDocs': this.onTeachingOutsideDocChange(null); break;
+        case 'selectedProfessionalOtherDocs': this.onProfessionalOtherDocChange(null); break;
+        case 'selectedExamDocs': this.onExamDocChange(null); break;
+        case 'selectedShortCourseDocs': this.onShortCourseDocChange(null); break;
+        case 'selectedHonorsDocs': this.onHonorsDocChange(null); break;
+        case 'selectedMembershipDocs': this.onMembershipDocChange(null); break;
+        case 'selectedCreativeDocs': this.onCreativeDocChange(null); break;
+        case 'selectedPaperDocs': this.onPaperDocChange(null); break;
+        case 'selectedPublicationDocs': this.onPublicationDocChange(null); break;
+        case 'selectedCommunityOnDocs': this.onCommunityOnDocChange(null); break;
+        case 'selectedCommunityOffDocs': this.onCommunityOffDocChange(null); break;
+        default: break;
+      }
+    }
+  }
+
+  getVersionLabel(id: string): string {
+    return this.idToLabel[id] || id;
+  }
+
+  // Scroll helpers
+  scrollToTop(): void {
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { window.scrollTo(0, 0); }
+  }
+  scrollToBottom(): void {
+    try {
+      const h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      window.scrollTo({ top: h, behavior: 'smooth' });
+    } catch {
+      window.scrollTo(0, document.body.scrollHeight || 0);
+    }
   }
 
   isLoadingCreativeOptions = false;
@@ -745,11 +825,13 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         (g.get('venue')?.value || '').trim() === ''
       );
     });
+    // Try dynamic mapping from extra fields first
+    const [designation, dates, venue] = this.getExtraValues(meta, ['designation|role', 'date|inclusive', 'venue']);
     const values = {
       title_topic_activity: meta.creTitle || meta.originalName || '',
-      designation_role: meta.creDesignation || '',
-      inclusive_dates: meta.creInclusiveDates || meta.eventDates || '',
-      venue: meta.creVenue || meta.venue || '',
+      designation_role: designation || meta.creDesignation || '',
+      inclusive_dates: dates || meta.creInclusiveDates || meta.eventDates || '',
+      venue: venue || meta.creVenue || meta.venue || '',
       linkedVersionId: this.findVersionIdByMeta(meta),
     } as any;
     if (emptyRowIndex >= 0) {
@@ -762,6 +844,28 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
   private findVersionIdByMeta(meta: { originalName: string; hostOrganizer?: string; eventDates?: string; venue?: string }): string {
     const match = Object.entries(this.scholarshipDocMetaById).find(([_id, m]) => m.originalName === meta.originalName);
     return match ? match[0] : '';
+  }
+
+  // Map dynamic extraData entries into desired fields by fuzzy token matching
+  private getExtraValues(meta: any, desiredTokens: string[]): string[] {
+    const result: string[] = [];
+    const extra = (meta && meta.extra) ? meta.extra : {};
+    const norm = (s: string) => (s || '').toString().toLowerCase().replace(/[^a-z0-9]/g, '');
+    const entries = Object.entries(extra).map(([k, v]) => ({ key: norm(k), rawKey: k, value: (v as any) ?? '' }));
+    const used: boolean[] = entries.map(() => false);
+
+    desiredTokens.forEach((tokStr) => {
+      const tokens = tokStr.split('|').map(t => norm(t));
+      let got = '';
+      for (let i = 0; i < entries.length; i++) {
+        if (used[i]) continue;
+        const k = entries[i].key;
+        const hit = tokens.some(t => k.includes(t));
+        if (hit) { got = String(entries[i].value || ''); used[i] = true; break; }
+      }
+      result.push(got);
+    });
+    return result;
   }
 
   // New dropdown handlers to auto-add and populate rows
@@ -777,11 +881,12 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     selected.filter(id => !!id && !processedSet.has(id)).forEach(id => {
       const meta: any = this.scholarshipDocMetaById[id];
       if (!meta) return;
+      const [institution, dates, years] = this.getExtraValues(meta, ['institution|agency|organization', 'date|inclusive', 'year']);
       const values = {
         rank_position: meta.originalName || '',
-        institution: (meta.peInstitution || meta.hostOrganizer || ''),
-        dates: (meta.peDates || meta.eventDates || ''),
-        years: (meta.peYears || ''),
+        institution: institution || meta.peInstitution || meta.hostOrganizer || '',
+        dates: dates || meta.peDates || meta.eventDates || '',
+        years: years || meta.peYears || '',
         linkedVersionId: this.findVersionIdByMeta(meta),
       } as any;
       const arr = this.extendedUserForm.get(target) as UntypedFormArray;
@@ -824,11 +929,12 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       const meta: any = this.scholarshipDocMetaById[id];
       if (!meta) return;
       const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('course_title')?.value || c.get('institution')?.value || c.get('date_finished')?.value || c.get('venue_platform')?.value));
+      const [institution, dateFinished, venuePlat] = this.getExtraValues(meta, ['institution|host|organizer', 'date|inclusive|finished', 'venue|platform']);
       const values = {
         course_title: meta.originalName || '',
-        institution: (meta.hostOrganizer || meta.peInstitution || ''),
-        date_finished: (meta.eventDates || meta.peDates || ''),
-        venue_platform: (meta.venue || meta.resVenueDate || ''),
+        institution: institution || meta.hostOrganizer || meta.peInstitution || '',
+        date_finished: dateFinished || meta.eventDates || meta.peDates || '',
+        venue_platform: venuePlat || meta.venue || meta.resVenueDate || '',
         linkedVersionId: id,
       } as any;
       if (emptyIdx >= 0) {
@@ -853,11 +959,12 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     if (!meta) return;
     const arr = this.honorsAwardsArray;
     const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('title')?.value || c.get('activity_event')?.value || c.get('sponsor')?.value || c.get('venue_date')?.value));
+    const [activity, sponsor, venueDate] = this.getExtraValues(meta, ['activity|event|host|organizer', 'sponsor|date', 'venue|date']);
     const values = {
       title: meta.originalName || '',
-      activity_event: meta.hostOrganizer || meta.resConferenceOrganizer || '',
-      sponsor: meta.eventDates || '',
-      venue_date: meta.venue || meta.resVenueDate || '',
+      activity_event: activity || meta.hostOrganizer || meta.resConferenceOrganizer || '',
+      sponsor: sponsor || meta.eventDates || '',
+      venue_date: venueDate || meta.venue || meta.resVenueDate || '',
       linkedVersionId: id,
     } as any;
     if (emptyIdx >= 0) {
@@ -875,7 +982,8 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     selected.filter(id => !!id && !this.processedMembershipDocIds.has(id)).forEach(id => {
       const meta: any = this.scholarshipDocMetaById[id]; if (!meta) return;
       const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('organization')?.value || c.get('designation')?.value || c.get('inclusive_dates')?.value));
-      const values = { organization: meta.originalName || '', designation: meta.creDesignation || '', inclusive_dates: (meta.creInclusiveDates || meta.peDates || meta.eventDates || ''), linkedVersionId: id } as any;
+      const [organization, designation, dates] = this.getExtraValues(meta, ['organization|agency|institution|company', 'designation|role|position', 'date|inclusive']);
+      const values = { organization: organization || meta.originalName || '', designation: designation || meta.creDesignation || '', inclusive_dates: dates || (meta.creInclusiveDates || meta.peDates || meta.eventDates || ''), linkedVersionId: id } as any;
       if (emptyIdx >= 0) {
         const g = (arr.at(emptyIdx) as UntypedFormGroup);
         g.patchValue(values);
@@ -893,7 +1001,8 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     selected.filter(id => !!id && !this.processedPaperDocIds.has(id)).forEach(id => {
       const meta: any = this.scholarshipDocMetaById[id]; if (!meta) return;
       const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('title_of_paper')?.value || c.get('conference_organizer')?.value || c.get('venue_date')?.value));
-      const values = { title_of_paper: meta.originalName || '', conference_organizer: meta.resConferenceOrganizer || meta.hostOrganizer || '', venue_date: meta.resVenueDate || meta.venue || '', linkedVersionId: id } as any;
+      const [organizer, venueDate] = this.getExtraValues(meta, ['conference|organizer|host', 'venue|date']);
+      const values = { title_of_paper: meta.originalName || '', conference_organizer: organizer || meta.resConferenceOrganizer || meta.hostOrganizer || '', venue_date: venueDate || meta.resVenueDate || meta.venue || '', linkedVersionId: id } as any;
       if (emptyIdx >= 0) {
         const g = (arr.at(emptyIdx) as UntypedFormGroup);
         g.patchValue(values);
@@ -911,7 +1020,8 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     selected.filter(id => !!id && !this.processedPublicationDocIds.has(id)).forEach(id => {
       const meta: any = this.scholarshipDocMetaById[id]; if (!meta) return;
       const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('title')?.value));
-      const values = { authors: meta.originalName || '', title: '', publication: '', year_published: '', linkedVersionId: id } as any;
+      const [authors, pub, year] = this.getExtraValues(meta, ['author|authors|writer', 'publication|journal|publisher', 'year|published']);
+      const values = { authors: authors || meta.originalName || '', title: '', publication: pub || '', year_published: year || '', linkedVersionId: id } as any;
       if (emptyIdx >= 0) {
         const g = (arr.at(emptyIdx) as UntypedFormGroup);
         g.patchValue(values);

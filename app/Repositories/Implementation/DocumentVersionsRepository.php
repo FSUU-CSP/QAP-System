@@ -67,6 +67,14 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
                    ($userRole->role->name === 'Super Admin' || $userRole->role->name === 'Admin');
         });
 
+        // Check if user has permission to view all submissions across all departments
+        $canViewAllSubmissions = \App\Models\RoleClaims::whereIn('roleId', $userRoles->pluck('roleId'))
+            ->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')
+            ->exists();
+
+        // Get the current user's department
+        $userDepartmentId = \App\Models\Users::where('id', $userId)->value('departmentId');
+
         // Build query for document versions
         $query = DocumentVersions::select([
                 'documentVersions.id',
@@ -106,7 +114,10 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
                 'documentVersions.creDesignation',
                 'documentVersions.creInclusiveDates',
                 'documentVersions.creVenue',
+                // Dynamic JSON payload for category-specific fields
+                'documentVersions.extraData',
                 DB::raw("CONCAT(users.firstName,' ', users.lastName) as createdByUser"),
+                'users.departmentId as createdByDepartmentId',
                 // Per-version unread count with safe parameter binding
             ])
             ->selectRaw("(
@@ -119,9 +130,19 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
             ->leftJoin('users', 'documentVersions.createdBy', '=', 'users.id')
             ->where('documentVersions.documentId', $id);
 
-        // If user is not admin, only show their own versions
-        if (!$isAdmin) {
+        // Apply department-based filtering
+        if ($canViewAllSubmissions) {
+            // Users with VIEW_ALL permission: see all versions from all departments (Super Admin)
+            // No filter needed
+        } elseif (!$isAdmin) {
+            // Non-admins: only see their own versions
             $query->where('documentVersions.createdBy', $userId);
+        } elseif ($userDepartmentId) {
+            // Admins with a department: only see versions from their department
+            $query->where('users.departmentId', $userDepartmentId);
+        } else {
+            // Admins without department and without VIEW_ALL permission: see nothing (security)
+            $query->whereRaw('1 = 0');
         }
 
         $documentsVersions = $query->orderBy('documentVersions.modifiedDate', 'desc')->get();
@@ -129,8 +150,19 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
         $data = $model->modifiedDate->format("Y-m-d H:i:s e");
 
         // Only include current version if user has permission to see it
-        // (either they created it or they're an admin)
-        $includeCurrentVersion = $isAdmin || $model->createdBy === $userId;
+        $includeCurrentVersion = false;
+        if ($canViewAllSubmissions) {
+            // Users with VIEW_ALL permission: can see all versions including current
+            $includeCurrentVersion = true;
+        } elseif (!$isAdmin) {
+            // Non-admins: only if they created it
+            $includeCurrentVersion = $model->createdBy === $userId;
+        } elseif ($userDepartmentId) {
+            // Admins with department: only if creator is from the same department
+            $originalCreatorDepartmentId = \App\Models\Users::where('id', $model->createdBy)->value('departmentId');
+            $includeCurrentVersion = $originalCreatorDepartmentId === $userDepartmentId;
+        }
+        // Admins without department and without VIEW_ALL permission: see nothing
         
         if ($includeCurrentVersion) {
             $results = $documentsVersions->push([
@@ -341,6 +373,10 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
             if (!is_null($request->input($f))) {
                 $data[$f] = $request->input($f);
             }
+        }
+        // Dynamic extra data (JSON)
+        if (!is_null($request->input('extraData'))) {
+            $data['extraData'] = $request->input('extraData');
         }
         if (count($data) === 0) {
             return false;

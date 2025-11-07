@@ -13,7 +13,7 @@ import { DocumentPermission } from '@core/domain-classes/document-permission';
 import { DocumentRolePermission } from '@core/domain-classes/document-role-permission';
 import { DocumentUserPermission } from '@core/domain-classes/document-user-permission';
 import { Role } from '@core/domain-classes/role';
-import { User } from '@core/domain-classes/user';
+import { User, Department } from '@core/domain-classes/user';
 import { CommonService } from '@core/services/common.service';
 import { TranslationService } from '@core/services/translation.service';
 import { ToastrService } from 'ngx-toastr';
@@ -21,6 +21,8 @@ import { BaseComponent } from 'src/app/base.component';
 import { DocumentPermissionService } from '../document-permission.service';
 import { ManageRolePermissionComponent } from '../manage-role-permission/manage-role-permission.component';
 import { ManageUserPermissionComponent } from '../manage-user-permission/manage-user-permission.component';
+import { ManageDepartmentPermissionComponent } from '../manage-department-permission/manage-department-permission.component';
+import { UserService } from 'src/app/user/user.service';
 
 @Component({
   selector: 'app-document-permission-list',
@@ -35,6 +37,7 @@ export class DocumentPermissionListComponent
   document: DocumentInfo;
   users: User[] = [];
   roles: Role[] = [];
+  departments: Department[] = [];
   documentPermissionsColumns = [
     'action',
     'type',
@@ -54,6 +57,7 @@ export class DocumentPermissionListComponent
     private toastrService: ToastrService,
     private dialog: MatDialog,
     private commonService: CommonService,
+    private userService: UserService,
     @Inject(MAT_DIALOG_DATA) public data: DocumentInfo,
     private dialogRef: MatDialogRef<DocumentPermissionListComponent>,
     private translationService: TranslationService
@@ -67,6 +71,7 @@ export class DocumentPermissionListComponent
       this.getDocumentPrmission();
       this.getUsers();
       this.getRoles();
+      this.getDepartments();
     });
   }
 
@@ -92,6 +97,12 @@ export class DocumentPermissionListComponent
     this.sub$.sink = this.commonService
       .getRolesForDropdown()
       .subscribe((roles: Role[]) => (this.roles = roles));
+  }
+
+  getDepartments() {
+    this.sub$.sink = this.userService
+      .getDepartments()
+      .subscribe((deps: Department[]) => (this.departments = deps || []));
   }
 
 
@@ -137,6 +148,27 @@ export class DocumentPermissionListComponent
       });
   }
 
+  deleteDocumentDepartmentPermission(permission: any) {
+    this.sub$.sink = this.commonDialogService
+      .deleteConformationDialog(
+        this.translationService.getValue('ARE_YOU_SURE_YOU_WANT_TO_DELETE')
+      )
+      .subscribe((isTrue: boolean) => {
+        if (isTrue) {
+          this.sub$.sink = this.documentPermissionService
+            .deleteDocumentDepartmentPermission(permission.id)
+            .subscribe(() => {
+              this.toastrService.success(
+                this.translationService.getValue(
+                  'PERMISSION_DELETED_SUCCESSFULLY'
+                )
+              );
+              this.getDocumentPrmission();
+            });
+        }
+      });
+  }
+
   addDocumentUserPermission(): void {
     const dialogRef = this.dialog.open(ManageUserPermissionComponent, {
       width: '600px',
@@ -162,6 +194,18 @@ export class DocumentPermissionListComponent
     });
   }
 
+  addDocumentDepartmentPermission(): void {
+    const dialogRef = this.dialog.open(ManageDepartmentPermissionComponent, {
+      width: '600px',
+      data: Object.assign({ departments: this.departments, documentId: this.document.id }),
+    });
+    this.sub$.sink = dialogRef.afterClosed().subscribe((result: Screen) => {
+      if (result) {
+        this.getDocumentPrmission();
+      }
+    });
+  }
+
   applyPermissionFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value.trim();
     const userPermissions = this.documentPermissions.filter(
@@ -171,7 +215,9 @@ export class DocumentPermissionListComponent
             d.user.lastName.toLocaleLowerCase().includes(filterValue) ||
             d.user.email.toLocaleLowerCase().includes(filterValue))) ||
         (d.type == 'Role' &&
-          d.role.name.toLocaleLowerCase().includes(filterValue))
+          d.role.name.toLocaleLowerCase().includes(filterValue)) ||
+        (d.type == 'Department' &&
+          d.department?.name.toLocaleLowerCase().includes(filterValue))
     );
     this.permissionsDataSource = new MatTableDataSource(userPermissions);
     this.permissionsDataSource.paginator = this.userPermissionsPaginator;

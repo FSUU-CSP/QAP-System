@@ -37,6 +37,12 @@ export class DocumentUploadNewVersionComponent
   conversionMessage = '';
   willBeConverted = false;
   supportedFormats = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'txt', 'rtf'];
+  // Dynamic category fields
+  isDynamicCategory = false;
+  originalNameLabel: string = 'Name';
+  dynamicFields: Array<{ field_key: string; label: string; input_type?: string; required?: boolean; placeholder?: string; __cn?: string }> = [];
+  dynamicExtras: Array<{ field_key: string; label: string; input_type?: string; required?: boolean; placeholder?: string; __cn?: string }> = [];
+
   constructor(
     private fb: UntypedFormBuilder,
     @Inject(MAT_DIALOG_DATA) public data: DocumentInfo,
@@ -52,6 +58,7 @@ export class DocumentUploadNewVersionComponent
 
   ngOnInit(): void {
     this.createDocumentForm();
+    this.loadDynamicFields();
   }
 
   createDocumentForm() {
@@ -62,6 +69,53 @@ export class DocumentUploadNewVersionComponent
       hostOrganizer: [''],
       eventDates: [''],
       venue: [''],
+    });
+  }
+
+  private slugify(label: string): string {
+    return (label || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  }
+
+  private loadDynamicFields() {
+    // The dialog data is a DocumentInfo; try to resolve category by id first, then by name
+    const categoryId = (this.data as any)?.categoryId || (this.data as any)?.category?.id;
+    const loadById = (id: string) => {
+      if (!id) { return; }
+      this.httpClient.get(`category/${id}/fields`).subscribe((fs: any) => {
+        const defs = (fs || []).map((f: any) => ({
+          field_key: (f.field_key || f.key || this.slugify(f.label)) as string,
+          label: f.label,
+          input_type: f.input_type || 'text',
+          required: !!f.required,
+          placeholder: f.placeholder || ''
+        }));
+        if (defs.length > 0) {
+          this.isDynamicCategory = true;
+          this.originalNameLabel = defs[0]?.label || this.originalNameLabel;
+          this.dynamicFields = defs.map((d, idx) => ({ ...d, __cn: `cf_${(d.field_key || '').toString().trim() || 'i' + idx}` }));
+          this.dynamicFields.forEach((f, idx) => {
+            const controlName = f.__cn as string;
+            this.documentForm.addControl(controlName, this.fb.control(''));
+            if (idx === 0) {
+              this.documentForm.get(controlName)?.valueChanges?.subscribe((v) => {
+                this.documentForm.get('originalName')?.patchValue(v || '', { emitEvent: false });
+              });
+            }
+          });
+          this.dynamicExtras = this.dynamicFields.slice(1);
+        }
+      });
+    };
+
+    if (categoryId) {
+      loadById(categoryId);
+      return;
+    }
+    const name = ((this.data as any)?.categoryName || (this.data as any)?.category?.name || '').toLowerCase();
+    if (!name) { return; }
+    this.httpClient.get(`category/dropdown`).subscribe((cats: any) => {
+      const match = (cats || []).find((c: any) => ((c?.name || '') + '').toLowerCase() === name);
+      if (match?.id) { loadById(match.id); }
     });
   }
 
@@ -144,6 +198,21 @@ export class DocumentUploadNewVersionComponent
             this.toastrService.success(successMessage);
           }
           
+          // After upload, persist dynamic extraData if present
+          let versionId = response?.versionId || response?.id || response?.data?.id;
+          if (versionId && this.isDynamicCategory && this.dynamicFields.length > 0) {
+            const extra: any = {};
+            this.dynamicExtras.forEach((f) => {
+              const cn = f.__cn as string;
+              const val = this.documentForm.get(cn)?.value;
+              const key = (f.field_key || this.slugify(f.label) || cn) as string;
+              if (val != null && val !== '') extra[key] = val;
+            });
+            if (Object.keys(extra).length > 0) {
+              (this as any).httpClient.post(`documentversion/${versionId}/fields`, { extraData: JSON.stringify(extra) }).subscribe({ next: () => {}, error: () => {} });
+            }
+          }
+
           this.dialogRef.close(true);
         },
         (error) => {

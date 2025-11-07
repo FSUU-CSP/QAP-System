@@ -99,7 +99,9 @@ export class CategoryListPresentationComponent extends BaseComponent {
 
   manageCategory(category: Category): void {
     const dialogRef = this.dialog.open(ManageCategoryComponent, {
-      width: '350px',
+      width: '800px',
+      maxWidth: '95vw',
+      maxHeight: '85vh',
       data: Object.assign({}, category),
     });
 

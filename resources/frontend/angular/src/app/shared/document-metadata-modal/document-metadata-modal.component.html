@@ -10,32 +10,22 @@
     <div class="table-container">
       <table class="metadata-table">
         <thead>
-          <tr class="table-header" *ngIf="!isTorCategory && !isCreativeCategory">
-            <th class="file-column">Title of Seminar/Training/Workshop</th>
-            <th class="host-column">Host/Organizer</th>
-            <th class="date-column">Date/s of Training</th>
-            <th class="venue-column">Venue</th>
+          <tr class="table-header">
+            <ng-container *ngIf="(dynamicLabels?.length || 0) > 0; else titleHeader">
+              <ng-container *ngFor="let lbl of dynamicLabels">
+                <th class="host-column">{{lbl}}</th>
+              </ng-container>
+            </ng-container>
           </tr>
-          <tr class="table-header" *ngIf="isTorCategory">
-            <th class="file-column">Degree</th>
-            <th class="tor-major">Major/Minor</th>
-            <th class="tor-school">School Attended</th>
-            <th class="tor-year">Year Graduated</th>
-            <th class="tor-awards">Awards Received</th>
-            <th class="tor-order">Special Order no.</th>
-          </tr>
-          <tr class="table-header" *ngIf="isCreativeCategory">
-            <th class="file-column">Title/Topic/Activity</th>
-            <th class="host-column">Designation/Role</th>
-            <th class="date-column">Inclusive Date/s</th>
-            <th class="venue-column">Venue</th>
-          </tr>
+          <ng-template #titleHeader>
+            <th class="host-column">Title</th>
+          </ng-template>
         </thead>
         <tbody>
           <ng-container *ngFor="let group of groupedDocumentVersions; let groupIndex = index">
             <!-- User Header Row -->
             <tr class="user-header-row">
-              <td [attr.colspan]="isTorCategory ? 6 : 4" class="user-name-cell">
+              <td [attr.colspan]="dynamicColSpan" class="user-name-cell">
                 <strong>{{group.user}}</strong>
               </td>
             </tr>
@@ -43,35 +33,36 @@
             <tr *ngFor="let version of group.documents; let docIndex = index"
                 class="data-row"
                 [class.last-document]="docIndex === group.documents.length - 1">
-              <td class="file-cell">
-                <a href="#"
-                   (click)="onVersionClick(version, $event)"
-                   (mouseenter)="onVersionMouseEnter(version, $event)"
-                   (mousemove)="onVersionMouseMove(version, $event)"
-                   (mouseleave)="onVersionMouseLeave()"
-                   class="file-link">
-                  {{getDisplayName(version)}}
-                </a>
-              </td>
-              <!-- Seminars default -->
-              <ng-container *ngIf="!isTorCategory && !isCreativeCategory">
-                <td class="host-cell">{{version.hostOrganizer || '-'}}</td>
-                <td class="date-cell">{{version.eventDates || '-'}}</td>
-                <td class="venue-cell">{{version.venue || '-'}}</td>
-              </ng-container>
-              <!-- TOR layout -->
-              <ng-container *ngIf="isTorCategory">
-                <td class="host-cell">{{version.torMinorMajor || '-'}}</td>
-                <td class="date-cell">{{version.torSchoolAttended || '-'}}</td>
-                <td class="venue-cell">{{version.torYearGraduated || '-'}}</td>
-                <td class="venue-cell">{{version.torAwardsReceived || '-'}}</td>
-                <td class="venue-cell">{{version.torSpecialOrderNumber || '-'}}</td>
-              </ng-container>
-              <!-- Creative layout -->
-              <ng-container *ngIf="isCreativeCategory">
-                <td class="host-cell">{{version.creDesignation || '-'}}</td>
-                <td class="date-cell">{{version.creInclusiveDates || '-'}}</td>
-                <td class="venue-cell">{{version.creVenue || '-'}}</td>
+              <ng-container>
+                <ng-container *ngIf="(dynamicLabels?.length || 0) > 0; else oneCol">
+                  <ng-container *ngFor="let lbl of dynamicLabels; let i = index">
+                    <td class="host-cell">
+                      <ng-container *ngIf="i === 0; else plainCell">
+                        <a href="#"
+                           (click)="onVersionClick(version, $event)"
+                           (mouseenter)="onVersionMouseEnter(version, $event)"
+                           (mousemove)="onVersionMouseMove(version, $event)"
+                           (mouseleave)="onVersionMouseLeave()"
+                           class="file-link">
+                          {{ getDynamicValue(version, i) }}
+                        </a>
+                      </ng-container>
+                      <ng-template #plainCell>{{ getDynamicValue(version, i) }}</ng-template>
+                    </td>
+                  </ng-container>
+                </ng-container>
+                <ng-template #oneCol>
+                  <td class="host-cell">
+                    <a href="#"
+                       (click)="onVersionClick(version, $event)"
+                       (mouseenter)="onVersionMouseEnter(version, $event)"
+                       (mousemove)="onVersionMouseMove(version, $event)"
+                       (mouseleave)="onVersionMouseLeave()"
+                       class="file-link">
+                      {{ version.originalName }}
+                    </a>
+                  </td>
+                </ng-template>
               </ng-container>
             </tr>
           </ng-container>

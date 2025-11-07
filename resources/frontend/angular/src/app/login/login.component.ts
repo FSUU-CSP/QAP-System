@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, HostListener } from '@angular/core';
 import {
   UntypedFormBuilder,
   UntypedFormGroup,
@@ -35,6 +35,8 @@ export class LoginComponent extends BaseComponent implements OnInit {
   logoImage = '';
   bannerImage = '';
   departments: Department[] = [];
+  isDeptOpen = false;
+  selectedDepartmentName = '';
   
   // Email verification properties
   showVerificationStep = false;
@@ -43,7 +45,7 @@ export class LoginComponent extends BaseComponent implements OnInit {
   verificationEmail = '';
   verificationUserId = '';
   verificationFormGroup: UntypedFormGroup;
-  countdown = 120;
+  countdown = 300;
   countdownInterval: any;
 
   constructor(
@@ -82,6 +84,11 @@ export class LoginComponent extends BaseComponent implements OnInit {
           this.departments = result.filter(dept => dept.isActive);
           console.log('Filtered active departments:', this.departments);
           console.log('Departments array length:', this.departments.length);
+          const currentId = this.registerFormGroup?.get('departmentId')?.value;
+          if (currentId) {
+            const found = this.departments.find(d => d.id === currentId);
+            this.selectedDepartmentName = found?.name || '';
+          }
         } else {
           console.log('API returned error instead of departments:', result);
         }
@@ -196,6 +203,25 @@ export class LoginComponent extends BaseComponent implements OnInit {
 
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
+  }
+
+  // Department dropdown (popover) logic
+  toggleDepartmentDropdown(event: MouseEvent): void {
+    event.stopPropagation();
+    this.isDeptOpen = !this.isDeptOpen;
+  }
+
+  onSelectDepartment(dept: Department): void {
+    this.registerFormGroup.patchValue({ departmentId: dept.id });
+    this.selectedDepartmentName = dept.name;
+    this.isDeptOpen = false;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(_: MouseEvent): void {
+    if (this.isDeptOpen) {
+      this.isDeptOpen = false;
+    }
   }
 
   openTermsModal(): void {
@@ -408,7 +434,7 @@ export class LoginComponent extends BaseComponent implements OnInit {
   }
 
   startCountdown(): void {
-    this.countdown = 120;
+    this.countdown = 300;
     this.countdownInterval = setInterval(() => {
       this.countdown--;
       if (this.countdown <= 0) {

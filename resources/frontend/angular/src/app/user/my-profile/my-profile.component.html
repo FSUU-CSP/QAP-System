@@ -223,26 +223,14 @@
               <h4 class="subsection-title">a. Undergraduate</h4>
               <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                 <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                  <ng-select
-                    [multiple]="true"
-                    [searchable]="true"
-                    [clearable]="true"
-                    [loading]="isLoadingAcademicOptions"
-                    placeholder="Select uploaded document versions to link..."
-                    formControlName="selectedUndergradDocs"
-                    (change)="onUndergradDocChange($event)">
-                    <ng-container *ngFor="let item of academicDocDisplayOptions">
-                      <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                        <div class="d-flex flex-column ms-3">
-                          <span class="fw-semibold">{{ item.label }}</span>
-                          <small class="text-muted">{{ item.categoryName }}</small>
-                        </div>
-                      </ng-option>
-                      <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                        <div class="fw-bold">{{ item.categoryName }}</div>
-                      </ng-option>
-                    </ng-container>
-                  </ng-select>
+                  <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedUndergradDocs','academic')">
+                      Link uploaded versions
+                    </button>
+                    <div class="d-flex flex-wrap">
+                      
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="row">
@@ -282,26 +270,12 @@
               <h4 class="subsection-title">b. Graduate Studies</h4>
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
               <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                <ng-select
-                  [multiple]="true"
-                  [searchable]="true"
-                  [clearable]="true"
-                  [loading]="isLoadingAcademicOptions"
-                  placeholder="Select uploaded document versions to link..."
-                  formControlName="selectedGraduateDocs"
-                  (change)="onGraduateDocChange($event)">
-                  <ng-container *ngFor="let item of academicDocDisplayOptions">
-                    <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                      <div class="d-flex flex-column ms-3">
-                        <span class="fw-semibold">{{ item.label }}</span>
-                        <small class="text-muted">{{ item.categoryName }}</small>
-                      </div>
-                    </ng-option>
-                    <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                      <div class="fw-bold">{{ item.categoryName }}</div>
-                    </ng-option>
-                  </ng-container>
-                </ng-select>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedGraduateDocs','academic')">Link uploaded versions</button>
+                  <div class="d-flex flex-wrap">
+                    
+                  </div>
+                </div>
               </div>
             </div>
               <div class="row">
@@ -341,26 +315,12 @@
               <h4 class="subsection-title">c. Post Graduate Studies</h4>
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
               <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                <ng-select
-                  [multiple]="true"
-                  [searchable]="true"
-                  [clearable]="true"
-                  [loading]="isLoadingAcademicOptions"
-                  placeholder="Select uploaded document versions to link..."
-                  formControlName="selectedPostGradDocs"
-                  (change)="onPostGradDocChange($event)">
-                  <ng-container *ngFor="let item of academicDocDisplayOptions">
-                    <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                      <div class="d-flex flex-column ms-3">
-                        <span class="fw-semibold">{{ item.label }}</span>
-                        <small class="text-muted">{{ item.categoryName }}</small>
-                      </div>
-                    </ng-option>
-                    <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                      <div class="fw-bold">{{ item.categoryName }}</div>
-                    </ng-option>
-                  </ng-container>
-                </ng-select>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedPostGradDocs','academic')">Link uploaded versions</button>
+                  <div class="d-flex flex-wrap">
+                    
+                  </div>
+                </div>
               </div>
             </div>
               <div class="row">
@@ -455,26 +415,12 @@
               <h4 class="subsection-title">1. TEACHING EXPERIENCE (FSUU)</h4>
               <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                 <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                  <ng-select
-                    [multiple]="true"
-                    [searchable]="true"
-                    [clearable]="true"
-                    [loading]="isLoadingScholarshipOptions"
-                    placeholder="Select uploaded document versions to link..."
-                    formControlName="selectedTeachingFsuuDocs"
-                    (change)="onTeachingFsuuDocChange($event)">
-                    <ng-container *ngFor="let item of scholarshipDocDisplayOptions">
-                      <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                        <div class="d-flex flex-column ms-3">
-                          <span class="fw-semibold">{{ item.label }}</span>
-                          <small class="text-muted">{{ item.categoryName }}</small>
-                        </div>
-                      </ng-option>
-                      <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                        <div class="fw-bold">{{ item.categoryName }}</div>
-                      </ng-option>
-                    </ng-container>
-                  </ng-select>
+                  <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedTeachingFsuuDocs','scholarship')">Link uploaded versions</button>
+                    <div class="d-flex flex-wrap">
+                      
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="table-responsive">
@@ -524,26 +470,12 @@
               <h4 class="subsection-title">2. TEACHING EXPERIENCE (OUTSIDE FSUU)</h4>
               <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                 <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                  <ng-select
-                    [multiple]="true"
-                    [searchable]="true"
-                    [clearable]="true"
-                    [loading]="isLoadingScholarshipOptions"
-                    placeholder="Select uploaded document versions to link..."
-                    formControlName="selectedTeachingOutsideDocs"
-                    (change)="onTeachingOutsideDocChange($event)">
-                    <ng-container *ngFor="let item of scholarshipDocDisplayOptions">
-                      <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                        <div class="d-flex flex-column ms-3">
-                          <span class="fw-semibold">{{ item.label }}</span>
-                          <small class="text-muted">{{ item.categoryName }}</small>
-                        </div>
-                      </ng-option>
-                      <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                        <div class="fw-bold">{{ item.categoryName }}</div>
-                      </ng-option>
-                    </ng-container>
-                  </ng-select>
+                  <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedTeachingOutsideDocs','scholarship')">Link uploaded versions</button>
+                    <div class="d-flex flex-wrap">
+                      
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="table-responsive">
@@ -593,26 +525,12 @@
               <h4 class="subsection-title">3. PROFESSIONAL EXPERIENCE (OTHER THAN TEACHING)</h4>
               <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                 <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                  <ng-select
-                    [multiple]="true"
-                    [searchable]="true"
-                    [clearable]="true"
-                    [loading]="isLoadingScholarshipOptions"
-                    placeholder="Select uploaded document versions to link..."
-                    formControlName="selectedProfessionalOtherDocs"
-                    (change)="onProfessionalOtherDocChange($event)">
-                    <ng-container *ngFor="let item of scholarshipDocDisplayOptions">
-                      <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                        <div class="d-flex flex-column ms-3">
-                          <span class="fw-semibold">{{ item.label }}</span>
-                          <small class="text-muted">{{ item.categoryName }}</small>
-                        </div>
-                      </ng-option>
-                      <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                        <div class="fw-bold">{{ item.categoryName }}</div>
-                      </ng-option>
-                    </ng-container>
-                  </ng-select>
+                  <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedProfessionalOtherDocs','scholarship')">Link uploaded versions</button>
+                    <div class="d-flex flex-wrap">
+                      
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="table-responsive">
@@ -675,26 +593,12 @@
               <div class="col-md-12">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                   <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                    <ng-select
-                      [multiple]="true"
-                      [searchable]="true"
-                      [clearable]="true"
-                      [loading]="isLoadingScholarshipOptions"
-                      placeholder="Select uploaded document versions to link..."
-                    formControlName="selectedExamDocs"
-                    (change)="onExamDocChange($event)">
-                      <ng-container *ngFor="let item of scholarshipDocDisplayOptions">
-                        <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                          <div class="d-flex flex-column ms-3">
-                            <span class="fw-semibold">{{ item.label }}</span>
-                            <small class="text-muted">{{ item.categoryName }}</small>
-                          </div>
-                        </ng-option>
-                        <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                          <div class="fw-bold">{{ item.categoryName }}</div>
-                        </ng-option>
-                      </ng-container>
-                    </ng-select>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                      <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedExamDocs','scholarship')">Link uploaded versions</button>
+                      <div class="d-flex flex-wrap">
+                        
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div class="table-responsive">
@@ -762,26 +666,12 @@
               <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <h4 class="subsection-title m-0">SEMINARS AND TRAININGS ATTENDED (2019-2026)</h4>
                 <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                  <ng-select
-                    [multiple]="true"
-                    [searchable]="true"
-                    [clearable]="true"
-                    [loading]="isLoadingScholarshipOptions"
-                    placeholder="Select uploaded document versions to link..."
-                    formControlName="selectedScholarshipDocs"
-                    (change)="onScholarshipDocChange($event)">
-                    <ng-container *ngFor="let item of scholarshipDocDisplayOptions">
-                      <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                        <div class="d-flex flex-column ms-3">
-                          <span class="fw-semibold">{{ item.label }}</span>
-                          <small class="text-muted">{{ item.categoryName }}</small>
-                        </div>
-                      </ng-option>
-                      <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                        <div class="fw-bold">{{ item.categoryName }}</div>
-                      </ng-option>
-                    </ng-container>
-                  </ng-select>
+                  <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedScholarshipDocs','scholarship')">Link uploaded versions</button>
+                    <div class="d-flex flex-wrap">
+                      
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="table-responsive">
@@ -843,26 +733,12 @@
               <div class="col-md-12">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                   <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                    <ng-select
-                      [multiple]="true"
-                      [searchable]="true"
-                      [clearable]="true"
-                      [loading]="isLoadingScholarshipOptions"
-                      placeholder="Select uploaded document versions to link..."
-                    formControlName="selectedShortCourseDocs"
-                    (change)="onShortCourseDocChange($event)">
-                      <ng-container *ngFor="let item of scholarshipDocDisplayOptions">
-                        <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                          <div class="d-flex flex-column ms-3">
-                            <span class="fw-semibold">{{ item.label }}</span>
-                            <small class="text-muted">{{ item.categoryName }}</small>
-                          </div>
-                        </ng-option>
-                        <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                          <div class="fw-bold">{{ item.categoryName }}</div>
-                        </ng-option>
-                      </ng-container>
-                    </ng-select>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                      <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedShortCourseDocs','scholarship')">Link uploaded versions</button>
+                      <div class="d-flex flex-wrap">
+                        
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div class="table-responsive">
@@ -925,26 +801,12 @@
               <div class="col-md-12">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                   <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                    <ng-select
-                      [multiple]="true"
-                      [searchable]="true"
-                      [clearable]="true"
-                      [loading]="isLoadingScholarshipOptions"
-                      placeholder="Select uploaded document versions to link..."
-                    formControlName="selectedHonorsDocs"
-                    (change)="onHonorsDocChange($event)">
-                      <ng-container *ngFor="let item of scholarshipDocDisplayOptions">
-                        <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                          <div class="d-flex flex-column ms-3">
-                            <span class="fw-semibold">{{ item.label }}</span>
-                            <small class="text-muted">{{ item.categoryName }}</small>
-                          </div>
-                        </ng-option>
-                        <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                          <div class="fw-bold">{{ item.categoryName }}</div>
-                        </ng-option>
-                      </ng-container>
-                    </ng-select>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                      <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedHonorsDocs','scholarship')">Link uploaded versions</button>
+                      <div class="d-flex flex-wrap">
+                        
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div class="table-responsive">
@@ -1007,26 +869,12 @@
               <div class="col-md-12">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                   <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                    <ng-select
-                      [multiple]="true"
-                      [searchable]="true"
-                      [clearable]="true"
-                      [loading]="isLoadingScholarshipOptions"
-                      placeholder="Select uploaded document versions to link..."
-                    formControlName="selectedMembershipDocs"
-                    (change)="onMembershipDocChange($event)">
-                      <ng-container *ngFor="let item of scholarshipDocDisplayOptions">
-                        <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                          <div class="d-flex flex-column ms-3">
-                            <span class="fw-semibold">{{ item.label }}</span>
-                            <small class="text-muted">{{ item.categoryName }}</small>
-                          </div>
-                        </ng-option>
-                        <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                          <div class="fw-bold">{{ item.categoryName }}</div>
-                        </ng-option>
-                      </ng-container>
-                    </ng-select>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                      <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedMembershipDocs','scholarship')">Link uploaded versions</button>
+                      <div class="d-flex flex-wrap">
+                        
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div class="table-responsive">
@@ -1083,26 +931,12 @@
           <form [formGroup]="extendedUserForm">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
               <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                <ng-select
-                  [multiple]="true"
-                  [searchable]="true"
-                  [clearable]="true"
-                  [loading]="isLoadingCreativeOptions"
-                  placeholder="Select uploaded document versions to link..."
-                  formControlName="selectedCreativeDocs"
-                  (change)="onCreativeDocChange($event)">
-                  <ng-container *ngFor="let item of creativeDocDisplayOptions">
-                    <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                      <div class="d-flex flex-column ms-3">
-                        <span class="fw-semibold">{{ item.label }}</span>
-                        <small class="text-muted">{{ item.categoryName }}</small>
-                      </div>
-                    </ng-option>
-                    <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                      <div class="fw-bold">{{ item.categoryName }}</div>
-                    </ng-option>
-                  </ng-container>
-                </ng-select>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedCreativeDocs','creative')">Link uploaded versions</button>
+                  <div class="d-flex flex-wrap">
+                    
+                  </div>
+                </div>
               </div>
             </div>
             <div class="row">
@@ -1167,26 +1001,12 @@
               <div class="col-md-12">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                   <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                    <ng-select
-                      [multiple]="true"
-                      [searchable]="true"
-                      [clearable]="true"
-                      [loading]="isLoadingScholarshipOptions"
-                      placeholder="Select uploaded document versions to link..."
-                    formControlName="selectedPaperDocs"
-                    (change)="onPaperDocChange($event)">
-                      <ng-container *ngFor="let item of scholarshipDocDisplayOptions">
-                        <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                          <div class="d-flex flex-column ms-3">
-                            <span class="fw-semibold">{{ item.label }}</span>
-                            <small class="text-muted">{{ item.categoryName }}</small>
-                          </div>
-                        </ng-option>
-                        <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                          <div class="fw-bold">{{ item.categoryName }}</div>
-                        </ng-option>
-                      </ng-container>
-                    </ng-select>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                      <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedPaperDocs','scholarship')">Link uploaded versions</button>
+                      <div class="d-flex flex-wrap">
+                        
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div class="table-responsive">
@@ -1245,26 +1065,12 @@
               <div class="col-md-12">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                   <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                    <ng-select
-                      [multiple]="true"
-                      [searchable]="true"
-                      [clearable]="true"
-                      [loading]="isLoadingScholarshipOptions"
-                      placeholder="Select uploaded document versions to link..."
-                      formControlName="selectedPublicationDocs"
-                      (change)="onPublicationDocChange($event)">
-                      <ng-container *ngFor="let item of scholarshipDocDisplayOptions">
-                        <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                          <div class="d-flex flex-column ms-3">
-                            <span class="fw-semibold">{{ item.label }}</span>
-                            <small class="text-muted">{{ item.categoryName }}</small>
-                          </div>
-                        </ng-option>
-                        <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                          <div class="fw-bold">{{ item.categoryName }}</div>
-                        </ng-option>
-                      </ng-container>
-                    </ng-select>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                      <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedPublicationDocs','scholarship')">Link uploaded versions</button>
+                      <div class="d-flex flex-wrap">
+                        
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div class="table-responsive">
@@ -1328,26 +1134,12 @@
               <h4 class="subsection-title">1. On Campus</h4>
               <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                 <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                  <ng-select
-                    [multiple]="true"
-                    [searchable]="true"
-                    [clearable]="true"
-                    [loading]="isLoadingScholarshipOptions"
-                    placeholder="Select uploaded document versions to link..."
-                    formControlName="selectedCommunityOnDocs"
-                    (change)="onCommunityOnDocChange($event)">
-                    <ng-container *ngFor="let item of scholarshipDocDisplayOptions">
-                      <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                        <div class="d-flex flex-column ms-3">
-                          <span class="fw-semibold">{{ item.label }}</span>
-                          <small class="text-muted">{{ item.categoryName }}</small>
-                        </div>
-                      </ng-option>
-                      <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                        <div class="fw-bold">{{ item.categoryName }}</div>
-                      </ng-option>
-                    </ng-container>
-                  </ng-select>
+                  <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedCommunityOnDocs','scholarship')">Link uploaded versions</button>
+                    <div class="d-flex flex-wrap">
+                      
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="table-responsive">
@@ -1393,26 +1185,12 @@
               <h4 class="subsection-title">2. Off Campus</h4>
               <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                 <div class="ms-auto" style="min-width:280px; max-width:560px; width:100%">
-                  <ng-select
-                    [multiple]="true"
-                    [searchable]="true"
-                    [clearable]="true"
-                    [loading]="isLoadingScholarshipOptions"
-                    placeholder="Select uploaded document versions to link..."
-                    formControlName="selectedCommunityOffDocs"
-                    (change)="onCommunityOffDocChange($event)">
-                    <ng-container *ngFor="let item of scholarshipDocDisplayOptions">
-                      <ng-option *ngIf="!item.isHeader" [value]="item.id">
-                        <div class="d-flex flex-column ms-3">
-                          <span class="fw-semibold">{{ item.label }}</span>
-                          <small class="text-muted">{{ item.categoryName }}</small>
-                        </div>
-                      </ng-option>
-                      <ng-option *ngIf="item.isHeader" [disabled]="true" [value]="null">
-                        <div class="fw-bold">{{ item.categoryName }}</div>
-                      </ng-option>
-                    </ng-container>
-                  </ng-select>
+                  <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <button class="btn btn-outline-secondary btn-sm" (click)="openVersionPicker('selectedCommunityOffDocs','scholarship')">Link uploaded versions</button>
+                    <div class="d-flex flex-wrap">
+                      
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="table-responsive">
@@ -1555,3 +1333,11 @@
     </div>
   </div>
 </section>
+
+<!-- Scroll shortcuts -->
+<button class="btn btn-outline-secondary btn-sm scroll-fab scroll-up" (click)="scrollToTop()" title="Go to top">
+  <i class="fas fa-arrow-up"></i>
+</button>
+<button class="btn btn-outline-secondary btn-sm scroll-fab scroll-down" (click)="scrollToBottom()" title="Go to bottom">
+  <i class="fas fa-arrow-down"></i>
+</button>

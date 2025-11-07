@@ -62,7 +62,7 @@ class EmailVerificationController extends Controller
         try {
             // Generate verification code
             $verificationCode = $this->emailVerificationService->generateVerificationCode();
-            $expiresAt = Carbon::now()->addSeconds(120);
+            $expiresAt = Carbon::now()->addSeconds(300);
 
             // Create user with pending status
             $userData = [
@@ -299,7 +299,7 @@ class EmailVerificationController extends Controller
 
             // Generate new verification code
             $verificationCode = $this->emailVerificationService->generateVerificationCode();
-            $expiresAt = Carbon::now()->addSeconds(120);
+            $expiresAt = Carbon::now()->addSeconds(300);
 
             // Update user with new verification code
             $user->update([

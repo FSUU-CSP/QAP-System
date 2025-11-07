@@ -31,10 +31,31 @@ class PermissionSeederV30 extends Seeder
             ]);
         }
 
+        // Independent page for global submissions access (separate from View Submissions)
+        $pageAllId = '9e9a0f7a-2f3a-4d6f-9b7b-9a4a0f1b2c3e';
+        if (!Pages::where('id', $pageAllId)->exists()) {
+            Pages::insert([
+                'id' => $pageAllId,
+                'name' => 'All Submitted Documents',
+                'order' => 14,
+                'createdBy' => $user?->id,
+                'modifiedBy' => $user?->id,
+                'isDeleted' => 0,
+                'createdDate' => $now,
+                'modifiedDate' => $now,
+            ]);
+        }
+
         $actions = [
             ['name' => 'View Submissions', 'code' => 'DOCUMENT_SUBMISSIONS_VIEW', 'order' => 200],
             ['name' => 'Comment on Submissions', 'code' => 'DOCUMENT_SUBMISSIONS_COMMENT', 'order' => 201],
             ['name' => 'Download Submission File', 'code' => 'DOCUMENT_SUBMISSIONS_DOWNLOAD', 'order' => 202],
+            ['name' => 'Archive Submission Document', 'code' => 'DOCUMENT_SUBMISSIONS_ARCHIVE', 'order' => 203],
+        ];
+
+        // Actions under the dedicated "All Submitted Documents" page
+        $globalActions = [
+            ['name' => 'View all submitted documents', 'code' => 'DOCUMENT_SUBMISSIONS_VIEW_ALL', 'order' => 204],
         ];
 
         foreach ($actions as $a) {
@@ -64,6 +85,32 @@ class PermissionSeederV30 extends Seeder
             }
         }
 
+        foreach ($globalActions as $a) {
+            $existing = Actions::where('code', $a['code'])->first();
+            if ($existing) {
+                if ($existing->pageId !== $pageAllId) {
+                    Actions::where('id', $existing->id)->update([
+                        'pageId' => $pageAllId,
+                        'modifiedBy' => $user?->id,
+                        'modifiedDate' => $now,
+                    ]);
+                }
+            } else {
+                Actions::insert([
+                    'id' => (string) Str::uuid(),
+                    'name' => $a['name'],
+                    'order' => $a['order'],
+                    'pageId' => $pageAllId,
+                    'code' => $a['code'],
+                    'createdBy' => $user?->id,
+                    'modifiedBy' => $user?->id,
+                    'isDeleted' => 0,
+                    'createdDate' => $now,
+                    'modifiedDate' => $now,
+                ]);
+            }
+        }
+
         // Ensure Super Admin and Admin roles have these claims by default
         $grantRoleIds = [
             'f8b6ace9-a625-4397-bdf8-f34060dbd8e4', // Super Admin
@@ -71,7 +118,7 @@ class PermissionSeederV30 extends Seeder
         ];
 
         foreach ($grantRoleIds as $roleId) {
-            foreach (['DOCUMENT_SUBMISSIONS_VIEW', 'DOCUMENT_SUBMISSIONS_COMMENT', 'DOCUMENT_SUBMISSIONS_DOWNLOAD'] as $code) {
+            foreach (['DOCUMENT_SUBMISSIONS_VIEW', 'DOCUMENT_SUBMISSIONS_COMMENT', 'DOCUMENT_SUBMISSIONS_DOWNLOAD', 'DOCUMENT_SUBMISSIONS_ARCHIVE', 'DOCUMENT_SUBMISSIONS_VIEW_ALL'] as $code) {
                 $actionId = Actions::where('code', $code)->value('id');
                 if ($actionId && !\App\Models\RoleClaims::where('roleId', $roleId)->where('claimType', $code)->exists()) {
                     \App\Models\RoleClaims::insert([
@@ -79,6 +126,37 @@ class PermissionSeederV30 extends Seeder
                         'actionId' => $actionId,
                         'roleId' => $roleId,
                         'claimType' => $code,
+                    ]);
+                }
+            }
+        }
+
+        // Add "Preview Document" permission under All Documents and grant it to Super Admin and Admin
+        $allDocumentsPageId = 'eddf9e8e-0c70-4cde-b5f9-117a879747d6'; // All Documents page (existing)
+        $previewCode = 'ALL_DOCUMENTS_PREVIEW_DOCUMENT';
+        if (!Actions::where('code', $previewCode)->exists()) {
+            Actions::insert([
+                'id' => (string) Str::uuid(),
+                'name' => 'Preview Document',
+                'order' => 9,
+                'pageId' => $allDocumentsPageId,
+                'code' => $previewCode,
+                'createdBy' => $user?->id,
+                'modifiedBy' => $user?->id,
+                'isDeleted' => 0,
+                'createdDate' => $now,
+                'modifiedDate' => $now,
+            ]);
+        }
+        $previewActionId = \App\Models\Actions::where('code', $previewCode)->value('id');
+        if ($previewActionId) {
+            foreach ($grantRoleIds as $roleId) {
+                if (!\App\Models\RoleClaims::where('roleId', $roleId)->where('claimType', $previewCode)->exists()) {
+                    \App\Models\RoleClaims::insert([
+                        'id' => (string) Str::uuid(),
+                        'actionId' => $previewActionId,
+                        'roleId' => $roleId,
+                        'claimType' => $previewCode,
                     ]);
                 }
             }

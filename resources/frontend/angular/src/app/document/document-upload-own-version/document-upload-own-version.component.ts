@@ -15,6 +15,7 @@ import { ToastrService } from 'ngx-toastr';
 import { BaseComponent } from 'src/app/base.component';
 import { DocumentService } from '../document.service';
 import { DocumentInfo } from '@core/domain-classes/document-info';
+import { CategoryService } from '@core/services/category.service';
 
 @Component({
   selector: 'app-document-upload-own-version',
@@ -47,6 +48,11 @@ export class DocumentUploadOwnVersionComponent
   isCommunityOnCampus = false;
   isCommunityOffCampus = false;
   isResearch = false;
+  // Dynamic category fields
+  isDynamicCategory = false;
+  dynamicFields: Array<{ field_key: string; label: string; input_type?: string; required?: boolean; placeholder?: string; __cn?: string }> = [];
+  originalNameLabel: string = 'Name/Title of Document';
+  dynamicExtras: Array<{ field_key: string; label: string; input_type?: string; required?: boolean; placeholder?: string; __cn?: string }> = [];
   constructor(
     private fb: UntypedFormBuilder,
     @Inject(MAT_DIALOG_DATA) public data: DocumentInfo,
@@ -55,14 +61,20 @@ export class DocumentUploadOwnVersionComponent
     private dialogRef: MatDialogRef<DocumentUploadOwnVersionComponent>,
     private documentService: DocumentService,
     private toastrService: ToastrService,
-    private translationService: TranslationService
+    private translationService: TranslationService,
+    private categoryService: CategoryService
   ) {
     super();
+  }
+
+  private slugify(label: string): string {
+    return (label || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   }
 
   ngOnInit(): void {
     this.createDocumentForm();
     this.configureCategory();
+    this.loadDynamicFields();
   }
 
   createDocumentForm() {
@@ -118,6 +130,62 @@ export class DocumentUploadOwnVersionComponent
     this.isCommunityOffCampus = cat.includes('off campus');
     this.isResearch = cat.includes('research');
     this.isSeminar = !this.isTOR && !this.isCreative && !this.isOtherCredentials && !this.isProfessional && !this.isCommunityOnCampus && !this.isCommunityOffCampus && !this.isResearch; // default existing labels
+  }
+
+  private loadDynamicFields() {
+    const categoryId = (this.data?.categoryId || (this.data as any)?.categoryId || (this.data as any)?.category?.id);
+    const loadById = (id: string) => this.categoryService.getCategoryFields(id).subscribe((fs: any[]) => {
+      const defs = (fs || []).map(f => ({
+        field_key: (f.field_key || f.key || this.slugify(f.label)) as string,
+        label: f.label,
+        input_type: f.input_type || 'text',
+        required: !!f.required,
+        placeholder: f.placeholder || ''
+      }));
+      try { console.log('Dynamic field defs loaded for category', id, defs); } catch {}
+      if (defs.length > 0) {
+        this.isDynamicCategory = true;
+        // First field label is used for the originalName input label
+        this.originalNameLabel = defs[0]?.label || this.originalNameLabel;
+        // Ensure unique control names even when field_key is empty/duplicate
+        this.dynamicFields = defs.map((d, idx) => ({
+          ...d,
+          // attach a private property used by template to bind control safely
+          __cn: `cf_${(d.field_key || '').toString().trim() || 'i' + idx}`
+        }));
+        // Add controls for all dynamic fields; link the first to originalName
+        this.dynamicFields.forEach((f, idx: number) => {
+          const controlName = f.__cn as string;
+          this.documentForm.addControl(controlName, this.fb.control(''));
+          if (idx === 0) {
+            // Keep originalName in sync with the first dynamic field
+            try {
+              this.documentForm.get(controlName)?.valueChanges?.subscribe((v) => {
+                this.documentForm.get('originalName')?.patchValue(v || '', { emitEvent: false });
+              });
+            } catch {}
+          }
+        });
+        this.dynamicExtras = this.dynamicFields.slice(1);
+        try { this.cd.detectChanges(); } catch {}
+      }
+    });
+
+    if (categoryId) {
+      loadById(categoryId);
+    } else {
+      // Fallback: resolve by category name if id isn't present (e.g., assigned documents list)
+      const name = (this.data as any)?.categoryName || (this.data as any)?.category?.name || '';
+      if (!name) return;
+      this.categoryService.getAllCategoriesForDropDown().subscribe((cats: any[]) => {
+        const match = (cats || []).find(c => (c?.name || '').toLowerCase() === name.toLowerCase());
+        if (match?.id) {
+          loadById(match.id);
+        } else {
+          try { console.warn('No category match by name for dynamic fields:', name); } catch {}
+        }
+      });
+    }
   }
 
   upload(files) {
@@ -211,6 +279,18 @@ export class DocumentUploadOwnVersionComponent
 
     documentversion.resConferenceOrganizer = this.documentForm.get('resConferenceOrganizer')?.value || '';
     documentversion.resVenueDate = this.documentForm.get('resVenueDate')?.value || '';
+    // Dynamic extraData from dynamic fields
+    if (this.isDynamicCategory && this.dynamicFields.length > 0) {
+      const extraData: any = {};
+      // Skip first field because it maps to originalName
+      this.dynamicExtras.forEach((f) => {
+        const controlName = f.__cn as string;
+        const val = this.documentForm.get(controlName)?.value;
+        const key = (f.field_key || this.slugify(f.label) || controlName) as string;
+        if (val != null && val !== '') extraData[key] = val;
+      });
+      documentversion.extraData = JSON.stringify(extraData);
+    }
     
     this.sub$.sink = this.documentService
       .saveOwnVersionDocument(documentversion)
@@ -230,7 +310,7 @@ export class DocumentUploadOwnVersionComponent
               extendedTimeOut: 2000
             });
           } else {
-          this.toastrService.success(successMessage);
+            this.toastrService.success(successMessage);
           }
           
           // After upload, ensure all category fields are persisted even if not included in first payload
@@ -253,9 +333,12 @@ export class DocumentUploadOwnVersionComponent
               resConferenceOrganizer: documentversion.resConferenceOrganizer,
               resVenueDate: documentversion.resVenueDate,
             };
+            if (documentversion.extraData) {
+              fieldsPayload.extraData = documentversion.extraData;
+            }
             this.documentService.updateVersionFields(versionId, fieldsPayload).subscribe({ next: () => {}, error: () => {} });
           }
-
+          
           // Notify listeners that a new version was uploaded and close dialog
           try {
             // CommonService is provided via DocumentService dependency path
@@ -289,7 +372,7 @@ export class DocumentUploadOwnVersionComponent
                 error: () => this.dialogRef.close(true)
               });
           } else {
-            this.dialogRef.close(true);
+          this.dialogRef.close(true);
           }
         },
         (error) => {

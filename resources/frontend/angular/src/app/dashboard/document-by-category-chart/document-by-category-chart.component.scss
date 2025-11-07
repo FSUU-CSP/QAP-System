@@ -1,5 +1,27 @@
-.chart-wrapper {
-    position: relative;
-    height  : 40vh;
-    width   : 90%;
+::ng-deep {
+  .card .body {
+    overflow: hidden;
+    overflow-x: auto;
+  }
+}
+
+ngx-charts-pie-chart {
+  display: block;
+  width: 100%;
+  height: 400px;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+// Responsive adjustments for smaller screens
+@media (max-width: 768px) {
+  ngx-charts-pie-chart {
+    height: 350px;
+  }
+}
+
+@media (max-width: 576px) {
+  ngx-charts-pie-chart {
+    height: 300px;
+  }
 }

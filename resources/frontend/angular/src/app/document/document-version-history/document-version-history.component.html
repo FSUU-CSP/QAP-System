@@ -11,82 +11,29 @@
   <table class="table" *ngIf="documentVersions.length > 0">
     <thead>
       <tr>
-        <th>
-          {{ isTorCategory ? 'Degree' :
-             isCreativeCategory ? 'Title/Topic/Activity' :
-             isProfessionalCategory ? 'Rank/Position' :
-             isOtherCredentialsCategory ? 'Title' :
-             isOnCampusCategory ? 'Name of Activity' :
-             isOffCampusCategory ? 'Name of Activity' :
-             isResearchCategory ? 'Title of Paper' : 'File' }}
-        </th>
-        <th>
-          {{ isTorCategory ? 'Major/Minor' :
-             isCreativeCategory ? 'Designation/Role' :
-             isProfessionalCategory ? 'Institution' :
-             isOtherCredentialsCategory ? 'School Attended' :
-             isOnCampusCategory ? 'Role' :
-             isOffCampusCategory ? 'Name of Agency/Organization/Institution' :
-             isResearchCategory ? 'Conference/Organizer' : 'Host/Organizer' }}
-        </th>
-        <th>
-          {{ isTorCategory ? 'School Attended' :
-             isCreativeCategory ? 'Inclusive Date/s' :
-             isProfessionalCategory ? 'Date/s' :
-             isOtherCredentialsCategory ? 'Year/Date' :
-             isOnCampusCategory ? 'Inclusive Date/s' :
-             isOffCampusCategory ? 'Nature of Activity' :
-             isResearchCategory ? 'Venue and Date' : 'Date/s of Training' }}
-        </th>
-        <th>
-          {{ isTorCategory ? 'Year Graduated' :
-             isCreativeCategory ? 'Venue' :
-             isProfessionalCategory ? 'No. of Years' :
-             isOtherCredentialsCategory ? '' :
-             isOnCampusCategory ? '' :
-             isOffCampusCategory ? 'Inclusive Dates' :
-             isResearchCategory ? '' : 'Venue' }}
-        </th>
-        <th *ngIf="isTorCategory">Awards Received</th>
-        <th *ngIf="isTorCategory">Special Order No.</th>
+        <ng-container *ngFor="let lbl of dynamicLabels">
+          <th>{{ lbl }}</th>
+        </ng-container>
         <th>Added By</th>
         <th>Actions</th>
       </tr>
     </thead>
     <tbody>
       <tr *ngFor="let version of documentVersions">
-        <td>
-          <a href="#"
-             (click)="onDocumentView(version); $event.preventDefault()"
-             (mouseenter)="onVersionMouseEnter(version, $event)"
-             (mousemove)="onVersionMouseMove(version, $event)"
-             (mouseleave)="onVersionMouseLeave()">
-            {{ isProfessionalCategory || isOtherCredentialsCategory || isOnCampusCategory || isOffCampusCategory || isResearchCategory ? (version.originalName || getDisplayName(version)) : getDisplayName(version) }}
-          </a>
-        </td>
-        <td>{{ isTorCategory ? (version.torMinorMajor || '-') :
-               isCreativeCategory ? (version.creDesignation || '-') :
-               isProfessionalCategory ? (getVersionProp(version,'peInstitution') || getMeta('PE_Institution')) :
-               isOtherCredentialsCategory ? (getVersionProp(version,'ocSchoolAttended') || getMeta('OC_SchoolAttended')) :
-               isOnCampusCategory ? (getVersionProp(version,'ciOnRole') || getMeta('CIOC_Role')) :
-               isOffCampusCategory ? (getVersionProp(version,'ciOffAgencyOrganization') || getMeta('CIOF_AgencyOrganization')) :
-               isResearchCategory ? (getVersionProp(version,'resConferenceOrganizer') || '-') : (version.hostOrganizer || '-') }}</td>
-        <td>{{ isTorCategory ? (version.torSchoolAttended || '-') :
-               isCreativeCategory ? (version.creInclusiveDates || '-') :
-               isProfessionalCategory ? (getVersionProp(version,'peDates') || getMeta('PE_Dates')) :
-               isOtherCredentialsCategory ? (getVersionProp(version,'ocYearDate') || getMeta('OC_YearDate')) :
-               isOnCampusCategory ? (getVersionProp(version,'ciOnInclusiveDates') || getMeta('CIOC_InclusiveDates')) :
-               isOffCampusCategory ? (getVersionProp(version,'ciOffNatureOfActivity') || getMeta('CIOF_NatureOfActivity')) :
-               isResearchCategory ? (getVersionProp(version,'resVenueDate') || '-') : (version.eventDates || '-') }}</td>
-        <td>{{ isTorCategory ? (version.torYearGraduated || '-') :
-               isCreativeCategory ? (version.creVenue || '-') :
-               isProfessionalCategory ? (getVersionProp(version,'peYears') || getMeta('PE_Years')) :
-               isOtherCredentialsCategory ? '' :
-               isOnCampusCategory ? '' :
-               isOffCampusCategory ? (getVersionProp(version,'ciOffInclusiveDates') || getMeta('CIOF_InclusiveDates')) :
-               isResearchCategory ? '' : (version.venue || '-') }}</td>
-        <td *ngIf="isTorCategory">{{ version.torAwardsReceived || '-' }}</td>
-        <td *ngIf="isTorCategory">{{ version.torSpecialOrderNumber || '-' }}</td>
+        <ng-container *ngFor="let lbl of dynamicLabels; let i = index">
+          <td>
+            <ng-container *ngIf="i === 0; else plain">
+              <a href="#"
+                 (click)="onDocumentView(version); $event.preventDefault()"
+                 (mouseenter)="onVersionMouseEnter(version, $event)"
+                 (mousemove)="onVersionMouseMove(version, $event)"
+                 (mouseleave)="onVersionMouseLeave()">
+                {{ getDynamicValue(version, i) }}
+              </a>
+            </ng-container>
+            <ng-template #plain>{{ getDynamicValue(version, i) }}</ng-template>
+          </td>
+        </ng-container>
         <td>{{ 'ADDED_BY ' | translate }} {{ version.createdByUser }}</td>
         <td>
           <span *ngIf="version.isCurrentVersion" class="badge bg-success" style="margin-bottom: 10px">{{ 'CURRENT_VERSION' | translate }}</span>
@@ -104,6 +51,9 @@
                   [attr.title]="'You have ' + (version.unreadCount || 0) + ' unread comment' + ((version.unreadCount||0)>1?'s':'') + ' in this submission'">
               <span class="visually-hidden">Unread comments</span>
             </span>
+          </span>
+          <span *hasClaim="'DOCUMENT_SUBMISSIONS_ARCHIVE'" (click)="archiveDocument()" role="button" class="m-l-5 text-danger" matTooltip="Archive">
+            <mat-icon> archive</mat-icon>
           </span>
         </td>
       </tr>

@@ -1,35 +1,71 @@
 <form name="form" (ngSubmit)="categoryForm.form.valid && saveCategory()" #categoryForm="ngForm" novalidate>
-  <div mat-dialog-content>
+  <div mat-dialog-content class="manage-category">
+    <!-- BASIC INFORMATION -->
+    <div class="section-title">BASIC INFORMATION</div>
     <div class="row">
       <div class="col-sm-12">
-        <label class="form-label" for="categoryName">{{'NAME' | translate}}</label>
+        <label class="form-label" for="categoryName">Category Name</label>
         <input required [(ngModel)]="data.name" type="text" name="name" #name="ngModel" class="form-control"
-          id="categoryName">
+          id="categoryName" placeholder="Enter category name">
         <div *ngIf="name.invalid && (name.dirty || name.touched)">
-          <div class="text-danger" *ngIf="name?.hasError('required')">{{'CATEGORY_NAME_IS_REQUIRED' | translate}}</div>
+          <div class="text-danger" *ngIf="name?.hasError('required')">Category name is required</div>
         </div>
       </div>
     </div>
     <div class="row">
       <div class="col-sm-12">
-        <label class="form-label" for="description">{{'DESCRIPTION' | translate}}</label>
-        <textarea [(ngModel)]="data.description" name="description" type="text" class="form-control">
-            </textarea>
+        <label class="form-label" for="description">Description</label>
+        <textarea [(ngModel)]="data.description" name="description" type="text" class="form-control"
+          placeholder="Enter category description"></textarea>
       </div>
     </div>
+
+    <!-- INPUT FIELDS FOR FILE UPLOAD -->
+    <div class="section-title mt-3">INPUT FIELDS FOR FILE UPLOAD</div>
+    <div class="field-builder">
+      <div *ngFor="let f of fields; let i = index" class="field-card">
+        <button type="button" class="btn btn-link text-danger p-0 remove-btn-abs" (click)="removeField(i)"><i class="fas fa-times"></i></button>
+        <div class="row g-2 align-items-center">
+          <div class="col-md-6">
+            <label class="form-label small-label">LABEL</label>
+            <input class="form-control" [(ngModel)]="f.label" (input)="onLabelChange(f,i)" name="label{{i}}" placeholder="Add original name">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small-label">TYPE</label>
+            <select class="form-select" [(ngModel)]="f.input_type" name="type{{i}}">
+              <option value="text">Text</option>
+              <option value="number">Number</option>
+              <option value="date">Date</option>
+              <option value="textarea">Textarea</option>
+            </select>
+          </div>
+        </div>
+        <div class="row mt-2">
+          <div class="col-12 d-flex align-items-center gap-2">
+            <input class="form-check-input" type="checkbox" [(ngModel)]="f.required" name="req{{i}}" id="req{{i}}">
+            <label class="form-check-label required-strong" for="req{{i}}">Required Field</label>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="row">
+          <div class="col-12">
+            <label class="form-label small-label">PLACEHOLDER (OPTIONAL)</label>
+            <input class="form-control" [(ngModel)]="f.placeholder" name="ph{{i}}" placeholder="Optional placeholder text">
+          </div>
+        </div>
+      </div>
+
+      <div class="add-field-wrapper">
+        <button type="button" class="btn btn-outline-secondary w-100" (click)="addField()">
+          <span class="me-2">+</span> Add Another Input Field
+        </button>
+      </div>
+      <small class="text-muted" *ngIf="isEdit && fields?.length===0 && data?.parentId">Inherits fields from parent category unless you define fields here.</small>
+    </div>
   </div>
-  <div mat-dialog-actions>
-    <ng-container *ngIf="!isEdit">
-      <button type="submit" *hasClaim="'DOCUMENT_CATEGORY_MANAGE_DOCUMENT_CATEGORY'"
-        class="btn btn-success btn-sm m-r-10" cdkFocusInitial><i class="fas fa-save"></i> {{'SAVE' |
-        translate}}</button>
-    </ng-container>
-    <ng-container *ngIf="isEdit">
-      <button type="submit" *hasClaim="'DOCUMENT_CATEGORY_MANAGE_DOCUMENT_CATEGORY'"
-        class="btn btn-success btn-sm m-r-10" cdkFocusInitial><i class="far fa-save"></i> {{'SAVE' |
-        translate}}</button>
-    </ng-container>
-    <button type="button" class="btn btn-danger btn-sm" (click)="onCancel()"> <i class="fas fa-times-circle"></i>
-      {{'CANCEL' | translate}}</button>
+  <div mat-dialog-actions class="actions justify-content-start gap-2">
+    <button type="submit" *hasClaim="'DOCUMENT_CATEGORY_MANAGE_DOCUMENT_CATEGORY'"
+      class="btn btn-dark" cdkFocusInitial>Save</button>
+    <button type="button" class="btn btn-light ms-2" (click)="onCancel()">Cancel</button>
   </div>
 </form>

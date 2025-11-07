@@ -26,6 +26,10 @@
         <i class="fas fa-plus"></i>
         {{'ASSIGN_SHARE_WITH_ROLES' | translate}}
       </button>
+      <button (click)="addDocumentDepartmentPermission()" class="btn btn-success btn-sm m-r-10 m-t-10 ml-3" type="button">
+        <i class="fas fa-plus"></i>
+        Assign/share with departments
+      </button>
     </div>
   </div>
   <div class="row">
@@ -47,6 +51,9 @@
                 |translate}}</button>
               <button *ngIf="userPermission.type === 'Role'" class="btn btn-danger btn-sm" type="button"
                 (click)="deleteDocumentRolePermission(userPermission)"><i class="fas fa-trash"></i> {{'DELETE' |
+                translate}}</button>
+              <button *ngIf="userPermission.type === 'Department'" class="btn btn-danger btn-sm" type="button"
+                (click)="deleteDocumentDepartmentPermission(userPermission)"><i class="fas fa-trash"></i> {{'DELETE' |
                 translate}}</button>
             </td>
           </ng-container>

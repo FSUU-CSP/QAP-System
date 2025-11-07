@@ -1,33 +1,23 @@
 <div class="container-fluid p-0">
-  <div class="row g-0">
-    <div class="col-lg-7">
-      <div class="auth-bg">
-        <div *ngIf="bannerImage" class="bg-overlay" style='background-image: url({{bannerImage}});'></div>
-        <div *ngIf="!bannerImage" class="bg-overlay" style='background-image: url("assets/images/fsuu-building.jpg");'></div>
-      </div>
-    </div>
-    <div class="col-lg-5">
+  <div class="row g-0 justify-content-center">
+    <div class="col-lg-5 col-md-8 col-sm-10">
       <div class="auth-content p-4 d-flex align-items-center min-vh-100">
         <div class="w-100">
           <div class="row justify-content-center">
             <div class="col-lg-9">
               <div>
-                <div class="text-center">
-                  <div class="m-b-10" *ngIf="!isRegisterMode">
+                  <div class="text-center">
+                  <div class="m-b-10">
                     <div class="logo-container">
-                      <a class="logo-full">
-                        <img *ngIf="logoImage" [src]="logoImage" alt="FSUU Logo">
-                        <img *ngIf="!logoImage" src="assets/images/headerlogo.png" alt="FSUU Logo">
-                      </a>
-                      <!-- Rotating ring -->
-                      <div class="rotating-ring"></div>
-                      <!-- Pulsing glow -->
-                      <div class="pulsing-glow"></div>
-                      <!-- Orbiting dots -->
-                      <div class="orbit-dots">
-                        <span class="dot dot-1" style="top: -6px; left: 50%; margin-left: -4px;"></span>
-                        <span class="dot dot-2" style="animation-delay: 1s; top: 50%; right: -6px; margin-top: -4px;"></span>
-                        <span class="dot dot-3" style="animation-delay: 2s; bottom: -6px; left: 50%; margin-left: -4px;"></span>
+                      <div class="animation-wrapper">
+                        <a class="logo-full">
+                          <img *ngIf="logoImage" [src]="logoImage" alt="FSUU Logo">
+                          <img *ngIf="!logoImage" src="assets/images/headerlogo.png" alt="FSUU Logo">
+                        </a>
+                        <!-- Rotating ring -->
+                        <div class="rotating-ring"></div>
+                        <!-- Pulsing glow -->
+                        <div class="pulsing-glow"></div>
                       </div>
                     </div>
                   </div>
@@ -36,14 +26,15 @@
                   <p class="auth-subtitle" *ngIf="!isRegisterMode">Welcome back! Please sign in to your account</p>
                   <p class="auth-subtitle" *ngIf="isRegisterMode">Create your account to get started</p>
                 </div>
-                <div class="p-2 mt-5">
+                 <div class="auth-card mt-5">
+                  
                   <!-- Login Form -->
                   <form *ngIf="!isRegisterMode" [formGroup]="loginFormGroup" (submit)="onLoginSubmit()">
                     <div class="col-sm-12">
                       <div class="mb-3">
-                        <label class="form-label">{{'EMAIL' | translate}}</label>
-                        <div class="input-group">
-                          <input formControlName="userName" class="form-control" type="email" placeholder="Enter your email">
+                        <div class="form-outline" data-mdb-input-init>
+                          <input id="loginEmail" formControlName="userName" class="form-control" type="email" placeholder=" ">
+                          <label class="form-label" for="loginEmail">{{'EMAIL' | translate}}</label>
                         </div>
                         <div class="text-danger"
                           *ngIf="loginFormGroup.get('userName').touched && loginFormGroup.get('userName')?.hasError('required')">
@@ -57,12 +48,12 @@
                     </div>
                     <div class="col-sm-12">
                       <div class="mb-3">
-                        <label class="form-label">{{'PASSWORD' | translate}}</label>
-                        <div class="input-group">
-                          <input [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control" placeholder="Enter your password">
+                        <div class="form-outline" data-mdb-input-init>
+                          <input id="loginPassword" [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control" placeholder=" ">
                           <span class="input-icon-right" (click)="togglePasswordVisibility()">
                             <i class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</i>
                           </span>
+                          <label class="form-label" for="loginPassword">{{'PASSWORD' | translate}}</label>
                         </div>
                         <div class="text-danger"
                           *ngIf="loginFormGroup.get('password').touched && loginFormGroup.get('password')?.hasError('required')">
@@ -100,35 +91,31 @@
 
                   <!-- Register Form -->
                   <form *ngIf="isRegisterMode" [formGroup]="registerFormGroup" (submit)="onRegisterSubmit()">
-                    <div class="col-sm-12">
+                    <div class="form-grid-2">
                       <div class="mb-3">
-                        <label class="form-label">{{'FIRST_NAME' | translate}}</label>
-                        <div class="input-group">
-                          <input formControlName="firstName" class="form-control" type="text" placeholder="Enter your first name">
+                        <div class="form-outline" data-mdb-input-init>
+                          <input id="regFirstName" formControlName="firstName" class="form-control" type="text" placeholder=" ">
+                          <label class="form-label" for="regFirstName">{{'FIRST_NAME' | translate}}</label>
                         </div>
-                        <div class="text-danger"
-                          *ngIf="(registerFormGroup.get('firstName').touched || registerFormGroup.get('firstName').dirty) && registerFormGroup.get('firstName')?.hasError('required')">
+                        <div class="text-danger" *ngIf="(registerFormGroup.get('firstName').touched || registerFormGroup.get('firstName').dirty) && registerFormGroup.get('firstName')?.hasError('required')">
                           {{'FIRST_NAME_IS_REQUIRED' | translate}}
                         </div>
                       </div>
-                    </div>
-                    <div class="col-sm-12">
                       <div class="mb-3">
-                        <label class="form-label">{{'LAST_NAME' | translate}}</label>
-                        <div class="input-group">
-                          <input formControlName="lastName" class="form-control" type="text" placeholder="Enter your last name">
+                        <div class="form-outline" data-mdb-input-init>
+                          <input id="regLastName" formControlName="lastName" class="form-control" type="text" placeholder=" ">
+                          <label class="form-label" for="regLastName">{{'LAST_NAME' | translate}}</label>
                         </div>
-                        <div class="text-danger"
-                          *ngIf="(registerFormGroup.get('lastName').touched || registerFormGroup.get('lastName').dirty) && registerFormGroup.get('lastName')?.hasError('required')">
+                        <div class="text-danger" *ngIf="(registerFormGroup.get('lastName').touched || registerFormGroup.get('lastName').dirty) && registerFormGroup.get('lastName')?.hasError('required')">
                           {{'LAST_NAME_IS_REQUIRED' | translate}}
                         </div>
                       </div>
                     </div>
                     <div class="col-sm-12">
                       <div class="mb-3">
-                        <label class="form-label">{{'EMAIL' | translate}}</label>
-                        <div class="input-group">
-                          <input formControlName="email" class="form-control" type="email" placeholder="Enter your email">
+                        <div class="form-outline" data-mdb-input-init>
+                          <input id="regEmail" formControlName="email" class="form-control" type="email" placeholder=" ">
+                          <label class="form-label" for="regEmail">{{'EMAIL' | translate}}</label>
                         </div>
                         <div class="text-danger"
                           *ngIf="(registerFormGroup.get('email').touched || registerFormGroup.get('email').dirty) && registerFormGroup.get('email')?.hasError('required')">
@@ -140,57 +127,58 @@
                         </div>
                       </div>
                     </div>
-                    <div class="col-sm-12">
+                    <div class="form-grid-2">
                       <div class="mb-3">
-                        <label class="form-label">{{'PASSWORD' | translate}}</label>
-                        <div class="input-group">
-                          <input [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control" placeholder="Enter your password">
+                        <div class="form-outline" data-mdb-input-init>
+                          <input id="regPassword" [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control" placeholder=" ">
                           <span class="input-icon-right" (click)="togglePasswordVisibility()">
                             <i class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</i>
                           </span>
+                          <label class="form-label" for="regPassword">{{'PASSWORD' | translate}}</label>
                         </div>
-                        <div class="text-danger"
-                          *ngIf="(registerFormGroup.get('password').touched || registerFormGroup.get('password').dirty) && registerFormGroup.get('password')?.hasError('required')">
+                        <div class="text-danger" *ngIf="(registerFormGroup.get('password').touched || registerFormGroup.get('password').dirty) && registerFormGroup.get('password')?.hasError('required')">
                           {{'PASSWORD_IS_REQUIRED' | translate}}
                         </div>
-                        <div class="text-danger"
-                          *ngIf="(registerFormGroup.get('password').touched || registerFormGroup.get('password').dirty) && registerFormGroup.get('password')?.hasError('minlength')">
+                        <div class="text-danger" *ngIf="(registerFormGroup.get('password').touched || registerFormGroup.get('password').dirty) && registerFormGroup.get('password')?.hasError('minlength')">
                           {{'PASSWORD_MIN_LENGTH' | translate}}
                         </div>
                       </div>
-                    </div>
-                    <div class="col-sm-12">
                       <div class="mb-3">
-                        <label class="form-label">{{'CONFIRM_PASSWORD' | translate}}</label>
-                        <div class="input-group">
-                          <input [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword" class="form-control" placeholder="Confirm your password">
+                        <div class="form-outline" data-mdb-input-init>
+                          <input id="regConfirmPassword" [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword" class="form-control" placeholder=" ">
+                          <span class="input-icon-right" (click)="togglePasswordVisibility()">
+                            <i class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</i>
+                          </span>
+                          <label class="form-label" for="regConfirmPassword">{{'CONFIRM_PASSWORD' | translate}}</label>
                         </div>
-                        <div class="text-danger"
-                          *ngIf="(registerFormGroup.get('confirmPassword').touched || registerFormGroup.get('confirmPassword').dirty) && registerFormGroup.get('confirmPassword')?.hasError('required')">
+                        <div class="text-danger" *ngIf="(registerFormGroup.get('confirmPassword').touched || registerFormGroup.get('confirmPassword').dirty) && registerFormGroup.get('confirmPassword')?.hasError('required')">
                           {{'CONFIRM_PASSWORD_IS_REQUIRED' | translate}}
                         </div>
-                        <div class="text-danger"
-                          *ngIf="registerFormGroup.errors?.['passwordMismatch'] && (registerFormGroup.get('confirmPassword').touched || registerFormGroup.get('confirmPassword').dirty)">
+                        <div class="text-danger" *ngIf="registerFormGroup.errors?.['passwordMismatch'] && (registerFormGroup.get('confirmPassword').touched || registerFormGroup.get('confirmPassword').dirty)">
                           {{'PASSWORDS_DO_NOT_MATCH' | translate}}
                         </div>
                       </div>
                     </div>
                     <div class="col-sm-12">
                       <div class="mb-3">
-                        <label class="form-label">{{'PHONE_NUMBER' | translate}}</label>
-                        <div class="input-group">
-                          <input formControlName="phoneNumber" class="form-control" type="tel" placeholder="Enter your phone number">
+                        <div class="form-outline" data-mdb-input-init>
+                          <input id="regPhone" formControlName="phoneNumber" class="form-control" type="tel" placeholder=" ">
+                          <label class="form-label" for="regPhone">{{'PHONE_NUMBER' | translate}}</label>
                         </div>
                       </div>
                     </div>
                     <div class="col-sm-12">
                       <div class="mb-3">
-                        <label class="form-label">{{'DEPARTMENT' | translate}}</label>
-                        <div class="input-group">
-                          <select formControlName="departmentId" class="form-control">
-                            <option value="">{{'SELECT_DEPARTMENT' | translate}}</option>
-                            <option *ngFor="let dept of departments" [value]="dept.id">{{dept.name}}</option>
-                          </select>
+                        <div class="form-outline department-dropdown" data-mdb-input-init [class.open]="isDeptOpen" (click)="toggleDepartmentDropdown($event)">
+                          <input id="regDepartmentDisplay" type="text" class="form-control department-display" [value]="selectedDepartmentName || ''" placeholder=" " readonly>
+                          <span class="input-icon-right">
+                            <i class="material-icons">chevron_right</i>
+                          </span>
+                          <label class="form-label" for="regDepartmentDisplay">{{'DEPARTMENT' | translate}}</label>
+                          <input type="hidden" formControlName="departmentId">
+                          <div class="dropdown-panel" *ngIf="isDeptOpen" (click)="$event.stopPropagation()">
+                            <div class="dropdown-item" *ngFor="let dept of departments" (click)="onSelectDepartment(dept)">{{dept.name}}</div>
+                          </div>
                         </div>
                         <div class="text-danger"
                           *ngIf="(registerFormGroup.get('departmentId').touched || registerFormGroup.get('departmentId').dirty) && registerFormGroup.get('departmentId')?.hasError('required')">

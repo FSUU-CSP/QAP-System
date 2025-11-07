@@ -8,7 +8,7 @@ import { DashboradService } from '../dashboard.service';
 })
 export class DocumentByCategoryChartComponent implements OnInit {
   single: any[] = [];
-  view: any[] = [700, 400];
+  view: [number, number] | undefined; // Make it responsive by removing fixed size
   constructor(private dashboardService: DashboradService) { }
 
   ngOnInit(): void {

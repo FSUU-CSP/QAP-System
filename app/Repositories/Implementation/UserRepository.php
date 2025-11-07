@@ -71,10 +71,16 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             // If no roles, grant default minimal claims for self-service
             if (empty($roleIds)) {
                 $defaultCodes = [
+                    'ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS',
                     'ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT',
                     'ASSIGNED_DOCUMENTS_SEND_EMAIL',
                     'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
                     'PROFILES_VIEW_MY_PROFILE',
+                    // Ensure default/no-role users can access submissions features
+                    'DOCUMENT_SUBMISSIONS_VIEW',
+                    'DOCUMENT_SUBMISSIONS_COMMENT',
+                    'DOCUMENT_SUBMISSIONS_DOWNLOAD',
+                    'DOCUMENT_SUBMISSIONS_ARCHIVE',
                 ];
                 foreach ($defaultCodes as $code) {
                     $actionId = Actions::where('code', $code)->value('id');

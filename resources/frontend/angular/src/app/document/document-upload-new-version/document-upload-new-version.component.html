@@ -20,13 +20,13 @@
 
     <div class="row mt-3">
       <div class="col-md-6">
-        <label>Name</label>
+        <label>{{ originalNameLabel }}</label>
         <input type="text" class="form-control" formControlName="originalName" placeholder="Enter file name to display">
       </div>
     </div>
 
-    <!-- Additional metadata fields -->
-    <div class="row mt-3">
+    <!-- Additional metadata fields (hidden for dynamic categories) -->
+    <div class="row mt-3" *ngIf="!isDynamicCategory">
       <div class="col-md-4">
         <label>Host/Organizer</label>
         <input type="text" class="form-control" formControlName="hostOrganizer" placeholder="Enter host or organizer">
@@ -39,6 +39,19 @@
         <label>Venue</label>
         <input type="text" class="form-control" formControlName="venue" placeholder="Enter venue">
       </div>
+    </div>
+
+    <!-- Dynamic fields (first maps to NAME/TITLE, others to extraData; 3 columns per row) -->
+    <div class="row mt-3" *ngIf="isDynamicCategory && dynamicExtras?.length">
+      <ng-container *ngFor="let f of dynamicExtras">
+        <div class="col-md-4 mb-3">
+          <label>{{f.label}}</label>
+          <ng-container [ngSwitch]="f.input_type">
+            <textarea class="form-control" *ngSwitchCase="'textarea'" [formControlName]="f.__cn" rows="3" [placeholder]="f.placeholder || ''"></textarea>
+            <input class="form-control" *ngSwitchDefault [type]="f.input_type || 'text'" [formControlName]="f.__cn" [placeholder]="f.placeholder || ''" />
+          </ng-container>
+        </div>
+      </ng-container>
     </div>
     
     <!-- Conversion Progress -->

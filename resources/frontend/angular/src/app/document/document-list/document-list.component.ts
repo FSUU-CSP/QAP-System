@@ -94,6 +94,7 @@ export class DocumentListComponent
   selection = new SelectionModel<DocumentInfo>(true, []);
   max = new Date();
   direction: Direction;
+  isBulkProcessing = false;
   
   // Hover preview properties (overlay first-page preview like View Profile)
   private hoverPreviewRef: any = null;
@@ -142,6 +143,56 @@ export class DocumentListComponent
     window.addEventListener('doc-unread-cleared', this.onUnreadCleared as any);
     window.addEventListener('doc-decrement-unread', this.onDecrementUnread as any);
     window.addEventListener('notif-refresh', this.onNotifRefresh as any);
+  }
+
+  async bulkArchiveSelected() {
+    const selected = this.selection.selected || [];
+    if (!selected.length || this.isBulkProcessing) { return; }
+    const confirmed$ = this.commonDialogService.deleteConformationDialog('Are you sure you want to archive the selected documents?', `${selected.length} document(s)`);
+    this.sub$.sink = confirmed$.subscribe(async (ok) => {
+      if (!ok) { return; }
+      this.isBulkProcessing = true;
+      let success = 0; let failed = 0;
+      for (const doc of selected) {
+        try {
+          await this.documentService.archiveDocument(doc.id).toPromise();
+          this.addDocumentTrail(doc.id, DocumentOperation.Archived.toString());
+          success++;
+        } catch {
+          failed++;
+        }
+        await new Promise(r => setTimeout(r, 120));
+      }
+      this.isBulkProcessing = false;
+      this.toastrService.success(`Archived ${success} document(s)${failed ? `, ${failed} failed` : ''}.`);
+      this.dataSource.loadDocuments(this.documentResource);
+      this.selection.clear();
+    });
+  }
+
+  async bulkDeleteSelected() {
+    const selected = this.selection.selected || [];
+    if (!selected.length || this.isBulkProcessing) { return; }
+    const confirmed$ = this.commonDialogService.deleteConformationDialog('Are you sure you want to delete the selected documents?', `${selected.length} document(s)`);
+    this.sub$.sink = confirmed$.subscribe(async (ok) => {
+      if (!ok) { return; }
+      this.isBulkProcessing = true;
+      let success = 0; let failed = 0;
+      for (const doc of selected) {
+        try {
+          await this.documentService.deleteDocument(doc.id).toPromise();
+          this.addDocumentTrail(doc.id, DocumentOperation.Deleted.toString());
+          success++;
+        } catch {
+          failed++;
+        }
+        await new Promise(r => setTimeout(r, 120));
+      }
+      this.isBulkProcessing = false;
+      this.toastrService.success(`Deleted ${success} document(s)${failed ? `, ${failed} failed` : ''}.`);
+      this.dataSource.loadDocuments(this.documentResource);
+      this.selection.clear();
+    });
   }
 
   private onUnreadCleared = (e: any) => {

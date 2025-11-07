@@ -130,6 +130,17 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
       } catch { /* ignore */ }
     }, 200);
   }
+
+  // Scroll helpers
+  scrollToTop(): void {
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { window.scrollTo(0, 0); }
+  }
+  scrollToBottom(): void {
+    try {
+      const h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      window.scrollTo({ top: h, behavior: 'smooth' });
+    } catch { window.scrollTo(0, document.body.scrollHeight || 0); }
+  }
   onVersionMouseMove(_: any, event: MouseEvent) {
     this.lastMouseEvent = event;
     if (!this.hoverOverlayRef) { return; }

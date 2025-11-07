@@ -92,6 +92,7 @@ class DocumentConversionService
         return null;
     }
 
+
     /**
      * Convert image files to PDF
      */
@@ -170,96 +171,7 @@ class DocumentConversionService
         }
     }
 
-    /**
-     * Convert Word documents to PDF
-     */
-    private function convertWordToPdf(string $filePath, string $fileName, string $storagePath): array
-    {
-        try {
-            // Load Word document
-            $phpWord = IOFactory::load($filePath);
-            
-            // Convert to HTML
-            $htmlWriter = IOFactory::createWriter($phpWord, 'HTML');
-            $htmlContent = $htmlWriter->getContent();
-            
-            // Generate PDF from HTML
-            $pdfPath = $this->generatePdfFromHtml($htmlContent, $fileName, $storagePath);
 
-            return [
-                'success' => true,
-                'file_path' => $pdfPath,
-                'converted' => true,
-                'conversion_type' => 'word_to_pdf',
-                'message' => 'Word document successfully converted to PDF'
-            ];
-
-        } catch (\Exception $e) {
-            return [
-                'success' => false,
-                'error' => 'Word conversion failed: ' . $e->getMessage()
-            ];
-        }
-    }
-
-    /**
-     * Convert Excel documents to PDF
-     */
-    private function convertExcelToPdf(string $filePath, string $fileName, string $storagePath): array
-    {
-        try {
-            // Load Excel document
-            $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($filePath);
-            
-            // Convert to HTML
-            $htmlWriter = new \PhpOffice\PhpSpreadsheet\Writer\Html($spreadsheet);
-            $htmlContent = $htmlWriter->generateHTMLAll();
-            
-            // Generate PDF from HTML
-            $pdfPath = $this->generatePdfFromHtml($htmlContent, $fileName, $storagePath);
-
-            return [
-                'success' => true,
-                'file_path' => $pdfPath,
-                'converted' => true,
-                'conversion_type' => 'excel_to_pdf',
-                'message' => 'Excel document successfully converted to PDF'
-            ];
-
-        } catch (\Exception $e) {
-            return [
-                'success' => false,
-                'error' => 'Excel conversion failed: ' . $e->getMessage()
-            ];
-        }
-    }
-
-    /**
-     * Convert PowerPoint documents to PDF
-     */
-    private function convertPowerPointToPdf(string $filePath, string $fileName, string $storagePath): array
-    {
-        try {
-            // For PowerPoint, we'll use a simpler approach
-            // You might want to use LibreOffice command line for better results
-            $htmlContent = $this->createPowerPointHtml($fileName);
-            $pdfPath = $this->generatePdfFromHtml($htmlContent, $fileName, $storagePath);
-
-            return [
-                'success' => true,
-                'file_path' => $pdfPath,
-                'converted' => true,
-                'conversion_type' => 'powerpoint_to_pdf',
-                'message' => 'PowerPoint document converted to PDF (Note: Complex formatting may be simplified)'
-            ];
-
-        } catch (\Exception $e) {
-            return [
-                'success' => false,
-                'error' => 'PowerPoint conversion failed: ' . $e->getMessage()
-            ];
-        }
-    }
 
     /**
      * Convert text files to PDF
@@ -360,32 +272,6 @@ class DocumentConversionService
         ";
     }
 
-    /**
-     * Create HTML for PowerPoint placeholder
-     */
-    private function createPowerPointHtml(string $fileName): string
-    {
-        return "
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <meta charset='UTF-8'>
-            <style>
-                body { font-family: Arial, sans-serif; margin: 20px; text-align: center; }
-                .notice { background: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px solid #dee2e6; }
-            </style>
-        </head>
-        <body>
-            <div class='notice'>
-                <h2>PowerPoint Document: {$fileName}</h2>
-                <p>This PowerPoint document has been converted to PDF.</p>
-                <p><strong>Note:</strong> Complex formatting and animations may not be preserved in PDF format.</p>
-                <p>For best results, please export your PowerPoint presentation as PDF from the original application.</p>
-            </div>
-        </body>
-        </html>
-        ";
-    }
 
     /**
      * Get supported file formats
