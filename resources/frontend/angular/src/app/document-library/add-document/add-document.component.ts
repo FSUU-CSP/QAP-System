@@ -305,11 +305,12 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
     }
 
     const selectedUsers: User[] = this.documentForm.get('selectedUsers').value ?? [];
-    const allUsers: User[] = [...selectedUsers, ...deptUsers];
-    if (allUsers.length > 0) {
+    const userPermissions: any[] = [];
+    // Explicit user selections use user permission time bounds
+    if (selectedUsers.length > 0) {
       const userFormGroup = this.userPermissionFormGroup;
-      document.documentUserPermissions = allUsers.map((user) => {
-        return {
+      selectedUsers.forEach((user) => {
+        userPermissions.push({
           id: '',
           documentId: '',
           userId: user.id,
@@ -317,8 +318,26 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
           startDate: userFormGroup.get('startDate').value,
           endDate: userFormGroup.get('endDate').value,
           isAllowDownload: userFormGroup.get('isAllowDownload').value,
-        };
+        });
       });
+    }
+    // Users coming from selected departments inherit department time bounds
+    if (deptUsers.length > 0) {
+      const deptFormGroup = this.departmentPermissionFormGroup;
+      deptUsers.forEach((user) => {
+        userPermissions.push({
+          id: '',
+          documentId: '',
+          userId: user.id,
+          isTimeBound: deptFormGroup.get('isTimeBound').value,
+          startDate: deptFormGroup.get('startDate').value,
+          endDate: deptFormGroup.get('endDate').value,
+          isAllowDownload: deptFormGroup.get('isAllowDownload').value,
+        });
+      });
+    }
+    if (userPermissions.length > 0) {
+      document.documentUserPermissions = userPermissions;
     }
 
     // Map department selections to department permissions

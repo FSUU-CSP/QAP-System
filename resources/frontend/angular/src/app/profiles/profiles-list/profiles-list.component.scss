@@ -48,17 +48,23 @@
 }
 
 .profile-card {
-  border: 1px solid #d1e3f8;
-  border-radius: 6px;
-  background: #fff;
+  border-radius: 10px;
+  /* Brand gradient border around each card */
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(135deg, #3572EF, #14238A) border-box;
+  border: 2px solid transparent;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   margin-bottom: 24px;
+  overflow: hidden;
+
+  &:hover {
+    box-shadow: 0 6px 18px rgba(20, 35, 138, 0.15);
+  }
 
   &__header {
-    border-top-left-radius: 6px;
-    border-top-right-radius: 6px;
-    height: 10px;
-    background: linear-gradient(90deg, #063b79 0%, #00a2ff 60%, #72d0ff 100%);
+    height: 8px;
+    background: linear-gradient(90deg, #3572EF 0%, #14238A 100%);
   }
 
   &__name {
@@ -97,9 +103,12 @@
   }
 
   &__btn {
-    border: 1px solid #3c69c7;
-    color: #3c69c7;
-    background: #fff;
+    /* Gradient border button */
+    background:
+      linear-gradient(#ffffff, #ffffff) padding-box,
+      linear-gradient(135deg, #3572EF, #14238A) border-box;
+    border: 1px solid transparent;
+    color: #3572EF;
     padding: 8px 14px;
     border-radius: 6px;
     font-size: 14px;
@@ -112,7 +121,8 @@
     }
 
     &:hover {
-      background: #f5f9ff;
+      background: linear-gradient(135deg, #3572EF, #14238A);
+      color: #fff;
     }
   }
 }
