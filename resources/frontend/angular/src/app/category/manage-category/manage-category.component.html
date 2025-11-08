@@ -56,16 +56,16 @@
       </div>
 
       <div class="add-field-wrapper">
-        <button type="button" class="btn btn-outline-secondary w-100" (click)="addField()">
+        <button type="button" class="btn btn-outline-primary w-100" (click)="addField()">
           <span class="me-2">+</span> Add Another Input Field
         </button>
       </div>
       <small class="text-muted" *ngIf="isEdit && fields?.length===0 && data?.parentId">Inherits fields from parent category unless you define fields here.</small>
     </div>
   </div>
-  <div mat-dialog-actions class="actions justify-content-start gap-2">
+  <div mat-dialog-actions class="actions">
     <button type="submit" *hasClaim="'DOCUMENT_CATEGORY_MANAGE_DOCUMENT_CATEGORY'"
-      class="btn btn-dark" cdkFocusInitial>Save</button>
-    <button type="button" class="btn btn-light ms-2" (click)="onCancel()">Cancel</button>
+      class="btn btn-primary btn-sm me-2" cdkFocusInitial>Save</button>
+    <button type="button" class="btn btn-danger btn-sm" (click)="onCancel()">Cancel</button>
   </div>
 </form>

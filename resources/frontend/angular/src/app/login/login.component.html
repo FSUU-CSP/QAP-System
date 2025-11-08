@@ -1,6 +1,13 @@
 <div class="container-fluid p-0">
-  <div class="row g-0 justify-content-center">
-    <div class="col-lg-5 col-md-8 col-sm-10">
+  <div class="row g-0">
+    <!-- Left image/banner -->
+    <div class="col-lg-7 d-none d-lg-block">
+      <div class="auth-bg">
+        <div class="bg-overlay" [ngStyle]="{'background-image': bannerImage ? 'url(' + bannerImage + ')' : 'url(assets/images/fsuu-building.jpg)'}"></div>
+      </div>
+    </div>
+    <!-- Right auth panel -->
+    <div class="col-12 col-sm-10 col-md-8 col-lg-5 ms-auto">
       <div class="auth-content p-4 d-flex align-items-center min-vh-100">
         <div class="w-100">
           <div class="row justify-content-center">

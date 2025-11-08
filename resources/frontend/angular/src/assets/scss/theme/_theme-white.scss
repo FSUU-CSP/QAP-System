@@ -168,6 +168,36 @@
   }
 }
 
+/* Map success buttons to primary brand color (no green) */
+.btn-success {
+  background-color: $theme-white-active-color !important;
+  border-color: $theme-white-active-color !important;
+  color: #fff !important;
+
+  &:hover,
+  &:active,
+  &:focus,
+  &:disabled {
+    background-color: $theme-white-active-color !important;
+    border-color: $theme-white-active-color !important;
+    color: #fff !important;
+  }
+}
+
+.btn-outline-success {
+  color: $theme-white-active-color !important;
+  border-color: $theme-white-active-color !important;
+  background: transparent !important;
+
+  &:hover,
+  &:active,
+  &:focus {
+    background-color: $theme-white-active-color !important;
+    color: #fff !important;
+    border-color: $theme-white-active-color !important;
+  }
+}
+
 .btn-outline-primary {
   background: 0 0 !important;
   color: $theme-white-bar !important;

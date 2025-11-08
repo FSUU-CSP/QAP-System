@@ -71,22 +71,22 @@ mat-progress-bar {
     font-weight: 500;
     
     &.btn-success {
-        background-color: #28a745;
-        border-color: #28a745;
+        background-color: #3572ef;
+        border-color: #3572ef;
         
         &:hover {
-            background-color: #218838;
-            border-color: #1e7e34;
+            background-color: #2f65d2;
+            border-color: #2b5ec3;
         }
     }
     
     &.btn-danger {
-        background-color: #dc3545;
-        border-color: #dc3545;
+        background-color: #f36d6d;
+        border-color: #f36d6d;
         
         &:hover {
-            background-color: #c82333;
-            border-color: #bd2130;
+            background-color: #da5f5f;
+            border-color: #c34c4c;
         }
     }
 }

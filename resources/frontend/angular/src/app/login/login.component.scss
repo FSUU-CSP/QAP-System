@@ -15,16 +15,17 @@
         &::before { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.3); z-index: 1; }
     }
     
-    
-    @media (max-width: 1200px) { display: none; }
+    /* Keep banner visible from lg (≥992px) upward only; hidden on md and below */
+    @media (max-width: 991px) { display: none; }
 }
 
 
 .auth-content {
     height: 100vh;
     display: flex;
-    
+    align-items: center;
     position: relative;
+    overflow-y: auto;
     
     @media (max-width: 1200px) { background: #f1f2f7; }
     @media (max-width: 576px) { padding: 20px 15px !important; }
@@ -36,7 +37,8 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
-    @media (max-width: 576px) { grid-template-columns: 1fr; }
+    /* Collapse to single column on tablets and below */
+    @media (max-width: 768px) { grid-template-columns: 1fr; }
 }
 
 // Replace old logo styles with minimized responsive grouping
@@ -416,6 +418,51 @@ input, select, textarea {
 @keyframes spinArc {
     from { transform: rotate(0deg); }
     to   { transform: rotate(360deg); }
+}
+
+/* Inner glow directly behind the logo image */
+.logo-full {
+    position: absolute; /* already set above; re-assert for specificity */
+}
+.logo-full::before {
+    content: '';
+    position: absolute;
+    inset: -6%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, rgba(124,131,255,0.45) 0%, rgba(124,131,255,0.15) 35%, rgba(124,131,255,0.0) 60%);
+    filter: blur(6px);
+    z-index: 1;
+    animation: innerGlowPulse 2.2s ease-in-out infinite;
+    pointer-events: none;
+}
+.logo-full img {
+    position: relative;
+    z-index: 2;
+}
+@keyframes innerGlowPulse {
+    0%   { transform: scale(0.95); opacity: 0.65; }
+    50%  { transform: scale(1.05); opacity: 0.95; }
+    100% { transform: scale(0.95); opacity: 0.65; }
+}
+
+/* Small height devices: keep header (title/logo) visible and allow scrolling */
+@media (max-height: 700px) {
+    .auth-content {
+        align-items: flex-start !important;
+        padding-top: 12px !important;
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .logo-container {
+        width: clamp(80px, 18vh, 110px);
+        height: clamp(80px, 18vh, 110px);
+        margin: 8px auto 8px;
+    }
+    .auth-card {
+        margin-top: 12px !important;
+    }
 }
 
 // Auth title and subtitle

@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { DocumentInfo } from '@core/domain-classes/document-info';
 import { DocumentResource } from '@core/domain-classes/document-resource';
@@ -25,8 +25,9 @@ export class DocumentService {
     );
 
     const url = `document/${document.id}`;
+    const headers = new HttpHeaders({ 'X-Show-Loader': '1' });
     return this.httpClient
-      .put<DocumentInfo>(url, document)
+      .put<DocumentInfo>(url, document, { headers })
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
@@ -62,8 +63,9 @@ export class DocumentService {
       JSON.stringify(document.documentDepartmentPermissions ?? [])
     );
 
+    const headers = new HttpHeaders({ 'X-Show-Loader': '1' });
     return this.httpClient
-      .post<DocumentInfo>(url, formData)
+      .post<DocumentInfo>(url, formData, { headers })
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
@@ -144,8 +146,9 @@ export class DocumentService {
     // Research
     formData.append('resConferenceOrganizer', document.resConferenceOrganizer ?? '');
     formData.append('resVenueDate', document.resVenueDate ?? '');
+    const headers = new HttpHeaders({ 'X-Show-Loader': '1' });
     return this.httpClient
-      .post<DocumentInfo>(url, formData)
+      .post<DocumentInfo>(url, formData, { headers })
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
@@ -171,15 +174,17 @@ export class DocumentService {
     if (document.creDesignation) formData.append('creDesignation', document.creDesignation);
     if (document.creInclusiveDates) formData.append('creInclusiveDates', document.creInclusiveDates);
     if (document.creVenue) formData.append('creVenue', document.creVenue);
+    const headers = new HttpHeaders({ 'X-Show-Loader': '1' });
     return this.httpClient
-      .post<DocumentInfo>(url, formData)
+      .post<DocumentInfo>(url, formData, { headers })
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
   updateVersionFields(versionId: string, fields: any) {
     const url = `documentversion/${versionId}/fields`;
+    const headers = new HttpHeaders({ 'X-Show-Loader': '1' });
     return this.httpClient
-      .post(url, fields)
+      .post(url, fields, { headers })
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 

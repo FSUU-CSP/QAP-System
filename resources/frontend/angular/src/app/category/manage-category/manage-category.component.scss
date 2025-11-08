@@ -1,19 +1,20 @@
 .manage-category {
   .section-title {
-    font-weight: 700;
-    font-size: 12px;
-    letter-spacing: .06em;
-    color: #676a6c;
-    margin: 8px 0 12px;
-    text-transform: uppercase;
+    color: #5a5c69 !important;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e3e6f0;
   }
+  .section-title.mt-3 { margin-top: 12px !important; }
 
   .field-builder {
     .field-card {
-      border: 1px solid #eee;
+      border: 1px solid #e9ecef;
       border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
       background: #fff;
       width: 100%;
       position: relative;
@@ -34,7 +35,7 @@
       text-decoration: none !important;
     }
     .remove-btn i { line-height: 1; }
-    .divider { border-top: 1px solid #eee; margin: 10px 0; }
+    .divider { border-top: 1px solid #eee; margin: 8px 0; }
     .small-label { font-size: 12px; font-weight: 600; color: #868686; text-transform: uppercase; }
     .required-strong { font-weight: 600; }
     .add-field-wrapper {
@@ -46,17 +47,8 @@
 .actions {
   display: flex;
   justify-content: flex-start;
-  width: 50%;
-  .btn-dark {
-    background-color: #111;
-    color: #fff;
-    border-radius: 8px;
-    padding: 8px 18px;
-  }
-  .btn-light {
-    background: #f5f5f5;
-    border-radius: 8px;
-    padding: 8px 18px;
-  }
+  width: auto;
+  margin-top: 8px;
+  .btn + .btn { margin-left: 8px; }
 }
 
