@@ -12,6 +12,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTableModule } from '@angular/material/table';
 import { PipesModule } from '@shared/pipes/pipes.module';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { SharedModule } from '@shared/shared.module';
 
 @NgModule({
   declarations: [DocumentAuditTrailComponent],
@@ -27,6 +28,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
     TranslateModule,
     NgSelectModule,
     PipesModule,
+    SharedModule,
   ],
 })
 export class DocumentAuditTrailModule {}

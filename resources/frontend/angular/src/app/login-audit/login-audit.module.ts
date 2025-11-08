@@ -9,6 +9,7 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { PipesModule } from '@shared/pipes/pipes.module';
+import { SharedModule } from '@shared/shared.module';
 
 @NgModule({
   declarations: [LoginAuditListComponent],
@@ -21,7 +22,8 @@ import { PipesModule } from '@shared/pipes/pipes.module';
     MatInputModule,
     LoginAuditRoutingModule,
     TranslateModule,
-    PipesModule
+    PipesModule,
+    SharedModule
   ],
 })
 export class LoginAuditModule {}

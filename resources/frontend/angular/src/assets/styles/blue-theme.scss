@@ -15,26 +15,105 @@
 //    `@include mat.legacy-typography-hierarchy(mat.define-legacy-typography-config());`
 @include mat.core();
 
-// Define the palettes for your theme using the Material Design palettes available in palette.scss
-// (imported above). For each palette, you can optionally specify a default, lighter, and darker
-// hue. Available color palettes: https://material.io/design/color/
-$candy-app-primary: mat.define-palette(mat.$blue-palette);
-$candy-app-accent:  mat.define-palette(mat.$pink-palette, A200, A100, A400);
+// Primary palette using brand color #3572EF for the 500 tone
+$app-primary-map: (
+  50 : #eaf2ff,
+  100: #cddfff,
+  200: #a7c6ff,
+  300: #7eabff,
+  400: #5c94ff,
+  500: #3572ef,
+  600: #2f66d6,
+  700: #2959bc,
+  800: #234da3,
+  900: #1d4189,
+  contrast: (
+    50 : rgba(0,0,0,0.87),
+    100: rgba(0,0,0,0.87),
+    200: rgba(0,0,0,0.87),
+    300: #fff,
+    400: #fff,
+    500: #fff,
+    600: #fff,
+    700: #fff,
+    800: #fff,
+    900: #fff
+  )
+);
 
-// The warn palette is optional (defaults to red).
-$candy-app-warn:    mat.define-palette(mat.$red-palette);
+$candy-app-primary: mat.define-palette($app-primary-map, 500, 100, 700);
+// Secondary palette for accent using brand color #14238A
+$app-secondary-map: (
+  50 : #e9ecf9,
+  100: #c7cdef,
+  200: #a1abe5,
+  300: #7a89db,
+  400: #5d6fd4,
+  500: #14238a,
+  600: #111f7b,
+  700: #0f1a6a,
+  800: #0c165a,
+  900: #091046,
+  contrast: (
+    50 : rgba(0,0,0,0.87),
+    100: rgba(0,0,0,0.87),
+    200: #fff,
+    300: #fff,
+    400: #fff,
+    500: #fff,
+    600: #fff,
+    700: #fff,
+    800: #fff,
+    900: #fff
+  )
+);
+$candy-app-accent:  mat.define-palette($app-secondary-map, 500, 100, 700);
 
-// Create the theme object. A theme consists of configurations for individual
-// theming systems such as `color` or `typography`.
+// Warn palette using #F36D6D
+$app-warn-map: (
+  50 : #feefef,
+  100: #fcd9d9,
+  200: #f9bebe,
+  300: #f6a3a3,
+  400: #f48989,
+  500: #f36d6d,
+  600: #e25f5f,
+  700: #c75151,
+  800: #ab4444,
+  900: #8e3737,
+  contrast: (
+    50 : rgba(0,0,0,0.87),
+    100: rgba(0,0,0,0.87),
+    200: rgba(0,0,0,0.87),
+    300: rgba(0,0,0,0.87),
+    400: #fff,
+    500: #fff,
+    600: #fff,
+    700: #fff,
+    800: #fff,
+    900: #fff
+  )
+);
+$candy-app-warn:    mat.define-palette($app-warn-map, 500, 100, 700);
+
+// App typography using Poppins
+$app-font-family: 'Poppins, sans-serif';
+$app-typography: mat.define-typography-config(
+  $font-family: $app-font-family
+);
+
+// Create the theme object. Include custom typography
 $candy-app-theme: mat.define-light-theme((
   color: (
     primary: $candy-app-primary,
     accent: $candy-app-accent,
     warn: $candy-app-warn,
-  )
+  ),
+  typography: $app-typography
 ));
 
 // Include theme styles for core and each component used in your app.
 // Alternatively, you can import and @include the theme mixins for each component
 // that you are using.
 @include mat.all-component-themes($candy-app-theme);
+@include mat.all-component-typographies($app-typography);

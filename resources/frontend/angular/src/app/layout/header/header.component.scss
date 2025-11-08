@@ -65,3 +65,40 @@
     align-items: center;
     line-height: 18px;
 }
+
+/* Header breadcrumb next to the menu button */
+.header-breadcrumb {
+    --bs-breadcrumb-divider: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='%236c757d'/%3E%3C/svg%3E");
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+}
+.header-breadcrumb .breadcrumb {
+    padding: 0;
+    background: transparent;
+    margin-bottom: 0;
+}
+.header-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+    color: #6c757d;
+}
+.header-breadcrumb .breadcrumb a {
+    color: #6c757d;
+    text-decoration: none;
+}
+.header-breadcrumb .breadcrumb .active {
+    color: #0f172a; /* slate-900 */
+}
+
+/* keep left group vertically centered and responsive */
+.header-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+@media (max-width: 576px) {
+    /* hide breadcrumb on very small screens to preserve space */
+    .header-breadcrumb {
+        display: none;
+    }
+}

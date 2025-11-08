@@ -40,6 +40,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { CommonModule } from '@angular/common';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatButtonModule } from '@angular/material/button';
+import { SharedModule } from '@shared/shared.module';
 
 @Component({
   selector: 'app-reminder-detail',
@@ -58,7 +59,8 @@ import { MatButtonModule } from '@angular/material/button';
     CommonModule,
     MatProgressSpinnerModule,
     MatDialogModule,
-    MatButtonModule
+    MatButtonModule,
+    SharedModule
   ],
 })
 export class ReminderDetailComponent extends BaseComponent implements OnInit {

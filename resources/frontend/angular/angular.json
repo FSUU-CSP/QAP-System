@@ -48,7 +48,7 @@
             ],
             "styles": [
               "node_modules/ngx-toastr/toastr.css",
-              "@angular/material/prebuilt-themes/indigo-pink.css",
+              "src/assets/styles/blue-theme.scss",
               "./node_modules/bootstrap/dist/css/bootstrap.min.css",
 
               "src/assets/scss/style.scss",

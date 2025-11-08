@@ -12,7 +12,7 @@
   
   <div class="modal-content">
     <div *ngIf="isLoading" class="loading-content">
-      <mat-spinner diameter="40"></mat-spinner>
+      <app-loader-boxes></app-loader-boxes>
       <p>Loading terms and conditions...</p>
     </div>
     <div *ngIf="!isLoading" class="terms-content" [innerHTML]="termsContent"></div>

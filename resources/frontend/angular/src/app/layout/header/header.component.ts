@@ -45,6 +45,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   direction: Direction;
   private notifTimer: any;
   private lastNotifiedCount: number = -1;
+  breadcrumbSegments: Array<{ label: string; url: string }> = [];
 
   constructor(
     @Inject(DOCUMENT) private document: Document,
@@ -82,6 +83,17 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.setDefaultLanguage();
     this.companyProfileSubscription();
     this.getLangDir();
+    // Build breadcrumb on navigation changes
+    this.router.events.subscribe((evt) => {
+      // Only update on successful navigation end
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      if ((evt as any)?.urlAfterRedirects !== undefined) {
+        const url = (evt as any).urlAfterRedirects || this.router.url || '/';
+        this.buildBreadcrumb(url);
+      }
+    });
+    // Initial breadcrumb
+    this.buildBreadcrumb(this.router.url || '/');
     // Live update for bell count when unread comments are marked read in other views
     window.addEventListener('notif-decrement', (e: any) => {
       const dec = e?.detail?.decrement || 1;
@@ -225,5 +237,30 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   logout() {
     this.securityService.logout();
+  }
+
+  private buildBreadcrumb(url: string) {
+    const segments = (url || '/')
+      .split('?')[0]
+      .split('#')[0]
+      .split('/')
+      .filter(Boolean);
+    const crumbs: Array<{ label: string; url: string }> = [];
+    let path = '';
+    segments.forEach((seg, idx) => {
+      path += '/' + seg;
+      const label = this.formatSegment(seg);
+      crumbs.push({ label, url: path });
+    });
+    this.breadcrumbSegments = crumbs;
+    this.cd.detectChanges();
+  }
+
+  private formatSegment(seg: string): string {
+    return (seg || '')
+      .replace(/-/g, ' ')
+      .replace(/_/g, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/^\w/, (c) => c.toUpperCase());
   }
 }

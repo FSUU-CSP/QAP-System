@@ -29,11 +29,8 @@ const routes: Routes = [
         children: [
           {
             path: '',
-            canLoad: [AuthGuard],
-            loadChildren: () =>
-              import('./document-library/document-library.module').then(
-                (m) => m.DocumentLibraryModule
-              ),
+            pathMatch: 'full',
+            redirectTo: 'dashboard'
           },
           {
             path: 'my-profile',
@@ -46,6 +43,14 @@ const routes: Routes = [
             loadChildren: () =>
               import('./dashboard/dashboard.module').then(
                 (m) => m.DashboardModule
+              ),
+          },
+          {
+            path: 'assigned-documents',
+            canLoad: [AuthGuard],
+            loadChildren: () =>
+              import('./document-library/document-library.module').then(
+                (m) => m.DocumentLibraryModule
               ),
           },
           {

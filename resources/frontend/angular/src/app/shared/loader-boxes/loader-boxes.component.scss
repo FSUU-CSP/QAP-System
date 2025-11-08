@@ -1,0 +1,42 @@
+/* Minimal radial-dot spinner with size control */
+.custom-loader {
+  --size: 50px;
+  /* derived measures from a 50px base so it scales proportionally */
+  --dot: calc(var(--size) * 0.24);      /* 12px when size=50 */
+  --dot-sm: calc(var(--size) * 0.16);   /* 8px when size=50 */
+  --gap: calc(var(--size) * 0.08);      /* 4px when size=50 */
+
+  width: var(--size);
+  height: var(--size);
+  display: grid;
+}
+
+.custom-loader::before,
+.custom-loader::after {
+  content: "";
+  grid-area: 1/1;
+  --c: radial-gradient(farthest-side,#1692f8 92%,rgba(179, 53, 53, 0));
+  background:
+    var(--c) 50% 0,
+    var(--c) 50% 100%,
+    var(--c) 100% 50%,
+    var(--c) 0 50%;
+  background-repeat: no-repeat;
+  background-size: var(--dot) var(--dot);
+  animation: s2 2s infinite;
+}
+
+.custom-loader::before {
+  margin: var(--gap);
+  filter: hue-rotate(45deg);
+  background-size: var(--dot-sm) var(--dot-sm);
+  animation-timing-function: linear;
+}
+
+@keyframes s2 {
+  100% {
+    transform: rotate(.5turn);
+  }
+}
+
+

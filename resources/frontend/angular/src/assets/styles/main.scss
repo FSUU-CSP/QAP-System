@@ -59,11 +59,13 @@ html {
   -o-background-size: cover;
   background-size: cover;
   scroll-behavior: smooth;
+  // Ensure MDC components default to Poppins
+  --mdc-typography-font-family: 'Poppins', sans-serif;
 }
 
 body {
   color: $gray;
-  font-family: "Open Sans", sans-serif !important;
+  font-family: "Poppins", sans-serif !important;
   height: 100%;
   background-color: #fff;
   font-size: 15px;
@@ -91,11 +93,57 @@ body {
   display: block;
 }
 
+// Force Poppins on Angular Material/MDC components (including data tables)
+html, body, button, input, select, textarea,
+.mat-typography, .mdc-typography, .mat-mdc, .mat-mdc-table,
+.mat-mdc-header-cell, .mat-mdc-cell, .cdk-header-cell, .cdk-cell,
+.mdc-data-table, .mdc-data-table__cell, .mdc-data-table__header-cell {
+  font-family: 'Poppins', sans-serif !important;
+}
+
+// Mat sort header text inside table headers
+.mat-sort-header-container,
+.mat-sort-header-content {
+  font-family: 'Poppins', sans-serif !important;
+}
+
+// Last-resort enforcement for all text inside Material data tables
+.mat-mdc-table :not(.material-icons):not(.material-icons-outlined):not(.material-icons-round):not(.material-icons-two-tone):not(.material-icons-sharp) {
+  font-family: 'Poppins', sans-serif !important;
+}
+
+// Keep Material Icons using their own font
+.material-icons, .material-icons-outlined, .material-icons-round,
+.material-icons-two-tone, .material-icons-sharp {
+  font-family: 'Material Icons' !important;
+}
+
 .sidebar {
   width: 100px;
   position: fixed;
   top: 55px;
   z-index: 101;
+  background-color: #291271;
+  background-image: url('../images/sidebar.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  // Force inner containers to inherit the brand background
+  #leftsidebar&,
+  #leftsidebar& .menu,
+  #leftsidebar& .list {
+    background-color: #291271 !important;
+  }
+
+  // Improve contrast for sidebar items
+  #leftsidebar& .list li a,
+  #leftsidebar& .list li .menu-top,
+  #leftsidebar& .header,
+  #leftsidebar& .hide-menu,
+  #leftsidebar& .sidebarIcon {
+    color: #ffffff !important;
+  }
 }
 
 .content-area {

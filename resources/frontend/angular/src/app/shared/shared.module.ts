@@ -22,6 +22,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { MaterialModule } from './material.module';
 import { FeatherIconsModule } from './components/feather-icons/feather-icons.module';
 import { NoPreviewAvailableComponent } from './no-preview-available/no-preview-available.component';
+import { LoaderBoxesComponent } from './loader-boxes/loader-boxes.component';
 @NgModule({
   declarations: [
     HasClaimDirective,
@@ -34,6 +35,7 @@ import { NoPreviewAvailableComponent } from './no-preview-available/no-preview-a
     VideoPreviewComponent,
     DocumentMetadataModalComponent,
     NoPreviewAvailableComponent,
+    LoaderBoxesComponent,
   ],
   imports: [
     CommonModule,
@@ -67,6 +69,7 @@ import { NoPreviewAvailableComponent } from './no-preview-available/no-preview-a
     PipesModule,
     NgSelectModule,
     MatAutocompleteModule,
+    LoaderBoxesComponent,
   ],
 })
 export class SharedModule {}

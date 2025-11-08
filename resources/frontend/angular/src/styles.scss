@@ -1,5 +1,5 @@
   /* You can add global styles to this file, and also import other style files */
-  @import '@angular/material/prebuilt-themes/deeppurple-amber.css';
+  // Custom Angular Material theme is provided via assets/styles/blue-theme.scss in angular.json
   @import 'node_modules/ng-pick-datetime-ex/assets/style/picker.min.css';
   @import '../node_modules/angular-calendar/css/angular-calendar.css';
   @import "~@ng-select/ng-select/themes/default.theme.css";
@@ -173,6 +173,29 @@
 
   .preview-link:hover {
     text-decoration: underline;
+  }
+
+  /* Unified gradient container styling */
+  :root {
+    --container-radius: 12px;
+    --container-border-start: #eceff4;
+    --container-border-end: #cfd5e0;
+    --container-shadow: 0 12px 24px rgba(16, 24, 40, 0.06), 0 4px 8px rgba(16, 24, 40, 0.04);
+  }
+
+  /* Apply to common container elements across the app */
+  .container-gradient,
+  .card,
+  .mat-card,
+  .modal-content,
+  .profile-form-section,
+  .tab-card {
+    border-radius: var(--container-radius);
+    background:
+      linear-gradient(#ffffff, #ffffff) padding-box,
+      linear-gradient(180deg, var(--container-border-start), var(--container-border-end)) border-box;
+    border: 1px solid transparent;
+    box-shadow: var(--container-shadow);
   }
 
 

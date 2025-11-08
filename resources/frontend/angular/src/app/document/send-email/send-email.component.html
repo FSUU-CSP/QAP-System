@@ -62,7 +62,7 @@
                 </span>
               </div>
               <div class="loading-shade" *ngIf="isLoading">
-                <mat-spinner></mat-spinner>
+                <app-loader-boxes></app-loader-boxes>
               </div>
               <div class="col-md-12 mt-1">
                 <button (click)="sendEmail()" type="submit" class="btn btn-success">

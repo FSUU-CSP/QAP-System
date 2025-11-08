@@ -1,5 +1,5 @@
 <div class="loading-shade" *ngIf="isLoading">
-  <mat-spinner></mat-spinner>
+  <app-loader-boxes></app-loader-boxes>
 </div>
 
 <section class="content">
@@ -82,7 +82,7 @@
                   type="submit"
                   class="btn btn-primary"
                   [disabled]="isLoading || !termsForm.valid">
-                  <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+                  <span *ngIf="isLoading" class="me-2 d-inline-flex align-items-center"><app-loader-boxes [size]="12"></app-loader-boxes></span>
                   {{'SAVE' | translate}}
                 </button>
               </div>

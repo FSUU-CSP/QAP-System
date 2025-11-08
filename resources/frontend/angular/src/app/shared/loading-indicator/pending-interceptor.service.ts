@@ -38,10 +38,11 @@ export class PendingInterceptorService implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const shouldBypass = this.shouldBypass(req.url);
+    // Only count HTTP requests that explicitly opt-in via header.
+    const wantsLoader = req.headers.has('X-Show-Loader');
 
-    if (!shouldBypass) {
+    if (wantsLoader && !shouldBypass) {
       this._pendingRequests++;
-
       if (1 === this._pendingRequests) {
         this._pendingRequestsStatus.next(true);
       }
@@ -55,7 +56,7 @@ export class PendingInterceptorService implements HttpInterceptor {
         return throwError(error);
       }),
       finalize(() => {
-        if (!shouldBypass) {
+        if (wantsLoader && !shouldBypass) {
           this._pendingRequests--;
 
           if (0 === this._pendingRequests) {

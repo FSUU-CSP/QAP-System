@@ -3,7 +3,11 @@
 .left-sidenav {
   min-width: 100px;
   max-width: 100px;
-  background-color: #fff;
+  background-color: #291271 !important;
+  background-image: url('../images/sidebar.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   min-height: calc(100vh - 70px);
   -webkit-box-shadow: 0 0 3px rgba(31, 30, 47, 0.05);
   box-shadow: 0 0 3px rgba(31, 30, 47, 0.05);
@@ -45,7 +49,11 @@
 .main-menu-inner {
   width: 100px;
   height: 100%;
-  background-color: $white;
+  background-color: #291271;
+  background-image: url('../images/sidebar.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   border-right: 0;
   box-shadow: 0 4px 20px 1px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.08);
   position: fixed;

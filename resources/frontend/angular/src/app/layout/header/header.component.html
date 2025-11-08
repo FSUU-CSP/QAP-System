@@ -10,13 +10,31 @@
       </a>
     </div>
     <div class="collapse navbar-collapse" [ngClass]="isNavbarCollapsed ? '' : 'show'">
-      <ul class="pull-left collapse-menu-icon">
-        <li class="menuBtn">
-          <button mat-button (click)="callSidemenuCollapse()" class="sidemenu-collapse nav-notification-icons">
-            <app-feather-icons [icon]="'menu'" [class]="'header-icon'"></app-feather-icons>
-          </button>
-        </li>
-      </ul>
+      <div class="header-left d-inline-flex align-items-center">
+        <ul class="pull-left collapse-menu-icon mb-0">
+          <li class="menuBtn">
+            <button mat-button (click)="callSidemenuCollapse()" class="sidemenu-collapse nav-notification-icons">
+              <app-feather-icons [icon]="'menu'" [class]="'header-icon'"></app-feather-icons>
+            </button>
+          </li>
+        </ul>
+        <!-- Top breadcrumb beside the menu icon -->
+        <nav class="header-breadcrumb ms-2" aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item">
+              <a [routerLink]="['/']">Home</a>
+            </li>
+            <ng-container *ngFor="let bc of breadcrumbSegments; let last = last">
+              <li class="breadcrumb-item" *ngIf="!last">
+                <a [routerLink]="[bc.url]">{{bc.label}}</a>
+              </li>
+              <li class="breadcrumb-item active" aria-current="page" *ngIf="last">
+                {{bc.label}}
+              </li>
+            </ng-container>
+          </ol>
+        </nav>
+      </div>
       <ul class="nav navbar-nav navbar-right">
         <li class="nav-item">
           <button mat-button [matMenuTriggerFor]="languagemenu" class="lang-dropdown nav-notification-icons">

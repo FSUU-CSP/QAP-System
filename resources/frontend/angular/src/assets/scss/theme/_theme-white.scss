@@ -136,6 +136,38 @@
   }
 }
 
+/* Secondary button */
+.btn-secondary {
+  background-color: #14238a !important;
+  border-color: #14238a !important;
+  color: #fff !important;
+
+  &:hover,
+  &:active,
+  &:focus,
+  &:disabled {
+    background-color: #14238a !important;
+    border-color: #14238a !important;
+    color: #fff !important;
+  }
+}
+
+/* Danger button */
+.btn-danger {
+  background-color: #f36d6d !important;
+  border-color: #f36d6d !important;
+  color: #fff !important;
+
+  &:hover,
+  &:active,
+  &:focus,
+  &:disabled {
+    background-color: #f36d6d !important;
+    border-color: #f36d6d !important;
+    color: #fff !important;
+  }
+}
+
 .btn-outline-primary {
   background: 0 0 !important;
   color: $theme-white-bar !important;

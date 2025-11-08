@@ -14,7 +14,7 @@
               <button class="btn btn-outline-secondary btn-sm" (click)="exportDocuments()" [disabled]="isExporting">
                 <i *ngIf="!isExporting" class="fas fa-file-word"></i>
                 <span *ngIf="isExporting" class="me-2">
-                  <mat-spinner diameter="16" strokeWidth="2"></mat-spinner>
+                  <app-loader-boxes [size]="12"></app-loader-boxes>
                 </span>
                 Export Documents
               </button>
@@ -43,7 +43,7 @@
     </div>
 
     <div *ngIf="isLoading" class="text-center my-4">
-      <mat-spinner></mat-spinner>
+      <app-loader-boxes></app-loader-boxes>
     </div>
 
     <div *ngIf="!isLoading">

@@ -4,12 +4,35 @@
 
 body {
   @include transition(all 0.5s);
-  font-family: "Roboto", sans-serif;
+  font-family: "Poppins", sans-serif;
   font-size: 14px;
 }
 
 html {
   height: 100%;
+}
+
+// Ensure Angular Material (MDC) uses Poppins everywhere
+:root {
+  --mdc-typography-font-family: 'Poppins', sans-serif;
+}
+
+.mat-typography,
+.mdc-typography,
+.mat-mdc,
+.mat-mdc-table,
+.mat-mdc-header-row,
+.mat-mdc-row,
+.mat-mdc-header-cell,
+.mat-mdc-cell,
+.cdk-header-cell,
+.cdk-cell,
+.mdc-data-table,
+.mdc-data-table__header-cell,
+.mdc-data-table__cell,
+.mat-sort-header-container,
+.mat-sort-header-content {
+  font-family: 'Poppins', sans-serif !important;
 }
 
 

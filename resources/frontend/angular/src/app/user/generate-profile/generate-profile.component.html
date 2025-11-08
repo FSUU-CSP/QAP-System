@@ -86,7 +86,7 @@
                   (click)="generateProfile()" 
                   [disabled]="isGenerating"
                   *ngIf="!generatedProfile">
-                  <mat-spinner diameter="20" *ngIf="isGenerating"></mat-spinner>
+                  <app-loader-boxes [size]="12" *ngIf="isGenerating"></app-loader-boxes>
                   <span *ngIf="!isGenerating">{{'GENERATE_PROFILE' | translate}}</span>
                   <span *ngIf="isGenerating">{{'GENERATING' | translate}}...</span>
                 </button>
@@ -128,5 +128,5 @@
 </section>
 
 <div class="loading-shade" *ngIf="isLoading">
-  <mat-spinner></mat-spinner>
+  <app-loader-boxes></app-loader-boxes>
 </div> 
