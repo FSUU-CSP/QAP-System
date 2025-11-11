@@ -7,6 +7,7 @@ export class UserAuth {
   claims: string[] = [];
   status: string;
   tokenTime: Date;
+  id?: string | null;
 }
 
 export class Authorisation {

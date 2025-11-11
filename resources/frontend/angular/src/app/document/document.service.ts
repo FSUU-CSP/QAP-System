@@ -83,6 +83,13 @@ export class DocumentService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
+  archiveVersion(versionId: string): Observable<void | CommonError> {
+    const url = `documentversion/${versionId}/archive`;
+    return this.httpClient
+      .delete<void>(url)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
   getDocument(id: string): Observable<DocumentInfo | CommonError> {
     const url = `document/${id}`;
     return this.httpClient

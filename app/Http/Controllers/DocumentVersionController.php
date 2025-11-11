@@ -237,4 +237,17 @@ class DocumentVersionController extends Controller
         $updated = $this->documentVersionRepository->updateVersionFields($versionId, $request);
         return response()->json(['updated' => (bool) $updated]);
     }
+
+    /**
+     * Archive a single submission (document version) without archiving the parent document.
+     */
+    public function archiveVersion($versionId)
+    {
+        $ok = $this->documentVersionRepository->archiveVersionById($versionId);
+        if ($ok === true) {
+            return response()->json(['archived' => true]);
+        }
+        // In case repository returns a response (e.g., 409), forward it
+        return $ok;
+    }
 }

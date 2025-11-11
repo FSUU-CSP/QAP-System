@@ -30,6 +30,7 @@ use App\Http\Controllers\DepartmentsController;
 use App\Http\Controllers\TermsAndConditionsController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\TwoFactorController;
 
 /*
 |--------------------------------------------------------------------------
@@ -67,7 +68,7 @@ Route::get('/companyProfile', [CompanyProfileController::class, 'getCompanyProfi
 Route::get('/departments/public', [UserController::class, 'getPublicDepartments']);
 
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth','single_session'])->group(function () {
 
     Route::middleware('hasToken:ARCHIVE_DOCUMENT_VIEW_DOCUMENTS')->group(function () {
         Route::get('/archived-documents', [ArchiveDocumentController::class, 'getDocuments']);
@@ -88,6 +89,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/storage', [CompanyProfileController::class, 'getStorage']);
 
     Route::post('auth/refresh', [AuthController::class, 'refresh']);
+
+    // Two-factor authentication endpoints
+    Route::get('auth/2fa/status', [TwoFactorController::class, 'status']);
+    Route::post('auth/2fa/setup', [TwoFactorController::class, 'setup']);
+    Route::post('auth/2fa/enable', [TwoFactorController::class, 'enable']);
+    Route::post('auth/2fa/disable', [TwoFactorController::class, 'disable']);
 
     Route::group(['middleware' => ['hasToken:USER_VIEW_USERS']], function () {
         Route::get('/user', [UserController::class, 'index']);
@@ -260,6 +267,11 @@ Route::middleware(['auth'])->group(function () {
 
     // Allow any authenticated user; controller enforces owner/submitter rule
     Route::post('/document/{id}/append-metadata', [DocumentController::class, 'appendMetadata']);
+
+    // Archive a specific submission (document version) - requires submissions archive permission
+    Route::middleware('hasToken:DOCUMENT_SUBMISSIONS_ARCHIVE')->group(function () {
+        Route::delete('/documentversion/{versionId}/archive', [\App\Http\Controllers\DocumentVersionController::class, 'archiveVersion']);
+    });
 
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_DELETE_DOCUMENT,ASSIGNED_DOCUMENTS_DELETE_DOCUMENT,ARCHIVE_DOCUMENT_DELETE_DOCUMENTS']], function () {
         Route::delete('/document/{id}', [DocumentController::class, 'deleteDocument']);

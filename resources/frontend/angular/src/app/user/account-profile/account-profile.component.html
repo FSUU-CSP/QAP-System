@@ -62,5 +62,71 @@
         </div>
       </div>
     </div>
+
+    <!-- Two-Factor Authentication Card -->
+    <div class="row">
+      <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+        <div class="card">
+          <div class="body">
+            <div class="row">
+              <div class="col-md-12">
+                <h5 class="m-b-10">Two-Factor Authentication (TOTP)</h5>
+                <p class="text-muted m-b-15">
+                  Add an extra layer of security to your account with a one-time code from an authenticator app.
+                </p>
+              </div>
+              <div class="col-md-12">
+                <div class="m-b-10">
+                  <span>Status: </span>
+                  <span [ngClass]="{'text-success': twoFactorEnabled, 'text-danger': !twoFactorEnabled}">
+                    {{ twoFactorEnabled ? 'Enabled' : 'Disabled' }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Setup/Enable -->
+              <div class="col-md-12" *ngIf="!twoFactorEnabled">
+                <div class="m-b-15" *ngIf="!twoFactorConfigured">
+                  <button class="btn btn-outline-primary btn-sm" (click)="startTwoFactorSetup()" [disabled]="twoFactorLoading">
+                    <i class="fas fa-shield-alt"></i> Set up 2FA
+                  </button>
+                </div>
+
+                <div *ngIf="twoFactorConfigured">
+                  <div class="row">
+                    <div class="col-md-6 m-b-10" *ngIf="twoFactorOtpauthUrl || twoFactorQrSafeUrl">
+                      <img [src]="twoFactorQrSafeUrl" alt="QR Code" (error)="onQrError()" />
+                      <div class="m-t-10">
+                        <a [href]="twoFactorOtpauthUrl">Open in Authenticator (mobile)</a>
+                      </div>
+                    </div>
+                    <div class="col-md-6 m-b-10">
+                      <div class="alert alert-info">
+                        <div><strong>Secret:</strong> <code>{{ twoFactorSetupSecret }}</code></div>
+                        <div class="m-t-5">Scan the QR code with your authenticator app (e.g., Google Authenticator), or enter the secret manually.</div>
+                      </div>
+                      <label class="form-label">Enter 6-digit code</label>
+                      <input [(ngModel)]="twoFactorCode" class="form-control" maxlength="6" placeholder="123456" />
+                      <button class="btn btn-success btn-sm m-t-10" (click)="confirmEnableTwoFactor()" [disabled]="twoFactorLoading">
+                        <i class="fas fa-check"></i> Enable 2FA
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Disable -->
+              <div class="col-md-12" *ngIf="twoFactorEnabled">
+                <label class="form-label">Enter password to disable 2FA</label>
+                <input [(ngModel)]="disablePassword" type="password" class="form-control" placeholder="Password" />
+                <button class="btn btn-danger btn-sm m-t-10" (click)="confirmDisableTwoFactor()" [disabled]="twoFactorLoading">
+                  <i class="fas fa-ban"></i> Disable 2FA
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>

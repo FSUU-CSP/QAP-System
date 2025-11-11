@@ -33,6 +33,7 @@ class EmailVerificationController extends Controller
             'password' => 'required|string|min:6|confirmed',
             'phoneNumber' => 'nullable|string|max:20',
             'departmentId' => 'required|exists:departments,id',
+            'agreeToTerms' => 'required|accepted',
         ]);
 
         if ($validator->fails()) {
@@ -43,16 +44,64 @@ class EmailVerificationController extends Controller
             ], 422);
         }
 
-        // Validate email domain (@urios.edu.ph only)
+        // Validate email domain against allow-list
         if (!$this->emailVerificationService->validateEmailDomain($request->email)) {
+            $allowed = implode(', ', $this->emailVerificationService->allowedDomains());
             return response()->json([
                 'status' => 'error',
-                'message' => 'Only @urios.edu.ph email addresses are allowed for registration.'
+                'message' => 'Only the following email domains are allowed: ' . $allowed
             ], 422);
         }
 
-        // Check if email already exists
-        if (Users::where('email', $request->email)->exists()) {
+        // If email exists and is pending, behave idempotently: re-send code (with cooldown) and return success.
+        // Expand lookup to include normalized fields and username to catch duplicates before hitting unique constraints.
+        $normalizedEmail = strtoupper($request->email);
+        $existing = Users::where('email', $request->email)
+            ->orWhere('normalizedEmail', $normalizedEmail)
+            ->orWhere('userName', $request->email)
+            ->orWhere('normalizedUserName', $normalizedEmail)
+            ->first();
+        if ($existing) {
+            if (($existing->status ?? '') === 'pending') {
+                $cooldown = (int) config('constants.OTP_RESEND_COOLDOWN_SECONDS', 30);
+                if ($existing->last_verification_sent_at && Carbon::parse($existing->last_verification_sent_at)->diffInSeconds(Carbon::now()) < $cooldown) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'A code was sent recently. Please wait a moment and try again.'
+                    ], 429);
+                }
+
+                $verificationCode = $this->emailVerificationService->generateVerificationCode();
+                $expiresAt = Carbon::now()->addSeconds((int) config('constants.OTP_EXPIRES_SECONDS', 300));
+
+                $existing->update([
+                    'verification_code' => $verificationCode,
+                    'verification_expires_at' => $expiresAt,
+                    'verification_attempts' => 0,
+                    'last_verification_sent_at' => Carbon::now(),
+                ]);
+
+                $emailSent = $this->emailVerificationService->sendVerificationEmail(
+                    $existing->email,
+                    $verificationCode,
+                    $existing->firstName ?? ''
+                );
+
+                if (!$emailSent) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Failed to send verification email. Please try again.'
+                    ], 500);
+                }
+
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'We re-sent the verification code. Please check your email.',
+                    'userId' => $existing->id
+                ], 200);
+            }
+
+            // Existing and not pending → already registered
             return response()->json([
                 'status' => 'error',
                 'message' => 'This email address is already registered.'
@@ -62,7 +111,7 @@ class EmailVerificationController extends Controller
         try {
             // Generate verification code
             $verificationCode = $this->emailVerificationService->generateVerificationCode();
-            $expiresAt = Carbon::now()->addSeconds(300);
+            $expiresAt = Carbon::now()->addSeconds((int) config('constants.OTP_EXPIRES_SECONDS', 300));
 
             // Create user with pending status
             $userData = [
@@ -83,14 +132,80 @@ class EmailVerificationController extends Controller
                 'phoneNumberConfirmed' => false,
                 'twoFactorEnabled' => false,
                 'lockoutEnd' => null,
-                'lockoutEnabled' => false,
+                'lockoutEnabled' => true,
                 'accessFailedCount' => 0,
                 'departmentId' => $request->departmentId,
                 'isDeleted' => 0,
-                'roleIds' => [] // No roles assigned by default
+                'roleIds' => [], // No roles assigned by default
+                'verification_attempts' => 0,
+                'last_verification_sent_at' => Carbon::now(),
+                'terms_accepted_at' => Carbon::now(),
             ];
 
             $user = $this->userRepository->createUser($userData);
+
+            // If repository returned a JsonResponse (e.g., 409 duplicate), translate it into our idempotent flow.
+            if ($user instanceof \Illuminate\Http\JsonResponse) {
+                $status = $user->getStatusCode();
+                if ($status === 409) {
+                    // Another process likely created the record; resolve and proceed idempotently
+                    $resolved = Users::where('email', $request->email)
+                        ->orWhere('normalizedEmail', $normalizedEmail)
+                        ->orWhere('userName', $request->email)
+                        ->orWhere('normalizedUserName', $normalizedEmail)
+                        ->first();
+                    if ($resolved) {
+                        if (($resolved->status ?? '') === 'pending') {
+                            $cooldown = (int) config('constants.OTP_RESEND_COOLDOWN_SECONDS', 30);
+                            if ($resolved->last_verification_sent_at && Carbon::parse($resolved->last_verification_sent_at)->diffInSeconds(Carbon::now()) < $cooldown) {
+                                return response()->json([
+                                    'status' => 'error',
+                                    'message' => 'A code was sent recently. Please wait a moment and try again.'
+                                ], 429);
+                            }
+                            $verificationCode = $this->emailVerificationService->generateVerificationCode();
+                            $expiresAt = Carbon::now()->addSeconds((int) config('constants.OTP_EXPIRES_SECONDS', 300));
+                            $resolved->update([
+                                'verification_code' => $verificationCode,
+                                'verification_expires_at' => $expiresAt,
+                                'verification_attempts' => 0,
+                                'last_verification_sent_at' => Carbon::now(),
+                            ]);
+                            $emailSent = $this->emailVerificationService->sendVerificationEmail(
+                                $resolved->email,
+                                $verificationCode,
+                                $resolved->firstName ?? ''
+                            );
+                            if (!$emailSent) {
+                                return response()->json([
+                                    'status' => 'error',
+                                    'message' => 'Failed to send verification email. Please try again.'
+                                ], 500);
+                            }
+                            return response()->json([
+                                'status' => 'success',
+                                'message' => 'We re-sent the verification code. Please check your email.',
+                                'userId' => $resolved->id
+                            ], 200);
+                        }
+                        // Already verified
+                        return response()->json([
+                            'status' => 'error',
+                            'code' => 'ALREADY_REGISTERED',
+                            'message' => 'This email address is already registered.'
+                        ], 409);
+                    }
+                }
+                // Unknown error wrapper; return as-is
+                return $user;
+            }
+            // Safety: ensure we actually have a Users model
+            if (!($user instanceof \App\Models\Users)) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Registration failed. Please try again.',
+                ], 500);
+            }
 
             // Send verification email
             $emailSent = $this->emailVerificationService->sendVerificationEmail(
@@ -100,18 +215,34 @@ class EmailVerificationController extends Controller
             );
 
             if (!$emailSent) {
-                // If email fails, delete the user and return error
-                $user->delete();
+                // If email fails, best-effort cleanup; handle both model and non-model cases
+                try {
+                    if ($user instanceof \App\Models\Users) {
+                        // Delete by id
+                        \App\Models\Users::where('id', $user->id)->delete();
+                    } else {
+                        // Fallback: delete by email if a row was created
+                        \App\Models\Users::where('email', $request->email)->delete();
+                    }
+                } catch (\Throwable $e) {
+                    // ignore cleanup errors
+                }
+
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Failed to send verification email. Please try again.'
                 ], 500);
             }
 
+            // Resolve created user id robustly (in case repository returned a wrapped response previously)
+            $createdUserId = ($user instanceof \App\Models\Users)
+                ? $user->id
+                : (\App\Models\Users::where('email', $request->email)->value('id'));
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'Verification code sent to your email. Please check your inbox and enter the 6-digit code.',
-                'userId' => $user->id
+                'userId' => $createdUserId
             ], 200);
 
         } catch (\Exception $e) {
@@ -219,6 +350,14 @@ class EmailVerificationController extends Controller
             }
 
             if ($user->verification_code !== $verificationCode) {
+                // Increment attempts and optionally invalidate
+                $user->verification_attempts = (int) ($user->verification_attempts ?? 0) + 1;
+                $maxAttempts = (int) config('constants.OTP_MAX_ATTEMPTS', 5);
+                if ($user->verification_attempts >= $maxAttempts) {
+                    // Force expiration and reset attempts to avoid lock-in
+                    $user->verification_expires_at = Carbon::now()->subSecond();
+                }
+                $user->save();
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Invalid verification code.'
@@ -238,7 +377,8 @@ class EmailVerificationController extends Controller
                 'email_verified_at' => Carbon::now(),
                 'status' => 'verified',
                 'verification_code' => null,
-                'verification_expires_at' => null
+                'verification_expires_at' => null,
+                'verification_attempts' => 0,
             ]);
 
             return response()->json([
@@ -297,14 +437,25 @@ class EmailVerificationController extends Controller
                 ], 400);
             }
 
+            // Enforce resend cooldown
+            $cooldown = (int) config('constants.OTP_RESEND_COOLDOWN_SECONDS', 30);
+            if ($user->last_verification_sent_at && Carbon::parse($user->last_verification_sent_at)->diffInSeconds(Carbon::now()) < $cooldown) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Please wait before requesting another code.'
+                ], 429);
+            }
+
             // Generate new verification code
             $verificationCode = $this->emailVerificationService->generateVerificationCode();
-            $expiresAt = Carbon::now()->addSeconds(300);
+            $expiresAt = Carbon::now()->addSeconds((int) config('constants.OTP_EXPIRES_SECONDS', 300));
 
             // Update user with new verification code
             $user->update([
                 'verification_code' => $verificationCode,
-                'verification_expires_at' => $expiresAt
+                'verification_expires_at' => $expiresAt,
+                'verification_attempts' => 0,
+                'last_verification_sent_at' => Carbon::now(),
             ]);
 
             // Send new verification email

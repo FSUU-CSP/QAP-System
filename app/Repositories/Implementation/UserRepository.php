@@ -80,7 +80,6 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                     'DOCUMENT_SUBMISSIONS_VIEW',
                     'DOCUMENT_SUBMISSIONS_COMMENT',
                     'DOCUMENT_SUBMISSIONS_DOWNLOAD',
-                    'DOCUMENT_SUBMISSIONS_ARCHIVE',
                 ];
                 foreach ($defaultCodes as $code) {
                     $actionId = Actions::where('code', $code)->value('id');
@@ -97,6 +96,11 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             return $result;
         } catch (\Exception $e) {
             DB::rollBack();
+            \Log::error('UserRepository::createUser failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'attributes_keys' => array_keys($attributes ?? []),
+            ]);
             return response()->json([
                 'message' => 'Error in saving data.',
             ], 409);
@@ -160,6 +164,10 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             return $result;
         } catch (\Exception $e) {
             DB::rollBack();
+            \Log::error('UserRepository::updateUser failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
             return response()->json([
                 'message' => 'Error in saving data.',
             ], 409);

@@ -54,7 +54,9 @@ export class HttpRequestInterceptor implements HttpInterceptor {
                 this.router.navigate(['login']);
               } else if (err.status === 403) {
                 // Suppress 403 toast for inline stream permission checks
-                if (newReq.url.indexOf('/document/') > -1 && newReq.url.indexOf('/stream/') > -1) {
+                const isInlineStream = newReq.url.indexOf('/document/') > -1 && newReq.url.indexOf('/stream/') > -1;
+                const isAuthLogin = newReq.url.indexOf('/auth/login') > -1;
+                if (isInlineStream || isAuthLogin) {
                   // no toast; preview will handle by hiding actions
                 } else {
                   this.toastrService.error(
@@ -100,7 +102,9 @@ export class HttpRequestInterceptor implements HttpInterceptor {
                   this.securityService.logout();
                   this.router.navigate(['login']);
                 } else if (err.status === 403) {
-                  if (newReq.url.indexOf('/document/') > -1 && newReq.url.indexOf('/stream/') > -1) {
+                  const isInlineStream = newReq.url.indexOf('/document/') > -1 && newReq.url.indexOf('/stream/') > -1;
+                  const isAuthLogin = newReq.url.indexOf('/auth/login') > -1;
+                  if (isInlineStream || isAuthLogin) {
                     // suppress toast for inline stream
                   } else {
                     this.toastrService.error(

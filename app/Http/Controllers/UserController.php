@@ -49,12 +49,19 @@ class UserController extends Controller
             if ($isAdmin && !$isSuperAdmin && $currentUser->departmentId) {
                 $users = Users::with('department')
                     ->where('departmentId', $currentUser->departmentId)
+                    ->where('emailConfirmed', 1)
+                    ->where('status', 'verified')
                     ->get();
                 return response()->json($users);
             }
         }
 
-        return response()->json($this->userRepository->with('department')->all());
+        // Default: return only verified users
+        $users = Users::with('department')
+            ->where('emailConfirmed', 1)
+            ->where('status', 'verified')
+            ->get();
+        return response()->json($users);
     }
 
     public function dropdown()

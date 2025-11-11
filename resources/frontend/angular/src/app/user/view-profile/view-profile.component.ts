@@ -154,6 +154,8 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Detect hover capability (avoid emulated hover on touch devices)
+    try { this.isHoverEnabled = this.detectHoverCapability(); } catch { this.isHoverEnabled = false; }
     this.route.params.subscribe(params => {
       const userId = params['id'];
       if (userId) {
@@ -946,6 +948,41 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
       );
     }
 
+    // Build Home Address paragraphs with fixed-width wrapping (27 chars per line)
+    const homeAddressParagraphs: Paragraph[] = [];
+    {
+      const rawAddress: string = ((profileData.home_address || '') + '').toString();
+      const chunkSize = 27;
+      const chunks: string[] = [];
+      for (let i = 0; i < rawAddress.length; i += chunkSize) {
+        chunks.push(rawAddress.substring(i, Math.min(rawAddress.length, i + chunkSize)));
+      }
+      const lines = Math.max(2, Math.max(1, chunks.length));
+      for (let i = 0; i < lines; i++) {
+        const children: any[] = [];
+        if (i === 0) {
+          children.push(new TextRun({ text: "Home Address:", size: 22 }));
+          children.push(new TextRun({ text: "\t\t" }));
+        } else {
+          children.push(new TextRun({ text: "", size: 22 }));
+          children.push(new TextRun({ text: "\t\t\t\t\t" }));
+        }
+        children.push(new TextRun({ text: chunks[i] || '', bold: true }));
+        homeAddressParagraphs.push(new Paragraph({
+          spacing: { after: i === lines - 1 ? 200 : 100 },
+          children,
+          border: {
+            bottom: {
+              color: '000000',
+              style: BorderStyle.SINGLE,
+              size: 8,
+              space: 1,
+            },
+          },
+        }));
+      }
+    }
+
     return new Table({
       width: {
         size: 100,
@@ -1108,30 +1145,7 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
         new TableRow({
           children: [
             new TableCell({
-              children: [
-                new Paragraph({
-                  spacing: { after: 100 },
-                  children: [
-                    new TextRun({ text: "Home Address:", size: 22 }),
-                    new TextRun({ text: "\t\t" }),
-                    new TextRun({
-                      text: profileData.home_address || "________________________________",
-                      bold: true,
-                    }),
-                  ],
-                }),
-                new Paragraph({
-                  spacing: { after: 200 },
-                  children: [
-                    new TextRun({ text: "", size: 22 }),
-                    new TextRun({ text: "\t\t\t\t\t" }),
-                    new TextRun({
-                      text: "________________________________",
-                      bold: true,
-                    }),
-                  ],
-                }),
-              ],
+              children: homeAddressParagraphs,
             }),
           ],
         }),
@@ -2333,8 +2347,27 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
   private hoverCloseTimer: any = null;
   private overlayEnterHandler = () => this.cancelHoverClose();
   private overlayLeaveHandler = () => this.queueHoverClose();
+  // Disable hover previews on touch devices; allow only on true hover-capable pointers
+  isHoverEnabled = false;
+
+  private detectHoverCapability(): boolean {
+    try {
+      const anyHover = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? (window.matchMedia('(any-hover: hover)').matches || window.matchMedia('(hover: hover)').matches)
+        : false;
+      const hasTouch = typeof navigator !== 'undefined'
+        ? (('maxTouchPoints' in navigator && (navigator as any).maxTouchPoints > 0) ||
+           ('msMaxTouchPoints' in navigator && (navigator as any).msMaxTouchPoints > 0) ||
+           ('ontouchstart' in (window as any)))
+        : false;
+      return anyHover && !hasTouch;
+    } catch {
+      return false;
+    }
+  }
 
   onTitleMouseEnter(seminar: any, $event: MouseEvent) {
+    if (!this.isHoverEnabled) { return; }
     const raw = seminar?.linkedVersionId ?? seminar?.linked_version_id;
     const versionId = Array.isArray(raw) ? (raw[0] || '') : raw;
     if (!versionId) { return; }
@@ -2389,6 +2422,7 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
   }
 
   onTitleMouseMove(seminar: any, $event: MouseEvent) {
+    if (!this.isHoverEnabled) { return; }
     if (!this.hoverOverlayRef) { return; }
     this.lastMouseEvent = $event;
     const x = Math.max(10, Math.min(window.innerWidth - 360, $event.clientX + 16));
@@ -2403,6 +2437,7 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
   }
 
   onTitleMouseLeave($event?: MouseEvent) {
+    if (!this.isHoverEnabled) { return; }
     // Delay close; cancel if user moves into hover overlay
     this.queueHoverClose();
   }

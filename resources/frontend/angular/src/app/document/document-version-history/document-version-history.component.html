@@ -25,9 +25,9 @@
             <ng-container *ngIf="i === 0; else plain">
               <a href="#"
                  (click)="onDocumentView(version); $event.preventDefault()"
-                 (mouseenter)="onVersionMouseEnter(version, $event)"
-                 (mousemove)="onVersionMouseMove(version, $event)"
-                 (mouseleave)="onVersionMouseLeave()">
+                 (mouseenter)="isHoverEnabled && onVersionMouseEnter(version, $event)"
+                 (mousemove)="isHoverEnabled && onVersionMouseMove(version, $event)"
+                 (mouseleave)="isHoverEnabled && onVersionMouseLeave()">
                 {{ getDynamicValue(version, i) }}
               </a>
             </ng-container>
@@ -52,7 +52,7 @@
               <span class="visually-hidden">Unread comments</span>
             </span>
           </span>
-          <span *hasClaim="'DOCUMENT_SUBMISSIONS_ARCHIVE'" (click)="archiveDocument()" role="button" class="m-l-5 text-danger" matTooltip="Archive">
+          <span *hasClaim="'DOCUMENT_SUBMISSIONS_ARCHIVE'" (click)="archiveVersion(version)" role="button" class="m-l-5 text-danger" matTooltip="Archive">
             <mat-icon> archive</mat-icon>
           </span>
         </td>

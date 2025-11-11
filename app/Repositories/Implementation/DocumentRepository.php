@@ -64,6 +64,12 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
         
         $userDepartmentId = Users::where('id', $userId)->value('departmentId');
 
+        // New rule: Admin/Super Admin users without a department are treated as global viewers
+        // (they can view across departments and use department filter).
+        if ($isAdmin && empty($userDepartmentId)) {
+            $canViewAllSubmissions = true;
+        }
+
         $query = Documents::select([
             'documents.id', 'documents.name', 'documents.url', 'documents.createdDate', 'documents.description', 'documents.location',
             'categories.id as categoryId', 'categories.name as categoryName',
@@ -202,7 +208,8 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
 
         // Security: Users without department and without VIEW_ALL permission see nothing
         if (!$canViewAllSubmissions && !$userDepartmentId) {
-            $query->whereRaw('1 = 0'); // Return no results
+            // Non-admin users without department see nothing
+            $query->whereRaw('1 = 0');
         }
         
         // Server-side department filter: include documents if

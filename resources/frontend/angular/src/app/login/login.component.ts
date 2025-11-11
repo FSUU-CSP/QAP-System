@@ -29,6 +29,9 @@ export class LoginComponent extends BaseComponent implements OnInit {
   registerFormGroup: UntypedFormGroup;
   isLoading = false;
   isRegisterMode = false;
+  // Track if submit was pressed to control when to show validation
+  loginSubmitted = false;
+  registerSubmitted = false;
   showPassword = false;
   lat: number;
   lng: number;
@@ -48,6 +51,13 @@ export class LoginComponent extends BaseComponent implements OnInit {
   countdown = 300;
   countdownInterval: any;
 
+  // Two-factor authentication
+  showTwoFactorStep = false;
+  isTwoFactorSubmitting = false;
+  twoFactorFormGroup: UntypedFormGroup;
+  pendingLoginEmail = '';
+  pendingLoginPassword = '';
+
   constructor(
     private fb: UntypedFormBuilder,
     private router: Router,
@@ -65,6 +75,7 @@ export class LoginComponent extends BaseComponent implements OnInit {
     this.createFormGroup();
     this.createRegisterFormGroup();
     this.createVerificationFormGroup();
+    this.createTwoFactorFormGroup();
     this.loadDepartments();
     navigator.geolocation.getCurrentPosition((position) => {
       this.lat = position.coords.latitude;
@@ -110,15 +121,19 @@ export class LoginComponent extends BaseComponent implements OnInit {
   }
 
   onLoginSubmit() {
+    this.loginSubmitted = true;
     if (this.loginFormGroup.valid) {
       this.isLoading = true;
       const userObject = {
         email: this.loginFormGroup.get('userName').value,
         password: this.loginFormGroup.get('password').value,
       };
+      this.pendingLoginEmail = userObject.email;
+      this.pendingLoginPassword = userObject.password;
       this.sub$.sink = this.securityService.login(userObject).subscribe(
         (c: UserAuth) => {
           this.isLoading = false;
+          this.loginSubmitted = false;
           this.toastr.success('User login successfully.');
           if (this.securityService.hasClaim('dashboard_view_dashboard')) {
             this.router.navigate(['/dashboard']);
@@ -128,7 +143,26 @@ export class LoginComponent extends BaseComponent implements OnInit {
         },
         (err: CommonError) => {
           this.isLoading = false;
-          this.toastr.error(err.error['message']);
+          // If server says verification is required, open verification modal automatically
+          const httpCode: any = (err as any)?.code ?? (err as any)?.status;
+          const serverCode: any = (err as any)?.error?.['code'];
+          if (httpCode === 403 && serverCode === 'VERIFICATION_REQUIRED') {
+            const email = (err as any)?.error?.['email'] || this.loginFormGroup.get('userName')?.value;
+            const userId = (err as any)?.error?.['userId'] || '';
+            this.verificationEmail = email;
+            this.verificationUserId = userId;
+            this.verificationFormGroup.reset();
+            // Do not start a new countdown here; user can resend if needed
+            this.countdown = 0;
+            this.showVerificationStep = true;
+            this.toastr.info((err as any)?.error?.['message'] || 'Please verify your email to continue.');
+          } else if (httpCode === 401 && serverCode === 'TWO_FACTOR_REQUIRED') {
+            this.showTwoFactorStep = true;
+            this.twoFactorFormGroup.reset();
+            this.toastr.info('Two-factor code required.');
+          } else {
+            this.toastr.error((err as any)?.error?.['message'] || 'Login failed');
+          }
         }
       );
     }
@@ -176,6 +210,12 @@ export class LoginComponent extends BaseComponent implements OnInit {
     });
   }
 
+  createTwoFactorFormGroup(): void {
+    this.twoFactorFormGroup = this.fb.group({
+      twoFactorCode: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],
+    });
+  }
+
   passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
     const password = control.get('password');
     const confirmPassword = control.get('confirmPassword');
@@ -188,6 +228,9 @@ export class LoginComponent extends BaseComponent implements OnInit {
 
   toggleMode(): void {
     this.isRegisterMode = !this.isRegisterMode;
+    // Reset submit flags when switching modes
+    this.loginSubmitted = false;
+    this.registerSubmitted = false;
     
     // Reset form validation states when switching modes
     if (this.isRegisterMode) {
@@ -215,6 +258,12 @@ export class LoginComponent extends BaseComponent implements OnInit {
     this.registerFormGroup.patchValue({ departmentId: dept.id });
     this.selectedDepartmentName = dept.name;
     this.isDeptOpen = false;
+  }
+
+  // New: when using native <select>
+  onSelectDepartmentById(deptId: string): void {
+    const found = this.departments.find(d => d.id === deptId);
+    this.selectedDepartmentName = found?.name || '';
   }
 
   @HostListener('document:click', ['$event'])
@@ -251,6 +300,7 @@ export class LoginComponent extends BaseComponent implements OnInit {
   }
 
   onRegisterSubmit(): void {
+    this.registerSubmitted = true;
     if (this.registerFormGroup.valid) {
       this.isLoading = true;
       const userData = {
@@ -261,6 +311,7 @@ export class LoginComponent extends BaseComponent implements OnInit {
         password_confirmation: this.registerFormGroup.get('confirmPassword').value,
         phoneNumber: this.registerFormGroup.get('phoneNumber').value,
         departmentId: this.registerFormGroup.get('departmentId').value,
+        agreeToTerms: this.registerFormGroup.get('agreeToTerms').value === true,
       };
 
       console.log('Submitting registration for:', userData.email);
@@ -269,6 +320,7 @@ export class LoginComponent extends BaseComponent implements OnInit {
         (response: any) => {
           this.isLoading = false;
           if (response.status === 'success') {
+            this.registerSubmitted = false;
             console.log('Registration successful, showing verification step');
             console.log('Full response:', response);
             console.log('Response userId:', response.userId);
@@ -347,7 +399,61 @@ export class LoginComponent extends BaseComponent implements OnInit {
               this.toastr.error(err.error['errors'][key][0]);
             });
           } else {
-            this.toastr.error(err.error?.['message'] || 'Registration failed');
+            const httpCode: any = (err as any)?.status ?? (err as any)?.code;
+            const message: string = (err as any)?.error?.['message'] || '';
+            // If account already exists, try to resend OTP automatically and open verification modal
+            if (httpCode === 409) {
+              const email = this.registerFormGroup.get('email')?.value;
+              if (email) {
+                this.toastr.info('Account found. Sending verification code...');
+                this.isResending = true;
+                this.sub$.sink = this.userService.resendVerification(email).subscribe(
+                  (res: any) => {
+                    this.isResending = false;
+                    if (res?.status === 'success') {
+                      this.verificationEmail = email;
+                      // extract userId robustly
+                      let userIdString = '';
+                      if (typeof res.userId === 'string') userIdString = res.userId;
+                      else if (res.userId?.uuid) userIdString = res.userId.uuid;
+                      else if (res.userId?.toString && res.userId.toString() !== '[object Object]') userIdString = res.userId.toString();
+                      else userIdString = String(res.userId || '');
+
+                      if (!userIdString || userIdString === '[object Object]' || userIdString.length < 20) {
+                        this.toastr.warning('We sent a new code. Please check your email.');
+                      } else {
+                        this.verificationUserId = userIdString;
+                      }
+                      this.showVerificationStep = true;
+                      this.startCountdown();
+                      this.toastr.success(res.message || 'Verification code re-sent.');
+                    } else {
+                      this.toastr.error(res?.message || 'Failed to resend verification code.');
+                    }
+                  },
+                  (resendErr: CommonError) => {
+                    this.isResending = false;
+                    const resendCode: any = (resendErr as any)?.status ?? (resendErr as any)?.code;
+                    const resendMsg: string = (resendErr as any)?.error?.['message'] || '';
+                    if (resendCode === 429) {
+                      this.toastr.warning(resendMsg || 'Please wait before requesting another code.');
+                    } else if (resendCode === 400 && /verified/i.test(resendMsg)) {
+                      // Already verified → guide to login
+                      const emailVal = this.registerFormGroup.get('email')?.value;
+                      this.isRegisterMode = false;
+                      this.loginFormGroup.patchValue({ userName: emailVal || '' });
+                      this.toastr.info('Your account is already verified. Please log in.');
+                    } else {
+                      this.toastr.error(resendMsg || 'Failed to resend verification code.');
+                    }
+                  }
+                );
+              } else {
+                this.toastr.error('This email address is already registered.');
+              }
+            } else {
+              this.toastr.error(message || 'Registration failed');
+            }
           }
         }
       );
@@ -398,7 +504,15 @@ export class LoginComponent extends BaseComponent implements OnInit {
         },
         (err: CommonError) => {
           this.isVerifying = false;
-          this.toastr.error(err.error?.['message'] || 'Verification failed');
+          const httpCode: any = (err as any)?.status ?? (err as any)?.code;
+          const message: string = (err as any)?.error?.['message'] || 'Verification failed';
+          if (httpCode === 400 && /expired/i.test(message)) {
+            this.toastr.warning(message);
+          } else if (httpCode === 400 && /invalid/i.test(message)) {
+            this.toastr.error('Invalid verification code. Please try again.');
+          } else {
+            this.toastr.error(message);
+          }
         }
       );
     } else {
@@ -420,17 +534,45 @@ export class LoginComponent extends BaseComponent implements OnInit {
       },
       (err: CommonError) => {
         this.isResending = false;
-        this.toastr.error(err.error?.['message'] || 'Failed to resend verification code');
+        const httpCode: any = (err as any)?.status ?? (err as any)?.code;
+        const message: string = (err as any)?.error?.['message'] || 'Failed to resend verification code';
+        if (httpCode === 429) {
+          this.toastr.warning(message);
+        } else {
+          this.toastr.error(message);
+        }
       }
     );
   }
 
-  backToRegistration(): void {
-    this.showVerificationStep = false;
-    this.verificationFormGroup.reset();
-    this.verificationEmail = '';
-    this.verificationUserId = '';
-    this.stopCountdown();
+  onTwoFactorSubmit(): void {
+    if (this.twoFactorFormGroup.valid) {
+      this.isTwoFactorSubmitting = true;
+      const twoFactorCode = this.twoFactorFormGroup.get('twoFactorCode').value;
+      const entity = {
+        email: this.pendingLoginEmail,
+        password: this.pendingLoginPassword,
+        twoFactorCode
+      };
+      this.sub$.sink = this.securityService.login(entity).subscribe(
+        (c: UserAuth) => {
+          this.isTwoFactorSubmitting = false;
+          this.showTwoFactorStep = false;
+          this.toastr.success('Login successful.');
+          if (this.securityService.hasClaim('dashboard_view_dashboard')) {
+            this.router.navigate(['/dashboard']);
+          } else {
+            this.router.navigate(['/']);
+          }
+        },
+        (err: CommonError) => {
+          this.isTwoFactorSubmitting = false;
+          this.toastr.error((err as any)?.error?.['message'] || 'Invalid two-factor code');
+        }
+      );
+    } else {
+      this.twoFactorFormGroup.markAllAsTouched();
+    }
   }
 
   startCountdown(): void {

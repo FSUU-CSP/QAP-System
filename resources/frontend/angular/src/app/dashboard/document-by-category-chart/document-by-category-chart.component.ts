@@ -1,4 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
+import { LegendPosition } from '@swimlane/ngx-charts';
 import { DashboradService } from '../dashboard.service';
 
 @Component({
@@ -9,6 +10,7 @@ import { DashboradService } from '../dashboard.service';
 export class DocumentByCategoryChartComponent implements OnInit {
   single: any[] = [];
   view: [number, number] | undefined; // Make it responsive by removing fixed size
+  legendPosition: LegendPosition = LegendPosition.Right;
   constructor(private dashboardService: DashboradService) { }
 
   ngOnInit(): void {

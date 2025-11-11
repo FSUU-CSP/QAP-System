@@ -9,9 +9,10 @@
     "mock-server-cors": "json-server --watch mock-data.json --port 3000 --routes routes.json --middlewares cors.js"
   },
   "dependencies": {
-    "json-server": "^0.17.4"
+    "json-server": "^0.17.4",
+    "laravel-echo": "^2.2.6",
+    "pusher-js": "^8.4.0"
   },
-  "devDependencies": {},
   "keywords": [
     "mock",
     "api",

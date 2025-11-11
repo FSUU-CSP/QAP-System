@@ -23,26 +23,163 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->only('email', 'password');
-        $token = Auth::claims([])->attempt($credentials);
         $remoteIP = $this->getIp();
 
-        $model = LoginAudit::create([
-            'userName' => $request['email'],
-            'loginTime' => Carbon::now(),
-            'remoteIP' => $remoteIP,
-            'status' => $token ? 'Success' : 'Error',
-            'latitude' => $request['latitude'],
-            'longitude' => $request['longitude']
-        ]);
+        // Fetch user by email
+        $user = Users::where('email', $request->email)->first();
 
-        $model->save();
+        // If lockout policy applies and account is currently locked, block immediately
+        if ($user && ($user->lockoutEnabled ?? false)) {
+            $lockoutEnd = $user->lockoutEnd ? Carbon::parse($user->lockoutEnd) : null;
+            if ($lockoutEnd && Carbon::now()->lt($lockoutEnd)) {
+                LoginAudit::create([
+                    'userName' => $request['email'],
+                    'loginTime' => Carbon::now(),
+                    'remoteIP' => $remoteIP,
+                    'status' => 'Locked',
+                    'latitude' => $request['latitude'],
+                    'longitude' => $request['longitude']
+                ])->save();
 
-        if (!$token) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Account locked. Try again at ' . $lockoutEnd->toDateTimeString(),
+                ], 423);
+            }
+        }
+
+        // Validate credentials first (without issuing a token)
+        if (!$user || !Hash::check($request->password, $user->password)) {
+            LoginAudit::create([
+                'userName' => $request['email'],
+                'loginTime' => Carbon::now(),
+                'remoteIP' => $remoteIP,
+                'status' => 'Error',
+                'latitude' => $request['latitude'],
+                'longitude' => $request['longitude']
+            ])->save();
+
+            // Increment failed count and possibly lock the account (for existing users only)
+            if ($user) {
+                $user->accessFailedCount = (int) ($user->accessFailedCount ?? 0) + 1;
+                $threshold = (int) config('constants.LOCKOUT_MAX_ATTEMPTS', 5);
+                if (($user->lockoutEnabled ?? false) && $user->accessFailedCount >= $threshold) {
+                    $minutes = (int) config('constants.LOCKOUT_DURATION_MINUTES', 15);
+                    $user->lockoutEnd = Carbon::now()->addMinutes($minutes);
+                    $user->save();
+
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Account locked. Try again at ' . Carbon::parse($user->lockoutEnd)->toDateTimeString(),
+                    ], 423);
+                }
+                $user->save();
+            }
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Unauthorized',
             ], 401);
         }
+
+        // Block login for users who haven't finished email verification
+        if (!$user->emailConfirmed || $user->status !== 'verified') {
+            LoginAudit::create([
+            'userName' => $request['email'],
+            'loginTime' => Carbon::now(),
+            'remoteIP' => $remoteIP,
+                'status' => 'Unverified',
+            'latitude' => $request['latitude'],
+            'longitude' => $request['longitude']
+            ])->save();
+
+            return response()->json([
+                'status' => 'error',
+                'code' => 'VERIFICATION_REQUIRED',
+                'message' => 'Email not verified. Please verify your account to continue.',
+                'email' => $user->email,
+                'userId' => $user->id
+            ], 403);
+        }
+
+        // Successful password check. Reset failed counters
+        try {
+            $user->accessFailedCount = 0;
+            $user->lockoutEnd = null;
+            $user->save();
+        } catch (\Throwable $e) {
+            // ignore reset errors
+        }
+
+        // If user has 2FA enabled, require a valid twoFactorCode before issuing token
+        if ($user->twoFactorEnabled) {
+            $twoFactorCode = (string) ($request->input('twoFactorCode') ?? '');
+            if ($twoFactorCode === '') {
+                return response()->json([
+                    'status' => 'error',
+                    'code' => 'TWO_FACTOR_REQUIRED',
+                    'message' => 'Two-factor code required.'
+                ], 401);
+            }
+            try {
+                $secretEncrypted = $user->two_factor_secret;
+                if (!$secretEncrypted) {
+                    // Safety: if enabled but no secret, deny
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Two-factor authentication misconfigured'
+                    ], 500);
+                }
+                $secret = \Illuminate\Support\Facades\Crypt::decryptString($secretEncrypted);
+            } catch (\Throwable $e) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Two-factor authentication secret error'
+                ], 500);
+            }
+            if (!\App\Support\Totp::verifyCode($secret, $twoFactorCode)) {
+                // Optionally tie 2FA failures into lockout policy
+                $user->accessFailedCount = (int) ($user->accessFailedCount ?? 0) + 1;
+                $threshold = (int) config('constants.LOCKOUT_MAX_ATTEMPTS', 5);
+                if (($user->lockoutEnabled ?? false) && $user->accessFailedCount >= $threshold) {
+                    $minutes = (int) config('constants.LOCKOUT_DURATION_MINUTES', 15);
+                    $user->lockoutEnd = \Carbon\Carbon::now()->addMinutes($minutes);
+                }
+                $user->save();
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Invalid two-factor code.'
+                ], 401);
+            }
+        }
+
+        // Credentials valid and user verified — issue token
+        $token = Auth::claims([])->attempt($credentials);
+        if (!$token) {
+            // Fallback safety (should not happen since we checked Hash above)
+            LoginAudit::create([
+                'userName' => $request['email'],
+                'loginTime' => Carbon::now(),
+                'remoteIP' => $remoteIP,
+                'status' => 'Error',
+                'latitude' => $request['latitude'],
+                'longitude' => $request['longitude']
+            ])->save();
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Unauthorized',
+            ], 401);
+        }
+
+        LoginAudit::create([
+            'userName' => $request['email'],
+            'loginTime' => Carbon::now(),
+            'remoteIP' => $remoteIP,
+            'status' => 'Success',
+            'latitude' => $request['latitude'],
+            'longitude' => $request['longitude']
+        ])->save();
 
         $user = Auth::user();
 
@@ -95,7 +232,15 @@ class AuthController extends Controller
 
         $user->claims = $userClaims;
 
-        $token = Auth::claims(array('claims' => $userClaims, 'email' => $user->email, 'userId' => $user->id))->attempt($credentials);
+        // Create a new single-session id and persist it so previous sessions are invalidated
+        $sessionId = (string) \Illuminate\Support\Str::uuid();
+        try {
+            \App\Models\Users::where('id', $user->id)->update(['current_session_id' => $sessionId]);
+        } catch (\Throwable $e) {
+            // ignore; single-session enforcement will be inactive until migration runs
+        }
+
+        $token = Auth::claims(array('claims' => $userClaims, 'email' => $user->email, 'userId' => $user->id, 'sid' => $sessionId))->attempt($credentials);
 
         return response()->json([
             'status' => 'success',
@@ -168,7 +313,19 @@ class AuthController extends Controller
 
         $user->claims = $userClaims;
 
-        $token = Auth::claims(array('claims' => $userClaims, 'email' => $user->email, 'userId' => $user->id))->refresh($token);
+        // Block refresh if the token's session id no longer matches the user's current session id
+        $incomingSid = null;
+        try { $incomingSid = Auth::parseToken()->getPayload()->get('sid'); } catch (\Throwable $e) {}
+        if ($incomingSid && $user && $user->current_session_id && $incomingSid !== $user->current_session_id) {
+            return response()->json(['message' => 'SESSION_REVOKED'], 401);
+        }
+
+        $sid = $user->current_session_id ?: ((string) \Illuminate\Support\Str::uuid());
+        if (!$user->current_session_id) {
+            try { \App\Models\Users::where('id', $user->id)->update(['current_session_id' => $sid]); } catch (\Throwable $e) {}
+        }
+
+        $token = Auth::claims(array('claims' => $userClaims, 'email' => $user->email, 'userId' => $user->id, 'sid' => $sid))->refresh($token);
 
         return response()->json([
             'status' => 'success',
@@ -190,6 +347,14 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
+        // Optionally block direct registration if disabled
+        if (!config('constants.ALLOW_DIRECT_REGISTER')) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Direct registration is disabled. Please use email verification.',
+            ], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'firstName' => 'required|string|max:191',
             'lastName' => 'required|string|max:191',
@@ -216,6 +381,7 @@ class AuthController extends Controller
                 'normalizedUserName' => strtoupper($request->email),
                 'normalizedEmail' => strtoupper($request->email),
                 'emailConfirmed' => true,
+                'status' => 'verified',
                 'password' => Hash::make($request->password),
                 'securityStamp' => '',
                 'concurrencyStamp' => '',
@@ -223,7 +389,7 @@ class AuthController extends Controller
                 'phoneNumberConfirmed' => false,
                 'twoFactorEnabled' => false,
                 'lockoutEnd' => null,
-                'lockoutEnabled' => false,
+                'lockoutEnabled' => true,
                 'accessFailedCount' => 0,
                 'departmentId' => $request->departmentId,
                 'isDeleted' => 0,
@@ -231,34 +397,6 @@ class AuthController extends Controller
             ];
 
             $user = $this->userRepository->createUser($userData);
-
-            // Assign default user claims
-            $defaultClaims = [
-                'DASHBOARD_VIEW_DASHBOARD',
-                // Removed ALL_DOCUMENTS_VIEW_DOCUMENTS for default users
-                'ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT',
-                'ASSIGNED_DOCUMENTS_SEND_EMAIL',
-                'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
-                'ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS',
-                'PROFILES_VIEW_MY_PROFILE',
-                // Default claims for submissions feature
-                'DOCUMENT_SUBMISSIONS_VIEW',
-                'DOCUMENT_SUBMISSIONS_COMMENT',
-                'DOCUMENT_SUBMISSIONS_DOWNLOAD',
-            ];
-
-            foreach ($defaultClaims as $claimType) {
-                $actionId = \App\Models\Actions::where('code', $claimType)->value('id');
-                if (!$actionId) {
-                    \Illuminate\Support\Facades\Log::warning("Missing action for claimType: $claimType during user registration for user ID: {$user->id}, email: {$user->email}");
-                }
-                \App\Models\UserClaims::create([
-                    'id' => \Illuminate\Support\Str::uuid(),
-                    'userId' => $user->id,
-                    'actionId' => $actionId ?? null, // Set to null if missing
-                    'claimType' => $claimType,
-                ]);
-            }
 
             return response()->json([
                 'status' => 'success',
@@ -301,5 +439,23 @@ class AuthController extends Controller
             }
         }
         return request()->ip(); // it will return the server IP if the client IP is not found using this method.
+    }
+
+    public function logout(Request $request)
+    {
+        try {
+            $payload = Auth::parseToken()->getPayload();
+            $userId = $payload->get('userId');
+            if ($userId) {
+                \App\Models\Users::where('id', $userId)->update(['current_session_id' => null]);
+            }
+        } catch (\Throwable $e) {
+            // ignore
+        }
+        try { Auth::invalidate(true); } catch (\Throwable $e) {}
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Logged out'
+        ]);
     }
 }

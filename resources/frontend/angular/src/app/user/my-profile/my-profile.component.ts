@@ -3191,6 +3191,57 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
       );
     }
 
+    // Build Home Address paragraphs with fixed-width wrapping (27 chars per line)
+    // If there is no value, fall back to the original two underline placeholders
+    const homeAddressParagraphs: Paragraph[] = [];
+    {
+      const rawAddress: string = ((formValue.home_address || '') + '').toString();
+      const trimmed = rawAddress.trim();
+      if (trimmed.length === 0) {
+        // Original behavior: show two underline placeholders when empty
+        homeAddressParagraphs.push(
+          new Paragraph({
+            spacing: { after: 100 },
+            children: [
+              new TextRun({ text: "Home Address:", size: 22 }),
+              new TextRun({ text: "\t\t" }),
+              new TextRun({ text: "________________________________", bold: true }),
+            ],
+          }),
+          new Paragraph({
+            spacing: { after: 200 },
+            children: [
+              new TextRun({ text: "", size: 22 }),
+              new TextRun({ text: "\t\t\t\t\t" }),
+              new TextRun({ text: "________________________________", bold: true }),
+            ],
+          }),
+        );
+      } else {
+        // Value provided: wrap into 27-char lines and DO NOT draw extra underlines
+        const chunkSize = 27;
+        const chunks: string[] = [];
+        for (let i = 0; i < trimmed.length; i += chunkSize) {
+          chunks.push(trimmed.substring(i, Math.min(trimmed.length, i + chunkSize)));
+        }
+        for (let i = 0; i < chunks.length; i++) {
+          const children: any[] = [];
+          if (i === 0) {
+            children.push(new TextRun({ text: "Home Address:", size: 22 }));
+            children.push(new TextRun({ text: "\t\t" }));
+          } else {
+            children.push(new TextRun({ text: "", size: 22 }));
+            children.push(new TextRun({ text: "\t\t\t\t\t" }));
+          }
+          children.push(new TextRun({ text: chunks[i], bold: true }));
+          homeAddressParagraphs.push(new Paragraph({
+            spacing: { after: i === chunks.length - 1 ? 200 : 100 },
+            children,
+          }));
+        }
+      }
+    }
+
     return new Table({
       width: {
         size: 100,
@@ -3353,30 +3404,7 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
         new TableRow({
           children: [
             new TableCell({
-              children: [
-                new Paragraph({
-                  spacing: { after: 100 },
-                  children: [
-                    new TextRun({ text: "Home Address:", size: 22 }),
-                    new TextRun({ text: "\t\t" }),
-                    new TextRun({
-                      text: formValue.home_address || "________________________________",
-                      bold: true,
-                    }),
-                  ],
-                }),
-                new Paragraph({
-                  spacing: { after: 200 },
-                  children: [
-                    new TextRun({ text: "", size: 22 }),
-                    new TextRun({ text: "\t\t\t\t\t" }),
-                    new TextRun({
-                      text: "________________________________",
-                      bold: true,
-                    }),
-                  ],
-                }),
-              ],
+              children: homeAddressParagraphs,
             }),
           ],
         }),

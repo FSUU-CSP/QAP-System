@@ -37,8 +37,8 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
-    /* Collapse to single column on tablets and below */
-    @media (max-width: 768px) { grid-template-columns: 1fr; }
+    /* Collapse to single column sooner so fields don't get cramped on medium screens */
+    @media (max-width: 1200px) { grid-template-columns: 1fr; }
 }
 
 // Replace old logo styles with minimized responsive grouping
@@ -66,7 +66,8 @@
         }
         
         &:hover { border-color: #cbd5e1; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); }
-        &.ng-invalid.ng-touched { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1); }
+        /* Show error outline only when we explicitly add class after submit */
+        &.invalid-submit { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1); }
         
         @media (max-width: 576px) { height: 50px; padding: 16px 12px 6px 12px; }
         @media (max-width: 480px) { height: 45px; padding: 14px 10px 5px 10px; }
@@ -175,7 +176,7 @@
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
         
         &:focus { border-color: #6675df; box-shadow: 0 0 0 4px rgba(102, 117, 223, 0.1); background: #fff; transform: translateY(-2px); }
-        &.ng-invalid.ng-touched { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1); }
+        &.invalid-submit { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1); }
         &:hover { border-color: #cbd5e1; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); }
     }
     
@@ -201,10 +202,25 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     border-radius: 12px;
     height: 56px;
-    padding: 18px 20px;
+    padding: 18px 48px 18px 20px; /* extra right padding so icons never overlap text */
+}
+/* Tighter inputs on small screens */
+@media (max-width: 576px) {
+    .form-outline .form-control {
+        height: 48px;
+        padding: 14px 44px 14px 16px;
+        font-size: 14px;
+    }
+}
+@media (max-width: 480px) {
+    .form-outline .form-control {
+        height: 44px;
+        padding: 12px 40px 12px 14px;
+        font-size: 13px;
+    }
 }
 .form-outline .form-control:focus { border-color: #6675df; box-shadow: 0 0 0 4px rgba(102, 117, 223, 0.1); background: #fff; }
-.form-outline .form-control.ng-invalid.ng-touched { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1); }
+.form-outline .form-control.invalid-submit { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1); }
 .form-outline .form-label {
     position: absolute;
     left: 15px;
@@ -349,7 +365,9 @@ input, select, textarea {
 // Utility classes
 .text-primary { color: #6675df !important; transition: color 0.3s ease; }
 .text-primary:hover { color: #5a67d8 !important; }
-.text-danger { color: #ef4444 !important; font-size: 12px; font-weight: 500; margin-top: 4px; display: block; }
+.text-danger { color: #ef4444 !important; font-size: 12px; font-weight: 500; margin-top: 4px; display: block; line-height: 1.3; }
+/* Reserve a little space so layout doesn't jump when errors appear */
+.form-outline + .text-danger { min-height: 16px; }
 .text-muted { color: #64748b !important; font-size: 14px; }
 .text-center { text-align: center !important; }
 .mt-3 { margin-top: 1.5rem !important; }

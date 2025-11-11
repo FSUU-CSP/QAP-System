@@ -135,6 +135,31 @@ export class SecurityService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
+  // Two-Factor Authentication (TOTP)
+  getTwoFactorStatus(): Observable<any | CommonError> {
+    return this.http
+      .get<any>('auth/2fa/status')
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  setupTwoFactor(): Observable<any | CommonError> {
+    return this.http
+      .post<any>('auth/2fa/setup', {})
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  enableTwoFactor(code: string): Observable<any | CommonError> {
+    return this.http
+      .post<any>('auth/2fa/enable', { code })
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  disableTwoFactor(password: string): Observable<any | CommonError> {
+    return this.http
+      .post<any>('auth/2fa/disable', { password })
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
   private parseSecurityObj(): boolean {
     const securityObjectString = localStorage.getItem('authObj');
     if (!securityObjectString) {
@@ -162,7 +187,15 @@ export class SecurityService {
   }
 
   logout(): void {
+    try {
+      // Best-effort server logout to clear current session id
+      this.http.post('auth/logout', {}).subscribe({
+        next: () => this.resetSecurityObject(),
+        error: () => this.resetSecurityObject(),
+      });
+    } catch {
     this.resetSecurityObject();
+    }
   }
 
   updateProfile(companyProfile: CompanyProfile) {

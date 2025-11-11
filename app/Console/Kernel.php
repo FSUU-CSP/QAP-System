@@ -16,6 +16,7 @@ class Kernel extends ConsoleKernel
 
     protected $commands = [
         'App\Console\Commands\DailyReminderCommand',
+        \App\Console\Commands\RevokeSubmissionArchive::class,
     ];
 
     protected function schedule(Schedule $schedule)

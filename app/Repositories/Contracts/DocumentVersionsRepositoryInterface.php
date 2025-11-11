@@ -11,4 +11,5 @@ interface DocumentVersionsRepositoryInterface extends BaseRepositoryInterface
     public function saveOwnDocumentVersion($request, $path);
     public function restoreDocumentVersion($id, $versionId);
     public function updateVersionFields($versionId, $request);
+    public function archiveVersionById($versionId);
 }

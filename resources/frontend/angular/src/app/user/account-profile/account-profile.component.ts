@@ -5,6 +5,7 @@ import { UserService } from '../user.service';
 import { SecurityService } from '@core/security/security.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ChangePasswordComponent } from '../change-password/change-password.component';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-account-profile',
@@ -15,12 +16,24 @@ export class AccountProfileComponent implements OnInit {
   accountForm: FormGroup;
   isLoading = false;
 
+  // Two-Factor Authentication (2FA) state
+  twoFactorEnabled = false;
+  twoFactorConfigured = false;
+  twoFactorLoading = false;
+  twoFactorSetupSecret = '';
+  twoFactorOtpauthUrl = '';
+  twoFactorQrUrl = '';
+  twoFactorQrSafeUrl: SafeUrl | '' = '';
+  twoFactorCode = '';
+  disablePassword = '';
+
   constructor(
     private fb: FormBuilder,
     private userService: UserService,
     private toastr: ToastrService,
     private securityService: SecurityService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private sanitizer: DomSanitizer
   ) {}
 
   ngOnInit(): void {
@@ -31,6 +44,7 @@ export class AccountProfileComponent implements OnInit {
       phoneNumber: ['', Validators.required],
     });
     this.loadAccountProfile();
+    this.loadTwoFactorStatus();
   }
 
   loadAccountProfile() {
@@ -78,5 +92,96 @@ export class AccountProfileComponent implements OnInit {
       width: '350px',
       data: { ...user },
     });
+  }
+
+  // 2FA: fetch status
+  loadTwoFactorStatus(): void {
+    this.twoFactorLoading = true;
+    this.securityService.getTwoFactorStatus().subscribe({
+      next: (resp: any) => {
+        this.twoFactorLoading = false;
+        this.twoFactorEnabled = !!resp?.twoFactorEnabled;
+        this.twoFactorConfigured = !!resp?.twoFactorConfigured;
+      },
+      error: () => {
+        this.twoFactorLoading = false;
+      }
+    });
+  }
+
+  // 2FA: setup to generate secret and QR
+  startTwoFactorSetup(): void {
+    this.twoFactorLoading = true;
+    this.securityService.setupTwoFactor().subscribe({
+      next: (resp: any) => {
+        this.twoFactorLoading = false;
+        this.twoFactorSetupSecret = resp?.secret || '';
+        this.twoFactorOtpauthUrl = resp?.otpauthUrl || '';
+        // Use Google Chart API for QR without adding new deps
+        this.twoFactorQrUrl = this.twoFactorOtpauthUrl
+          ? `https://chart.googleapis.com/chart?chs=200x200&cht=qr&chl=${encodeURIComponent(this.twoFactorOtpauthUrl)}`
+          : '';
+        this.twoFactorQrSafeUrl = this.twoFactorQrUrl
+          ? this.sanitizer.bypassSecurityTrustUrl(this.twoFactorQrUrl)
+          : '';
+        this.twoFactorConfigured = true;
+      },
+      error: () => {
+        this.twoFactorLoading = false;
+      }
+    });
+  }
+
+  // 2FA: enable after entering code
+  confirmEnableTwoFactor(): void {
+    if (!this.twoFactorCode || this.twoFactorCode.length < 6) {
+      this.toastr.warning('Please enter the 6-digit code from your authenticator app.');
+      return;
+    }
+    this.twoFactorLoading = true;
+    this.securityService.enableTwoFactor(this.twoFactorCode).subscribe({
+      next: () => {
+        this.twoFactorLoading = false;
+        this.twoFactorEnabled = true;
+        this.toastr.success('Two-factor authentication enabled.');
+      },
+      error: () => {
+        this.twoFactorLoading = false;
+        this.toastr.error('Invalid two-factor code.');
+      }
+    });
+  }
+
+  // 2FA: disable with password
+  confirmDisableTwoFactor(): void {
+    if (!this.disablePassword) {
+      this.toastr.warning('Please enter your password to disable 2FA.');
+      return;
+    }
+    this.twoFactorLoading = true;
+    this.securityService.disableTwoFactor(this.disablePassword).subscribe({
+      next: () => {
+        this.twoFactorLoading = false;
+        this.twoFactorEnabled = false;
+        this.twoFactorConfigured = false;
+        this.twoFactorSetupSecret = '';
+        this.twoFactorOtpauthUrl = '';
+        this.twoFactorQrUrl = '';
+        this.twoFactorCode = '';
+        this.disablePassword = '';
+        this.toastr.success('Two-factor authentication disabled.');
+      },
+      error: () => {
+        this.twoFactorLoading = false;
+        this.toastr.error('Failed to disable 2FA. Check your password and try again.');
+      }
+    });
+  }
+
+  onQrError(): void {
+    if (this.twoFactorOtpauthUrl) {
+      const fallback = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(this.twoFactorOtpauthUrl)}`;
+      this.twoFactorQrSafeUrl = this.sanitizer.bypassSecurityTrustUrl(fallback);
+    }
   }
 }

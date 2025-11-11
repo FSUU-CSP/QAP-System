@@ -34,6 +34,11 @@ export class ForgotPasswordDialogComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initChannel();
+    this.tryPickupTokenFromStorage();
+    // Listen for storage events as a secondary channel (works across tabs)
+    try {
+      window.addEventListener('storage', this.onStorageEvent);
+    } catch {}
   }
 
   ngOnDestroy(): void {
@@ -41,6 +46,9 @@ export class ForgotPasswordDialogComponent implements OnInit, OnDestroy {
       this.channel.close();
       this.channel = null;
     }
+    try {
+      window.removeEventListener('storage', this.onStorageEvent);
+    } catch {}
   }
 
   private initChannel() {
@@ -59,6 +67,36 @@ export class ForgotPasswordDialogComponent implements OnInit, OnDestroy {
         }
       };
     } catch { /* ignore if not supported */ }
+  }
+
+  private onStorageEvent = (ev: StorageEvent) => {
+    if (ev.key === 'password-reset' && ev.newValue) {
+      this.consumeStoredToken(ev.newValue);
+    }
+  };
+
+  private tryPickupTokenFromStorage(): void {
+    try {
+      const raw = localStorage.getItem('password-reset');
+      if (raw) this.consumeStoredToken(raw);
+    } catch {}
+  }
+
+  private consumeStoredToken(raw: string): void {
+    try {
+      const data = JSON.parse(raw || '{}');
+      if (data?.token && data?.email) {
+        // Only proceed if matching email or if no pending email recorded
+        if (!this.pendingEmail || this.pendingEmail.toLowerCase() === String(data.email).toLowerCase()) {
+          this.token = data.token;
+          this.pendingEmail = data.email;
+          this.isSubmitting = false;
+          this.stage = 'reset';
+          // One-time consume
+          localStorage.removeItem('password-reset');
+        }
+      }
+    } catch {}
   }
 
   private passwordsMatch(group: UntypedFormGroup) {

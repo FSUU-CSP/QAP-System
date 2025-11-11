@@ -89,6 +89,8 @@ export class DocumentLibraryListComponent
   mousePosition = { x: 0, y: 0 };
   private readonly overlayEnterHandler = () => this.cancelHoverClose();
   private readonly overlayLeaveHandler = () => this.queueHoverClose();
+  // Disable hover previews on touch devices; allow only on true hover-capable pointers
+  isHoverEnabled = false;
 
   constructor(
     private documentLibraryService: DocumentLibraryService,
@@ -109,6 +111,8 @@ export class DocumentLibraryListComponent
   }
 
   ngOnInit(): void {
+    // Detect hover capability (avoid emulated hover on touch)
+    this.isHoverEnabled = this.detectHoverCapability();
     this.dataSource = new DocumentLibraryDataSource(
       this.documentLibraryService
     );
@@ -121,6 +125,22 @@ export class DocumentLibraryListComponent
     window.addEventListener('doc-unread-cleared', this.onUnreadCleared as any);
     // Live refresh when notifications update (other users comment)
     window.addEventListener('notif-refresh', this.onNotifRefresh as any);
+  }
+
+  private detectHoverCapability(): boolean {
+    try {
+      const anyHover = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? (window.matchMedia('(any-hover: hover)').matches || window.matchMedia('(hover: hover)').matches)
+        : false;
+      const hasTouch = typeof navigator !== 'undefined'
+        ? (('maxTouchPoints' in navigator && (navigator as any).maxTouchPoints > 0) ||
+           ('msMaxTouchPoints' in navigator && (navigator as any).msMaxTouchPoints > 0) ||
+           ('ontouchstart' in (window as any)))
+        : false;
+      return anyHover && !hasTouch;
+    } catch {
+      return false;
+    }
   }
 
   private onUnreadCleared = (e: any) => {
@@ -334,6 +354,7 @@ export class DocumentLibraryListComponent
   }
 
   onDocumentHover(document: DocumentInfo, event: MouseEvent) {
+    if (!this.isHoverEnabled) { return; }
     if (this.hoverTimeout) {
       clearTimeout(this.hoverTimeout);
     }
@@ -389,6 +410,7 @@ export class DocumentLibraryListComponent
   }
 
   onDocumentHoverMove(event: MouseEvent) {
+    if (!this.isHoverEnabled) { return; }
     this.mousePosition = { x: event.clientX, y: event.clientY };
     if (!this.hoverPreviewRef) { return; }
     const x = Math.max(10, Math.min(window.innerWidth - 360, event.clientX + 16));
@@ -403,6 +425,7 @@ export class DocumentLibraryListComponent
   }
 
   onDocumentHoverLeave() {
+    if (!this.isHoverEnabled) { return; }
     if (this.hoverTimeout) {
       clearTimeout(this.hoverTimeout);
       this.hoverTimeout = null;

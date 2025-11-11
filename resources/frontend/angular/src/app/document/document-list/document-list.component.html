@@ -77,21 +77,21 @@
 
       <!-- Enhanced Action Buttons -->
       <div class="action-buttons" *ngIf="selection.hasValue()">
-        <button mat-raised-button color="accent" style="margin-right: 12px;" *hasClaim="'ALL_DOCUMENTS_PREVIEW_DOCUMENT'" (click)="onViewSelectedDocument()">
+        <button mat-raised-button color="accent" style="margin-right: 12px;" type="button" *hasClaim="'ALL_DOCUMENTS_PREVIEW_DOCUMENT'" (click)="onViewSelectedDocument()">
           <mat-icon>visibility</mat-icon>
           Preview
         </button>
-        <button mat-raised-button color="primary" *hasClaim="'ALL_DOCUMENTS_SHARE_DOCUMENT'"
+        <button mat-raised-button color="primary" type="button" *hasClaim="'ALL_DOCUMENTS_SHARE_DOCUMENT'"
           (click)="onSharedSelectDocument()">
           <mat-icon>share</mat-icon>
           {{'SHARE' | translate}}
         </button>
-        <button mat-raised-button color="warn" class="ms-2" *hasClaim="'ALL_DOCUMENTS_ARCHIVE_DOCUMENT'"
+        <button mat-raised-button color="warn" class="ms-2" type="button" *hasClaim="'ALL_DOCUMENTS_ARCHIVE_DOCUMENT'"
           (click)="bulkArchiveSelected()" [disabled]="isBulkProcessing">
           <mat-icon>archive</mat-icon>
           Archive
         </button>
-        <button mat-raised-button color="warn" class="ms-2" *hasClaim="'ALL_DOCUMENTS_DELETE_DOCUMENT'"
+        <button mat-raised-button color="warn" class="ms-2" type="button" *hasClaim="'ALL_DOCUMENTS_DELETE_DOCUMENT'"
           (click)="bulkDeleteSelected()" [disabled]="isBulkProcessing">
           <mat-icon>delete</mat-icon>
           Delete
@@ -190,9 +190,9 @@
               <td mat-cell *matCellDef="let document">
                 <a class="doc-link" 
                    (click)="onDocumentView(document)"
-                   (mouseenter)="onDocumentHover(document, $event)"
-                   (mousemove)="onDocumentHoverMove($event)"
-                   (mouseleave)="onDocumentHoverLeave()">
+                   (mouseenter)="isHoverEnabled && onDocumentHover(document, $event)"
+                   (mousemove)="isHoverEnabled && onDocumentHoverMove($event)"
+                   (mouseleave)="isHoverEnabled && onDocumentHoverLeave()">
                   {{document.name}}
                 </a>
               </td>

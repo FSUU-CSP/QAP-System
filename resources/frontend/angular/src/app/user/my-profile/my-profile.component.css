@@ -395,6 +395,19 @@ textarea.form-control {
   min-height: 100px;
 }
 
+/* Truncate long single-line inputs with ellipsis, allow swipe to reveal on focus */
+.truncate-scroll {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+.truncate-scroll:focus {
+  overflow-x: auto;      /* allow horizontal swipe/scroll when focused */
+  text-overflow: clip;   /* remove ellipsis while scrolling */
+}
+
 /* Floating scroll buttons */
 .scroll-fab {
   position: fixed;

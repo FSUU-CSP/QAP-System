@@ -88,6 +88,8 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
   private hoverTimeout: any;
   private singleLoadToken = 0;
   private bulkLoadToken = 0;
+  // Disable hover previews on touch devices; only allow on true hover-capable pointers
+  isHoverEnabled = false;
 
   constructor(
     private commonService: CommonService,
@@ -105,6 +107,8 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
   }
 
   ngOnInit(): void {
+    // Detect if the current device truly supports hover (not emulated on touch)
+    this.isHoverEnabled = this.detectHoverCapability();
     // Handle initialization for both dialog and overlay usage
     if (this.dialogData && !this.document) {
       // Dialog usage - initialize from injected data
@@ -122,6 +126,22 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
       }
     }
     // For overlay usage, initialization happens through @Input properties and ngOnChanges
+  }
+
+  private detectHoverCapability(): boolean {
+    try {
+      const anyHover = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? (window.matchMedia('(any-hover: hover)').matches || window.matchMedia('(hover: hover)').matches)
+        : false;
+      const hasTouch = typeof navigator !== 'undefined'
+        ? (('maxTouchPoints' in navigator && (navigator as any).maxTouchPoints > 0) ||
+           ('msMaxTouchPoints' in navigator && (navigator as any).msMaxTouchPoints > 0) ||
+           ('ontouchstart' in (window as any)))
+        : false;
+      return anyHover && !hasTouch;
+    } catch {
+      return false;
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -626,6 +646,7 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
   }
 
   onVersionMouseEnter(version: DocumentVersion, $event: MouseEvent) {
+    if (!this.isHoverEnabled) { return; }
     if (!version?.id) { return; }
     clearTimeout(this.hoverTimer);
     this.hoverTimer = setTimeout(() => {
@@ -677,6 +698,7 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
   }
 
   onVersionMouseMove(version: DocumentVersion, $event: MouseEvent) {
+    if (!this.isHoverEnabled) { return; }
     if (!this.hoverOverlayRef) { return; }
     const x = Math.max(10, Math.min(window.innerWidth - 360, $event.clientX + 16));
     const y = Math.max(10, Math.min(window.innerHeight - 260, $event.clientY + 16));
@@ -690,6 +712,7 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
   }
 
   onVersionMouseLeave() {
+    if (!this.isHoverEnabled) { return; }
     this.queueHoverClose();
   }
 

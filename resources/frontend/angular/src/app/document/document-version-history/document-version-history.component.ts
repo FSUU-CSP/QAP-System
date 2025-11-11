@@ -78,6 +78,8 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
   private hoverCloseTimer: any = null;
   private overlayEnterHandler = () => this.cancelHoverClose();
   private overlayLeaveHandler = () => this.queueHoverClose();
+  // Disable hover previews on touch devices; allow only on true hover-capable pointers
+  isHoverEnabled = false;
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: DocumentInfo,
     private overlay: OverlayPanel,
@@ -98,6 +100,8 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
   }
 
   ngOnInit(): void {
+    // Detect hover capability (avoid emulated hover on touch)
+    this.isHoverEnabled = this.detectHoverCapability();
     // Load dynamic field definitions immediately
     this.initDynamicFields();
     this.loadDocumentVersions(true);
@@ -110,6 +114,22 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
         this.initDynamicFields();
       }
     });
+  }
+
+  private detectHoverCapability(): boolean {
+    try {
+      const anyHover = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? (window.matchMedia('(any-hover: hover)').matches || window.matchMedia('(hover: hover)').matches)
+        : false;
+      const hasTouch = typeof navigator !== 'undefined'
+        ? (('maxTouchPoints' in navigator && (navigator as any).maxTouchPoints > 0) ||
+           ('msMaxTouchPoints' in navigator && (navigator as any).msMaxTouchPoints > 0) ||
+           ('ontouchstart' in (window as any)))
+        : false;
+      return anyHover && !hasTouch;
+    } catch {
+      return false;
+    }
   }
 
   private slugify(label: string): string {
@@ -213,6 +233,7 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
   }
 
   onVersionMouseEnter(version: DocumentVersion, $event: MouseEvent) {
+    if (!this.isHoverEnabled) { return; }
     if (!version?.id) { return; }
     clearTimeout(this.hoverTimer);
     this.hoverTimer = setTimeout(() => {
@@ -260,6 +281,7 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
   }
 
   onVersionMouseMove(version: DocumentVersion, $event: MouseEvent) {
+    if (!this.isHoverEnabled) { return; }
     if (!this.hoverOverlayRef) { return; }
     const x = Math.max(10, Math.min(window.innerWidth - 360, $event.clientX + 16));
     const y = Math.max(10, Math.min(window.innerHeight - 260, $event.clientY + 16));
@@ -273,6 +295,7 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
   }
 
   onVersionMouseLeave() {
+    if (!this.isHoverEnabled) { return; }
     this.queueHoverClose();
   }
 
@@ -359,6 +382,23 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
           this.toastrService.success('Document archived');
           this.dialogRef.close(true);
         });
+      });
+  }
+
+  archiveVersion(version: DocumentVersion) {
+    this.commandDialogService
+      .deleteConformationDialog(
+        this.translationService.getValue('ARE_YOU_SURE_YOU_WANT_TO_ARCHIVE') || 'Are you sure you want to archive this submission?'
+      )
+      .subscribe((confirm: boolean) => {
+        if (!confirm || !version?.id) return;
+        this.sub$.sink = this.documentService.archiveVersion(version.id as string).subscribe(
+          () => {
+            this.toastrService.success('Submission archived');
+            // Reload versions to reflect change
+            this.loadDocumentVersions(true);
+          }
+        );
       });
   }
 

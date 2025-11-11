@@ -9,8 +9,10 @@
     "license": "MIT",
     "require": {
         "php": "^8.0.2",
+        "beyondcode/laravel-websockets": "^2.0@beta",
         "dompdf/dompdf": "^3.1",
         "fruitcake/laravel-cors": "^3.0",
+        "google/apiclient": "2.15",
         "grohiro/laravel-camelcase-json": "^2.0",
         "guzzlehttp/guzzle": "^7.2",
         "laravel/framework": "^9.19",
@@ -19,6 +21,7 @@
         "league/flysystem-aws-s3-v3": "^3.22",
         "php-open-source-saver/jwt-auth": "^2.0",
         "phpmailer/phpmailer": "^6.8",
+        "pusher/pusher-php-server": "^7.2",
         "symfony/process": "^6.4"
     },
     "require-dev": {

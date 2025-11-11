@@ -40,15 +40,15 @@
                     <div class="col-sm-12">
                       <div class="mb-3">
                         <div class="form-outline" data-mdb-input-init>
-                          <input id="loginEmail" formControlName="userName" class="form-control" type="email" placeholder=" ">
+                          <input id="loginEmail" formControlName="userName" class="form-control" type="email" placeholder=" " [class.invalid-submit]="loginSubmitted && loginFormGroup.get('userName')?.invalid">
                           <label class="form-label" for="loginEmail">{{'EMAIL' | translate}}</label>
                         </div>
                         <div class="text-danger"
-                          *ngIf="loginFormGroup.get('userName').touched && loginFormGroup.get('userName')?.hasError('required')">
+                          *ngIf="loginSubmitted && loginFormGroup.get('userName')?.hasError('required')">
                           {{'EMAIL_IS_REQUIRED' | translate}}
                         </div>
                         <div class="text-danger"
-                          *ngIf="loginFormGroup.get('userName').touched && loginFormGroup.get('userName')?.hasError('email')">
+                          *ngIf="loginSubmitted && loginFormGroup.get('userName')?.hasError('email')">
                           {{'PLEASE_ENTER_VALID_EMAIL' | translate}}
                         </div>
                       </div>
@@ -56,14 +56,14 @@
                     <div class="col-sm-12">
                       <div class="mb-3">
                         <div class="form-outline" data-mdb-input-init>
-                          <input id="loginPassword" [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control" placeholder=" ">
+                          <input id="loginPassword" [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control" placeholder=" " [class.invalid-submit]="loginSubmitted && loginFormGroup.get('password')?.invalid">
                           <span class="input-icon-right" (click)="togglePasswordVisibility()">
                             <i class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</i>
                           </span>
                           <label class="form-label" for="loginPassword">{{'PASSWORD' | translate}}</label>
                         </div>
                         <div class="text-danger"
-                          *ngIf="loginFormGroup.get('password').touched && loginFormGroup.get('password')?.hasError('required')">
+                          *ngIf="loginSubmitted && loginFormGroup.get('password')?.hasError('required')">
                           {{'PASSWORD_IS_REQUIRED' | translate}}
                         </div>
                       </div>
@@ -101,19 +101,19 @@
                     <div class="form-grid-2">
                       <div class="mb-3">
                         <div class="form-outline" data-mdb-input-init>
-                          <input id="regFirstName" formControlName="firstName" class="form-control" type="text" placeholder=" ">
+                          <input id="regFirstName" formControlName="firstName" class="form-control" type="text" placeholder=" " [class.invalid-submit]="registerSubmitted && registerFormGroup.get('firstName')?.invalid">
                           <label class="form-label" for="regFirstName">{{'FIRST_NAME' | translate}}</label>
                         </div>
-                        <div class="text-danger" *ngIf="(registerFormGroup.get('firstName').touched || registerFormGroup.get('firstName').dirty) && registerFormGroup.get('firstName')?.hasError('required')">
+                        <div class="text-danger" *ngIf="registerSubmitted && registerFormGroup.get('firstName')?.hasError('required')">
                           {{'FIRST_NAME_IS_REQUIRED' | translate}}
                         </div>
                       </div>
                       <div class="mb-3">
                         <div class="form-outline" data-mdb-input-init>
-                          <input id="regLastName" formControlName="lastName" class="form-control" type="text" placeholder=" ">
+                          <input id="regLastName" formControlName="lastName" class="form-control" type="text" placeholder=" " [class.invalid-submit]="registerSubmitted && registerFormGroup.get('lastName')?.invalid">
                           <label class="form-label" for="regLastName">{{'LAST_NAME' | translate}}</label>
                         </div>
-                        <div class="text-danger" *ngIf="(registerFormGroup.get('lastName').touched || registerFormGroup.get('lastName').dirty) && registerFormGroup.get('lastName')?.hasError('required')">
+                        <div class="text-danger" *ngIf="registerSubmitted && registerFormGroup.get('lastName')?.hasError('required')">
                           {{'LAST_NAME_IS_REQUIRED' | translate}}
                         </div>
                       </div>
@@ -121,15 +121,15 @@
                     <div class="col-sm-12">
                       <div class="mb-3">
                         <div class="form-outline" data-mdb-input-init>
-                          <input id="regEmail" formControlName="email" class="form-control" type="email" placeholder=" ">
+                          <input id="regEmail" formControlName="email" class="form-control" type="email" placeholder=" " [class.invalid-submit]="registerSubmitted && registerFormGroup.get('email')?.invalid">
                           <label class="form-label" for="regEmail">{{'EMAIL' | translate}}</label>
                         </div>
                         <div class="text-danger"
-                          *ngIf="(registerFormGroup.get('email').touched || registerFormGroup.get('email').dirty) && registerFormGroup.get('email')?.hasError('required')">
+                          *ngIf="registerSubmitted && registerFormGroup.get('email')?.hasError('required')">
                           {{'EMAIL_IS_REQUIRED' | translate}}
                         </div>
                         <div class="text-danger"
-                          *ngIf="(registerFormGroup.get('email').touched || registerFormGroup.get('email').dirty) && registerFormGroup.get('email')?.hasError('email')">
+                          *ngIf="registerSubmitted && registerFormGroup.get('email')?.hasError('email')">
                           {{'PLEASE_ENTER_VALID_EMAIL' | translate}}
                         </div>
                       </div>
@@ -137,31 +137,31 @@
                     <div class="form-grid-2">
                       <div class="mb-3">
                         <div class="form-outline" data-mdb-input-init>
-                          <input id="regPassword" [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control" placeholder=" ">
+                          <input id="regPassword" [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control" placeholder=" " [class.invalid-submit]="registerSubmitted && registerFormGroup.get('password')?.invalid">
                           <span class="input-icon-right" (click)="togglePasswordVisibility()">
                             <i class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</i>
                           </span>
                           <label class="form-label" for="regPassword">{{'PASSWORD' | translate}}</label>
                         </div>
-                        <div class="text-danger" *ngIf="(registerFormGroup.get('password').touched || registerFormGroup.get('password').dirty) && registerFormGroup.get('password')?.hasError('required')">
+                        <div class="text-danger" *ngIf="registerSubmitted && registerFormGroup.get('password')?.hasError('required')">
                           {{'PASSWORD_IS_REQUIRED' | translate}}
                         </div>
-                        <div class="text-danger" *ngIf="(registerFormGroup.get('password').touched || registerFormGroup.get('password').dirty) && registerFormGroup.get('password')?.hasError('minlength')">
+                        <div class="text-danger" *ngIf="registerSubmitted && registerFormGroup.get('password')?.hasError('minlength')">
                           {{'PASSWORD_MIN_LENGTH' | translate}}
                         </div>
                       </div>
                       <div class="mb-3">
                         <div class="form-outline" data-mdb-input-init>
-                          <input id="regConfirmPassword" [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword" class="form-control" placeholder=" ">
+                          <input id="regConfirmPassword" [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword" class="form-control" placeholder=" " [class.invalid-submit]="registerSubmitted && registerFormGroup.get('confirmPassword')?.invalid || (registerSubmitted && registerFormGroup.errors?.['passwordMismatch'])">
                           <span class="input-icon-right" (click)="togglePasswordVisibility()">
                             <i class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</i>
                           </span>
                           <label class="form-label" for="regConfirmPassword">{{'CONFIRM_PASSWORD' | translate}}</label>
                         </div>
-                        <div class="text-danger" *ngIf="(registerFormGroup.get('confirmPassword').touched || registerFormGroup.get('confirmPassword').dirty) && registerFormGroup.get('confirmPassword')?.hasError('required')">
+                        <div class="text-danger" *ngIf="registerSubmitted && registerFormGroup.get('confirmPassword')?.hasError('required')">
                           {{'CONFIRM_PASSWORD_IS_REQUIRED' | translate}}
                         </div>
-                        <div class="text-danger" *ngIf="registerFormGroup.errors?.['passwordMismatch'] && (registerFormGroup.get('confirmPassword').touched || registerFormGroup.get('confirmPassword').dirty)">
+                        <div class="text-danger" *ngIf="registerSubmitted && registerFormGroup.errors?.['passwordMismatch']">
                           {{'PASSWORDS_DO_NOT_MATCH' | translate}}
                         </div>
                       </div>
@@ -176,19 +176,15 @@
                     </div>
                     <div class="col-sm-12">
                       <div class="mb-3">
-                        <div class="form-outline department-dropdown" data-mdb-input-init [class.open]="isDeptOpen" (click)="toggleDepartmentDropdown($event)">
-                          <input id="regDepartmentDisplay" type="text" class="form-control department-display" [value]="selectedDepartmentName || ''" placeholder=" " readonly>
-                          <span class="input-icon-right">
-                            <i class="material-icons">chevron_right</i>
-                          </span>
+                        <div class="form-outline" data-mdb-input-init>
+                          <select class="form-control" formControlName="departmentId" (change)="onSelectDepartmentById($any($event.target).value)" [class.invalid-submit]="registerSubmitted && registerFormGroup.get('departmentId')?.invalid">
+                            <option value="" disabled selected hidden>{{'DEPARTMENT' | translate}}</option>
+                            <option *ngFor="let dept of departments" [value]="dept.id">{{dept.name}}</option>
+                          </select>
                           <label class="form-label" for="regDepartmentDisplay">{{'DEPARTMENT' | translate}}</label>
-                          <input type="hidden" formControlName="departmentId">
-                          <div class="dropdown-panel" *ngIf="isDeptOpen" (click)="$event.stopPropagation()">
-                            <div class="dropdown-item" *ngFor="let dept of departments" (click)="onSelectDepartment(dept)">{{dept.name}}</div>
-                          </div>
                         </div>
                         <div class="text-danger"
-                          *ngIf="(registerFormGroup.get('departmentId').touched || registerFormGroup.get('departmentId').dirty) && registerFormGroup.get('departmentId')?.hasError('required')">
+                          *ngIf="registerSubmitted && registerFormGroup.get('departmentId')?.hasError('required')">
                           {{'DEPARTMENT_IS_REQUIRED' | translate}}
                         </div>
                       </div>
@@ -203,7 +199,7 @@
                             </a>
                           </mat-checkbox>
                           <div class="text-danger"
-                            *ngIf="(registerFormGroup.get('agreeToTerms').touched || registerFormGroup.get('agreeToTerms').dirty) && registerFormGroup.get('agreeToTerms')?.hasError('required')">
+                            *ngIf="registerSubmitted && registerFormGroup.get('agreeToTerms')?.hasError('required')">
                             {{'TERMS_AGREEMENT_REQUIRED' | translate}}
                           </div>
                         </div>
@@ -235,12 +231,12 @@
     <div class="card" style="max-width: 400px; width: 100%; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); background: white;">
       <div class="card-body" style="padding: 30px;">
         <div style="text-align: center; margin-bottom: 25px;">
-          <i class="material-icons" style="font-size: 48px; color: #6366f1;">mail</i>
-          <h4 style="margin: 15px 0 10px; color: #374151; font-weight: 600;">{{'EMAIL_VERIFICATION' | translate}}</h4>
+          <i class="material-icons" style="font-size: 48px; color: #3572EF;">mail</i>
+          <h4 style="margin: 15px 0 10px; color: #14238A; font-weight: 600;">{{'EMAIL_VERIFICATION' | translate}}</h4>
           <p class="text-muted" style="margin: 0; color: #6b7280;">{{'VERIFICATION_CODE_SENT' | translate}} {{verificationEmail}}</p>
         </div>
         
-        <div style="background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 10px; border-radius: 6px; margin: 15px 0; font-size: 14px;">
+        <div *ngIf="countdown > 0" style="background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 10px; border-radius: 6px; margin: 15px 0; font-size: 14px;">
           <strong>⏰ Code expires in: {{getCountdownDisplay()}}</strong>
         </div>
         
@@ -267,8 +263,8 @@
           <button 
             type="submit" 
             [disabled]="isVerifying || verificationFormGroup.invalid"
-            style="width: 100%; background: #6366f1; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px;"
-            [style.background]="isVerifying ? '#9ca3af' : '#6366f1'"
+            style="width: 100%; background: #3572EF; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px;"
+            [style.background]="isVerifying ? '#9ca3af' : '#3572EF'"
           >
             {{isVerifying ? ('VERIFYING' | translate) : ('VERIFY_EMAIL' | translate)}}
           </button>
@@ -279,16 +275,10 @@
           <button 
             (click)="resendVerificationCode()" 
             [disabled]="isResending"
-            style="background: none; border: none; color: #f59e0b; text-decoration: underline; cursor: pointer; margin: 0 10px; font-weight: 500;"
-            [style.color]="isResending ? '#9ca3af' : '#f59e0b'"
+            style="background: none; border: none; color: #F36D6D; text-decoration: underline; cursor: pointer; margin: 0 10px; font-weight: 500;"
+            [style.color]="isResending ? '#9ca3af' : '#F36D6D'"
           >
             {{isResending ? ('SENDING' | translate) : ('RESEND_CODE' | translate)}}
-          </button>
-          <button 
-            (click)="backToRegistration()" 
-            style="background: none; border: none; color: #dc2626; text-decoration: underline; cursor: pointer; margin: 0 10px; font-weight: 500;"
-          >
-            {{'BACK_TO_REGISTRATION' | translate}}
           </button>
         </div>
       </div>
@@ -297,4 +287,41 @@
 </div>
 <div class="loading-shade" *ngIf="isLoading">
   <app-loader-boxes></app-loader-boxes>
+  </div>
+
+  <!-- Two-Factor Authentication Step -->
+  <div class="verification-step" *ngIf="showTwoFactorStep" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px;">
+    <div class="card" style="max-width: 400px; width: 100%; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); background: white;">
+      <div class="card-body" style="padding: 30px;">
+        <div style="text-align: center; margin-bottom: 25px;">
+          <i class="material-icons" style="font-size: 48px; color: #3572EF;">security</i>
+          <h4 style="margin: 15px 0 10px; color: #14238A; font-weight: 600;">Two-Factor Code Required</h4>
+          <p class="text-muted" style="margin: 0; color: #6b7280;">Enter the 6-digit code from your authenticator app</p>
+        </div>
+        <form [formGroup]="twoFactorFormGroup" (ngSubmit)="onTwoFactorSubmit()">
+          <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #374151; font-weight: 500;">6‑digit code</label>
+            <div style="position: relative;">
+              <i class="material-icons" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #6b7280; font-size: 20px;">lock</i>
+              <input 
+                type="text" 
+                formControlName="twoFactorCode"
+                class="form-control" 
+                style="padding: 12px 12px 12px 40px; border: 1px solid #d1d5db; border-radius: 8px; width: 100%; font-size: 16px; letter-spacing: 2px; font-weight: 600;"
+                placeholder="123456"
+                maxlength="6"
+              >
+            </div>
+          </div>
+          <button 
+            type="submit" 
+            [disabled]="isTwoFactorSubmitting || twoFactorFormGroup.invalid"
+            style="width: 100%; background: #3572EF; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer;"
+            [style.background]="isTwoFactorSubmitting ? '#9ca3af' : '#3572EF'"
+          >
+            {{isTwoFactorSubmitting ? 'Verifying…' : 'Verify & Continue'}}
+          </button>
+        </form>
+      </div>
+    </div>
   </div>

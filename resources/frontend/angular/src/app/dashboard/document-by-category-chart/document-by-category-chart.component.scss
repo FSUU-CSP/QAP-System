@@ -1,8 +1,7 @@
-::ng-deep {
-  .card .body {
-    overflow: hidden;
-    overflow-x: auto;
-  }
+/* Contain the chart and prevent horizontal overflow specific to this component */
+.chart-body {
+  overflow: hidden;
+  position: relative;
 }
 
 ngx-charts-pie-chart {
@@ -10,10 +9,34 @@ ngx-charts-pie-chart {
   width: 100%;
   height: 400px;
   max-width: 100%;
-  overflow: hidden;
+  overflow: visible;
+  padding: 8px 12px;
 }
 
-// Responsive adjustments for smaller screens
+/* Legend styling and responsiveness */
+:host ::ng-deep ngx-charts-legend {
+  /* Ensure long titles/labels don't push layout */
+  .legend-title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .legend-label {
+    align-items: center;
+  }
+
+  .legend-label-text {
+    display: inline-block;
+    max-width: 160px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Responsive adjustments for smaller screens */
 @media (max-width: 768px) {
   ngx-charts-pie-chart {
     height: 350px;
@@ -23,5 +46,27 @@ ngx-charts-pie-chart {
 @media (max-width: 576px) {
   ngx-charts-pie-chart {
     height: 300px;
+  }
+}
+
+/* Narrow and hide progressively so legend stays in place on the right */
+@media (max-width: 1200px) {
+  :host ::ng-deep ngx-charts-legend .legend-title {
+    display: none;
+  }
+  :host ::ng-deep ngx-charts-legend .legend-label-text {
+    max-width: 110px;
+  }
+}
+
+@media (max-width: 992px) {
+  :host ::ng-deep ngx-charts-legend .legend-label-text {
+    max-width: 80px;
+  }
+}
+
+@media (max-width: 768px) {
+  :host ::ng-deep ngx-charts-legend .legend-label-text {
+    display: none;
   }
 }

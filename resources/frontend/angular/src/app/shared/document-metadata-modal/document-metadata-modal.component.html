@@ -40,9 +40,9 @@
                       <ng-container *ngIf="i === 0; else plainCell">
                         <a href="#"
                            (click)="onVersionClick(version, $event)"
-                           (mouseenter)="onVersionMouseEnter(version, $event)"
-                           (mousemove)="onVersionMouseMove(version, $event)"
-                           (mouseleave)="onVersionMouseLeave()"
+                           (mouseenter)="isHoverEnabled && onVersionMouseEnter(version, $event)"
+                           (mousemove)="isHoverEnabled && onVersionMouseMove(version, $event)"
+                           (mouseleave)="isHoverEnabled && onVersionMouseLeave()"
                            class="file-link">
                           {{ getDynamicValue(version, i) }}
                         </a>
@@ -55,9 +55,9 @@
                   <td class="host-cell">
                     <a href="#"
                        (click)="onVersionClick(version, $event)"
-                       (mouseenter)="onVersionMouseEnter(version, $event)"
-                       (mousemove)="onVersionMouseMove(version, $event)"
-                       (mouseleave)="onVersionMouseLeave()"
+                       (mouseenter)="isHoverEnabled && onVersionMouseEnter(version, $event)"
+                       (mousemove)="isHoverEnabled && onVersionMouseMove(version, $event)"
+                       (mouseleave)="isHoverEnabled && onVersionMouseLeave()"
                        class="file-link">
                       {{ version.originalName }}
                     </a>

@@ -75,6 +75,11 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
         // Get the current user's department
         $userDepartmentId = \App\Models\Users::where('id', $userId)->value('departmentId');
 
+        // New rule: Admin/Super Admin users without a department are treated as global viewers
+        if ($isAdmin && empty($userDepartmentId)) {
+            $canViewAllSubmissions = true;
+        }
+
         // Build query for document versions
         $query = DocumentVersions::select([
                 'documentVersions.id',
@@ -272,6 +277,27 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
 
             DB::commit();
             return $result;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'message' => 'Error in saving data.',
+            ], 409);
+        }
+    }
+
+    public function archiveVersionById($versionId)
+    {
+        try {
+            DB::beginTransaction();
+            $version = DocumentVersions::findOrFail($versionId);
+            if (!$version) {
+                throw new RepositoryException('Document version Not Found.');
+            }
+            $version->isDeleted = 1;
+            $version->deleted_at = Carbon::now();
+            $version->save();
+            DB::commit();
+            return true;
         } catch (\Exception $e) {
             DB::rollBack();
             return response()->json([
