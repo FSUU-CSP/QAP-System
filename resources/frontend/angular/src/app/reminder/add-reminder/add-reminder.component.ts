@@ -25,6 +25,7 @@ import {
 } from '@core/domain-classes/reminder-constant';
 import { IdName } from '@core/domain-classes/id-name';
 import { forkJoin } from 'rxjs';
+import { SecurityService } from '@core/security/security.service';
 
 @Component({
   selector: 'app-add-reminder',
@@ -37,6 +38,7 @@ export class AddReminderComponent extends BaseComponent implements OnInit {
   minDate = new Date();
   users: User[] = [];
   departments: Department[] = [];
+  private currentDepartmentId: string | null = null;
   reminder: Reminder;
   isLoading = false;
   public showSpinners = true;
@@ -75,12 +77,16 @@ export class AddReminderComponent extends BaseComponent implements OnInit {
     private route: Router,
     private activatedRoute: ActivatedRoute,
     private translationService: TranslationService,
-    private userService: UserService
+    private userService: UserService,
+    private securityService: SecurityService
   ) {
     super();
   }
 
   ngOnInit(): void {
+    try {
+      this.currentDepartmentId = this.securityService.getUserDetail()?.user?.departmentId || null;
+    } catch { this.currentDepartmentId = null; }
     for (let i = 1; i <= 31; i++) {
       this.days.push(i);
     }
@@ -228,10 +234,10 @@ export class AddReminderComponent extends BaseComponent implements OnInit {
   }
 
   getUsers() {
-    this.sub$.sink = this.commonService
-      .getUsersForDropdown()
-      .subscribe((u: User[]) => {
-        this.users = u;
+    const deptId = this.currentDepartmentId;
+    const source$ = deptId ? this.userService.getUsersByDepartment(deptId) : this.commonService.getUsersForDropdown();
+    this.sub$.sink = source$.subscribe((u: User[] | any) => {
+        this.users = Array.isArray(u) ? u : [];
         if (this.reminder) {
           const reminderUsers = this.reminder.reminderUsers.map(
             (c) => c.userId
@@ -246,7 +252,16 @@ export class AddReminderComponent extends BaseComponent implements OnInit {
 
   getDepartments() {
     this.sub$.sink = this.userService.getDepartments().subscribe((deps: Department[] | any) => {
-      this.departments = Array.isArray(deps) ? deps : [];
+      const all = Array.isArray(deps) ? deps : [];
+      if (this.currentDepartmentId) {
+        this.departments = all.filter(d => d.id === this.currentDepartmentId);
+        // Preselect and lock to the user's department
+        const myDept = this.departments[0] || null;
+        this.reminderForm.get('selectedDepartments').setValue(myDept ? [myDept] : []);
+      } else {
+        // Global user: can see all departments
+        this.departments = all;
+      }
     });
   }
 

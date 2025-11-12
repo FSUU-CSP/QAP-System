@@ -21,6 +21,7 @@ import { LoadingIndicatorModule } from '@shared/loading-indicator/loading-indica
 import { APP_BASE_HREF } from '@angular/common';
 import { environment } from '@environments/environment';
 import { MatDialogConfigurationModule } from './mat-dialog-config.module';
+import { GuidedTourComponent } from './guided-tour/guided-tour.component';
 
 export function createTranslateLoader(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/');
@@ -32,6 +33,7 @@ export function createTranslateLoader(http: HttpClient) {
     HeaderComponent,
     SidebarComponent,
     LayoutComponent,
+    GuidedTourComponent,
   ],
   imports: [
     BrowserModule,

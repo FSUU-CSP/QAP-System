@@ -58,15 +58,17 @@ class PermissionSeederV26 extends Seeder
         foreach ($grantCodes as $code) {
             $actionId = Actions::where('code', $code)->value('id');
             if ($actionId) {
-                $exists = RoleClaims::where('roleId', 'f8b6ace9-a625-4397-bdf8-f34060dbd8e4')
-                    ->where('claimType', $code)->exists();
-                if (!$exists) {
-                    RoleClaims::create([
-                        'id' => Str::uuid(36),
-                        'actionId' => $actionId,
-                        'roleId' => 'f8b6ace9-a625-4397-bdf8-f34060dbd8e4',
-                        'claimType' => $code,
-                    ]);
+                foreach (['f8b6ace9-a625-4397-bdf8-f34060dbd8e4','a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10'] as $roleId) {
+                    $exists = RoleClaims::where('roleId', $roleId)
+                        ->where('claimType', $code)->exists();
+                    if (!$exists) {
+                        RoleClaims::create([
+                            'id' => Str::uuid(36),
+                            'actionId' => $actionId,
+                            'roleId' => $roleId,
+                            'claimType' => $code,
+                        ]);
+                    }
                 }
             }
         }

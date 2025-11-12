@@ -1,5 +1,5 @@
 <div class="d-flex">
-  <h2 mat-dialog-title>{{'UPLOAD_OWN_VERSION' | translate}}</h2>
+  <h2 id="upload-own-version-modal-title" mat-dialog-title>{{'UPLOAD_OWN_VERSION' | translate}}</h2>
   <button mat-icon-button class="close-button ms-auto" (click)="closeDialog()">
     <mat-icon class="close-icon" color="warn">close</mat-icon>
   </button>
@@ -9,7 +9,7 @@
   <form [formGroup]="documentForm">
     <div class="col-md-12">
       <label>{{'DOCUMENT_UPLOAD' | translate}}</label>
-      <input class="form-control" #file (change)="upload(file.files)" type="file" accept=".pdf,.jpg,.jpeg,.png,.gif,.bmp,.webp,.txt,.rtf">
+      <input id="upload-modal-document-upload-guided" class="form-control" #file (change)="upload(file.files)" type="file" accept=".pdf,.jpg,.jpeg,.png,.gif,.bmp,.webp,.txt,.rtf">
       <div class="form-text text-muted">
         Non‑PDF files (JPG, PNG, GIF, BMP, WEBP, TXT, RTF) will be converted to PDF automatically.
       </div>
@@ -31,7 +31,7 @@
             </ng-template>
           </ng-template>
         </label>
-        <input type="text" class="form-control" formControlName="originalName" placeholder="Enter title/name">
+        <input id="upload-modal-original-name-guided" type="text" class="form-control" formControlName="originalName" placeholder="Enter title/name">
       </div>
       <div class="col-md-6" *ngIf="isTOR && !isDynamicCategory">
         <label>Minor/Major</label>
@@ -170,12 +170,12 @@
 
     <!-- Dynamic fields (first maps to NAME/TITLE, others to extraData; 3 columns per row) -->
     <div class="row mt-3" *ngIf="isDynamicCategory && dynamicExtras?.length">
-      <ng-container *ngFor="let f of dynamicExtras">
+      <ng-container *ngFor="let f of dynamicExtras; let i = index">
         <div class="col-md-4 mb-3">
           <label>{{f.label}}</label>
           <ng-container [ngSwitch]="f.input_type">
-            <textarea class="form-control" *ngSwitchCase="'textarea'" [formControlName]="f.__cn" rows="3" [placeholder]="f.placeholder || ''"></textarea>
-            <input class="form-control" *ngSwitchDefault [type]="f.input_type || 'text'" [formControlName]="f.__cn" [placeholder]="f.placeholder || ''" />
+            <textarea [id]="i === 0 ? 'upload-modal-field-1-guided' : null" class="form-control" *ngSwitchCase="'textarea'" [formControlName]="f.__cn" rows="3" [placeholder]="f.placeholder || ''"></textarea>
+            <input [id]="i === 0 ? 'upload-modal-field-1-guided' : null" class="form-control" *ngSwitchDefault [type]="f.input_type || 'text'" [formControlName]="f.__cn" [placeholder]="f.placeholder || ''" />
           </ng-container>
         </div>
       </ng-container>
@@ -214,7 +214,7 @@
       <mat-progress-bar mode="determinate" [value]="progress"></mat-progress-bar>
     </div>
     <div class="m-t-10 col-md-12 m-b-2">
-      <button [disabled]="!isFileUpload" class="btn btn-success btn-sm m-r-10" (click)="SaveDocument()"
+      <button id="upload-modal-save-button-guided" [disabled]="!isFileUpload" class="btn btn-success btn-sm m-r-10" (click)="SaveDocument()"
         cdkFocusInitial><i class="fas fa-times-circle"></i>
         {{'SAVE' | translate}}</button>
       <button type="button" class="btn btn-danger btn-sm" (click)="closeDialog()"><i class="fas fa-times-circle"></i>

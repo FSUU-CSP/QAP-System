@@ -1,0 +1,75 @@
+<button 
+  *ngIf="showBackdrop && currentStep.stepCount >= 0"
+  class="hotspot-beacon-clickable-area"
+  id="sl-demoplayer-hotspot-click-area"
+  (click)="goToNext(); $event.stopPropagation(); $event.preventDefault()"
+  aria-label="Hotspot-step clickable beacon">
+</button>
+
+<div 
+  id="tourOverlay" 
+  class="widget-body"
+  [style.display]="showBackdrop && currentStep.stepCount >= 0 ? 'block' : 'none'"
+  [attr.data-testid]="'widget_hotspot_' + currentStep.stepCount"
+  role="dialog"
+  aria-label="Step dialog"
+  (click)="$event.stopPropagation()">
+  
+  <svg 
+    *ngIf="arrowPosition"
+    [class]="'widget-arrow widget-arrow--' + arrowPosition"
+    viewBox="0 0 15.29 24.46"
+    xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M15.29 0v24.46L1.54 14.85A3.33 3.33 0 0 1 1.6 9.2z"></path>
+  </svg>
+
+  <div class="widget-text" [attr.aria-label]="'Widget Text Content for ' + currentStep.stepCount">
+    <h3><strong>{{currentStep.title}}</strong></h3>
+    <p *ngIf="currentStep.content">{{currentStep.content}}</p>
+  </div>
+
+  <div class="widget-footer" data-size="medium">
+    <div class="widget-footer-layout">
+      <div class="widget-footer-layout-prev">
+        <button 
+          *ngIf="currentStep.stepCount > 0"
+          class="widget-footer-prev"
+          (click)="goToPrevious()"
+          aria-label="Go previous step">
+          <svg viewBox="0 0 14 11" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <path fill="currentColor" d="m2.621 5.001 3.242-3.19a1.05 1.05 0 0 0 0-1.5 1.083 1.083 0 0 0-1.518 0l-4 3.941a1.05 1.05 0 0 0 0 1.5l4 3.941a1.083 1.083 0 0 0 1.518 0 1.05 1.05 0 0 0 0-1.5z"></path>
+            <path fill="currentColor" d="M12.276 3.812H3.602a1.191 1.191 0 1 0 0 2.382h8.673a1.191 1.191 0 0 0 0-2.382"></path>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="widget-footer-layout-step">
+        <div class="widget-footer-steps-count">
+          <span>{{currentStep.stepCount + 1}}</span>/{{totalStepCount}}
+        </div>
+      </div>
+      
+      <div class="widget-footer-layout-buttons">
+        <button 
+          *ngIf="currentStep.stepCount < (totalStepCount - 1)"
+          class="widget-footer-skip"
+          type="button"
+          (click)="endTour()">
+          {{ constants.ButtonLabels.Skip }}
+        </button>
+        <button 
+          class="widget-footer-button"
+          data-testid="widget-cta"
+          (click)="goToNext()">
+          <span class="widget-button-root" data-size="medium">
+            {{ (currentStep.stepCount === (totalStepCount - 1) && !currentStep.navigateToOnNext && !currentStep.navigateToOnNextIfLast) ? constants.ButtonLabels.End : constants.ButtonLabels.Next }}
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="backdrop" *ngIf="showBackdrop"></div>
+
+

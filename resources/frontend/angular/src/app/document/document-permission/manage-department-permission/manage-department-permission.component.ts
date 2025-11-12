@@ -81,6 +81,16 @@ export class ManageDepartmentPermissionComponent extends BaseComponent implement
         this.dialogRef.close(true);
       });
   }
+
+  onDepartmentSelectionChange() {
+    const ctrl = this.permissionForm.get('selectedDepartments');
+    const val: any[] = ctrl?.value || [];
+    if (!Array.isArray(val) || val.length === 0) { return; }
+    const hasSelectAll = val.some(v => v === '__ALL__');
+    if (hasSelectAll) {
+      ctrl.setValue([...(this.data.departments || [])]);
+    }
+  }
 }
 
 

@@ -24,6 +24,8 @@ import { TranslationService } from '@core/services/translation.service';
 import { ToastrService } from 'ngx-toastr';
 import { BaseComponent } from 'src/app/base.component';
 import { ReminderService } from 'src/app/reminder/reminder.service';
+import { SecurityService } from '@core/security/security.service';
+import { UserService } from 'src/app/user/user.service';
 
 @Component({
   selector: 'app-document-reminder',
@@ -37,6 +39,7 @@ export class DocumentReminderComponent extends BaseComponent implements OnInit {
   users: User[] = [];
   reminder: Reminder;
   isLoading = false;
+  private currentDepartmentId: string | null = null;
   public showSpinners = true;
   public showSeconds = false;
   public touchUi = false;
@@ -66,12 +69,17 @@ export class DocumentReminderComponent extends BaseComponent implements OnInit {
     private toastrService: ToastrService,
     @Inject(MAT_DIALOG_DATA) public data: DocumentInfo,
     private dialogRef: MatDialogRef<DocumentReminderComponent>,
-    private translationService: TranslationService
+    private translationService: TranslationService,
+    private securityService: SecurityService,
+    private userService: UserService
   ) {
     super();
   }
 
   ngOnInit(): void {
+    try {
+      this.currentDepartmentId = this.securityService.getUserDetail()?.user?.departmentId || null;
+    } catch { this.currentDepartmentId = null; }
     for (let i = 1; i <= 31; i++) {
       this.days.push(i);
     }
@@ -188,10 +196,10 @@ export class DocumentReminderComponent extends BaseComponent implements OnInit {
   }
 
   getUsers() {
-    this.sub$.sink = this.commonService
-      .getUsersForDropdown()
-      .subscribe((u: User[]) => {
-        this.users = u;
+    const deptId = this.currentDepartmentId;
+    const source$ = deptId ? this.userService.getUsersByDepartment(deptId) : this.commonService.getUsersForDropdown();
+    this.sub$.sink = source$.subscribe((u: User[] | any) => {
+        this.users = Array.isArray(u) ? u : [];
         if (this.reminder) {
           const reminderUsers = this.reminder.reminderUsers.map(
             (c) => c.userId

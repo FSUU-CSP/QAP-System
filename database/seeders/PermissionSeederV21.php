@@ -122,6 +122,26 @@ class PermissionSeederV21 extends Seeder
                 ]
             ];
 
+            // Also grant a subset to Admin: share, upload own version, send email (but not edit/delete/new version)
+            $adminRoleClaims = [
+                [
+                    'id' => Str::uuid(36),
+                    'actionId' => 'ac6d6fbc-6348-4149-9c0c-154ab79d1166',
+                    'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                    'claimType' => 'ASSIGNED_DOCUMENTS_SHARE_DOCUMENT'
+                ], [
+                    'id' => Str::uuid(36),
+                    'actionId' => 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+                    'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                    'claimType' => 'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION'
+                ], [
+                    'id' => Str::uuid(36),
+                    'actionId' => 'c04a1094-f289-4de7-b788-9f21ee3fe32a',
+                    'roleId' => 'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10',
+                    'claimType' => 'ASSIGNED_DOCUMENTS_SEND_EMAIL'
+                ],
+            ];
+
             $updatedActions =  collect($actions)->map(function ($item, $key) {
                 $item['createdDate'] = Carbon::now();
                 $item['modifiedDate'] = Carbon::now();
@@ -130,6 +150,7 @@ class PermissionSeederV21 extends Seeder
 
             Actions::insert($updatedActions->toArray());
             RoleClaims::insert($roleClaims);
+            RoleClaims::insert($adminRoleClaims);
         }
     }
 }

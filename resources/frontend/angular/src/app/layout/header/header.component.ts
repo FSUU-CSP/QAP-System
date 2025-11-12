@@ -9,7 +9,8 @@ import {
   HostListener,
   ChangeDetectorRef,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, first } from 'rxjs/operators';
 import { LanguageService } from '@core/services/language.service';
 import { WINDOW } from '@core/services/window.service';
 import { SecurityService } from '@core/security/security.service';
@@ -19,6 +20,7 @@ import { UserAuth } from '@core/domain-classes/user-auth';
 import { NotificationService } from 'src/app/notification/notification.service';
 import { UserNotification } from '@core/domain-classes/notification';
 import { Direction } from '@angular/cdk/bidi';
+import { GuidedTourService } from 'src/app/guided-tour/guided-tour.service';
 
 @Component({
   selector: 'app-header',
@@ -57,7 +59,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private securityService: SecurityService,
     private translationService: TranslationService,
     private cd: ChangeDetectorRef,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private guidedTour: GuidedTourService
   ) {}
 
   @HostListener('window:scroll', [])
@@ -237,6 +240,23 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   logout() {
     this.securityService.logout();
+  }
+
+  startGlobalDemo() {
+    const targetRoute = '/assigned-documents';
+    const current = (this.router.url || '/').split('?')[0].split('#')[0];
+
+    this.guidedTour.end();
+
+    const startTour = () => {
+      setTimeout(() => this.guidedTour.startTourForRoute('assigned-documents'), 200);
+    };
+
+    if (current === targetRoute) {
+      startTour();
+    } else {
+      this.router.navigateByUrl(targetRoute).then(() => startTour());
+    }
   }
 
   private buildBreadcrumb(url: string) {

@@ -1,0 +1,240 @@
+// Hotspot beacon clickable area (positioned dynamically via component)
+.hotspot-beacon-clickable-area {
+  position: fixed;
+  z-index: 10001;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  cursor: pointer;
+  pointer-events: auto;
+  display: none; // Hidden by default, shown only when tour is active
+  // Position and size set dynamically in component
+}
+
+// Main widget body
+#tourOverlay {
+  position: fixed !important;
+  z-index: 10000;
+  pointer-events: auto;
+  background-color: rgb(89, 85, 226);
+  border-color: rgb(89, 85, 226);
+  border-radius: 8px;
+  padding: 20px;
+  min-width: 260px;
+  max-width: min(400px, 90vw);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  margin: 0 !important;
+  transform: none !important;
+}
+
+// Arrow pointing to target
+.widget-arrow {
+  position: absolute;
+  width: 15.29px;
+  height: 24.46px;
+  color: rgb(89, 85, 226);
+  stroke: rgb(89, 85, 226);
+  pointer-events: none;
+  z-index: 1;
+  shape-rendering: geometricPrecision;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.15));
+  
+  &.widget-arrow--lt {
+    left: -15px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  
+  &.widget-arrow--rt {
+    right: -15px;
+    top: 50%;
+    transform: translateY(-50%) rotate(180deg);
+  }
+  
+  &.widget-arrow--top {
+    top: -24px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-90deg);
+  }
+  
+  &.widget-arrow--bottom {
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%) rotate(90deg);
+  }
+}
+
+// Mobile refinements: ensure arrow keeps a crisp, proportionate size and stays flush to the popover
+@media (max-width: 576px) {
+  .widget-arrow {
+    width: 12px;
+    height: 18px;
+    filter: drop-shadow(0 1px 4px rgba(0,0,0,0.18));
+    &.widget-arrow--lt { left: -12px; }
+    &.widget-arrow--rt { right: -12px; }
+    &.widget-arrow--top { top: -18px; }
+    &.widget-arrow--bottom { bottom: -18px; }
+  }
+  #tourOverlay {
+    padding: 16px;
+    max-width: min(360px, 92vw);
+  }
+}
+
+// Widget text content
+.widget-text {
+  color: rgb(243, 245, 247);
+  margin-bottom: 16px;
+  
+  h3 {
+    text-align: left;
+    margin: 0 0 12px 0;
+    font-size: 1.125em;
+    font-weight: 600;
+    color: rgb(243, 245, 247);
+    
+    strong {
+      font-weight: 700;
+    }
+  }
+  
+  p {
+    margin: 0 0 12px 0;
+    font-size: 0.9375em;
+    line-height: 1.5;
+    color: rgb(243, 245, 247);
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// Widget footer
+.widget-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.widget-footer-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.widget-footer-layout-prev {
+  flex-shrink: 0;
+}
+
+.widget-footer-prev {
+  background: transparent;
+  border: none;
+  color: rgb(217, 217, 223);
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  svg {
+    width: 14px;
+    height: 11px;
+  }
+}
+
+.widget-footer-layout-step {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.widget-footer-steps-count {
+  color: rgb(217, 217, 223);
+  font-size: 0.875em;
+  
+  span {
+    font-weight: 600;
+  }
+}
+
+.widget-footer-layout-buttons {
+  flex-shrink: 0;
+}
+
+// Skip button (text/ghost style)
+.widget-footer-skip {
+  background: transparent;
+  border: none;
+  color: rgb(217, 217, 223);
+  font-size: 0.875em;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 8px 10px;
+  margin-right: 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+}
+
+.widget-footer-button {
+  background-color: rgb(255, 255, 255);
+  font-size: 0.875em;
+  font-weight: 500;
+  color: rgb(26, 19, 72);
+  border-width: 0.125em;
+  border-style: solid;
+  border-color: rgb(255, 255, 255);
+  border-radius: 4px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  
+  &:hover {
+    background-color: rgb(245, 245, 245);
+    border-color: rgb(245, 245, 245);
+  }
+  
+  &:active {
+    background-color: rgb(235, 235, 235);
+  }
+}
+
+.widget-button-root {
+  display: inline-block;
+}
+
+// Backdrop
+.backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 9998;
+  pointer-events: auto;
+}
+
+// Highlight element
+.highlight-element {
+  position: relative;
+  z-index: 9999;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.4);
+  border-radius: 6px;
+  transition: box-shadow 0.3s ease;
+}
+
+

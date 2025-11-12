@@ -1,6 +1,6 @@
 <div class="d-flex">
-  <h2 mat-dialog-title>{{data.name}}'s {{'SUBMISSIONS' | translate}}</h2>
-  <button mat-icon-button class="close-button ms-auto" (click)="closeDialog()">
+  <h2 id="view-submissions-modal-title" mat-dialog-title>{{data.name}}'s {{'SUBMISSIONS' | translate}}</h2>
+  <button id="view-submissions-modal-close-button-guided" mat-icon-button class="close-button ms-auto" (click)="closeDialog()">
     <mat-icon class="close-icon" color="warn">close</mat-icon>
   </button>
 </div>
@@ -19,11 +19,11 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let version of documentVersions">
+      <tr *ngFor="let version of documentVersions; let first = first">
         <ng-container *ngFor="let lbl of dynamicLabels; let i = index">
           <td>
             <ng-container *ngIf="i === 0; else plain">
-              <a href="#"
+              <a [id]="first && i === 0 ? 'view-submissions-modal-version-name-guided' : null" href="#"
                  (click)="onDocumentView(version); $event.preventDefault()"
                  (mouseenter)="isHoverEnabled && onVersionMouseEnter(version, $event)"
                  (mousemove)="isHoverEnabled && onVersionMouseMove(version, $event)"
@@ -37,13 +37,13 @@
         <td>{{ 'ADDED_BY ' | translate }} {{ version.createdByUser }}</td>
         <td>
           <span *ngIf="version.isCurrentVersion" class="badge bg-success" style="margin-bottom: 10px">{{ 'CURRENT_VERSION' | translate }}</span>
-          <span (click)="onDocumentView(version)" class="material-icons-outlined m-r-5 text-primary" matTooltip="view" role="button">
+          <span [id]="first ? 'view-submissions-modal-eye-icon-guided' : null" (click)="onDocumentView(version)" class="material-icons-outlined m-r-5 text-primary" matTooltip="view" role="button">
             <mat-icon> visibility</mat-icon>
           </span>
-          <span (click)="downloadDocument(version)" role="button" class="m-r-5 text-primary" matTooltip="Download">
+          <span [id]="first ? 'view-submissions-modal-download-icon-guided' : null" (click)="downloadDocument(version)" role="button" class="m-r-5 text-primary" matTooltip="Download">
             <mat-icon> download</mat-icon>
           </span>
-          <span (click)="addComment(version)" role="button" class="material-icons-outlined text-primary position-relative"
+          <span [id]="first ? 'view-submissions-modal-comment-icon-guided' : null" (click)="addComment(version)" role="button" class="material-icons-outlined text-primary position-relative"
                 [matTooltip]="hasUnreadForVersion(version) ? ('Comment - ' + (version.unreadCount || 0) + ' unread') : 'Comment'">
             <mat-icon> chat</mat-icon>
             <span *ngIf="hasUnreadForVersion(version)"
@@ -52,7 +52,8 @@
               <span class="visually-hidden">Unread comments</span>
             </span>
           </span>
-          <span *hasClaim="'DOCUMENT_SUBMISSIONS_ARCHIVE'" (click)="archiveVersion(version)" role="button" class="m-l-5 text-danger" matTooltip="Archive">
+          <span *hasClaim="'DOCUMENT_SUBMISSIONS_ARCHIVE'" (click)="archiveVersion(version)" role="button" class="m-l-5 text-danger" matTooltip="Archive"
+                [id]="first ? 'view-submissions-modal-archive-icon-guided' : null">
             <mat-icon> archive</mat-icon>
           </span>
         </td>

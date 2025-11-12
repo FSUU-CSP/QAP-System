@@ -11,12 +11,12 @@
           <div class="col-6">
             <ul class="breadcrumb-list">
               <li class="breadcrumb-item bcrumb-1">
-                <a *hasClaim="'ASSIGNED_DOCUMENTS_CREATE_DOCUMENT'" [routerLink]="['add']"
+                <a id="adl-add-button-guided" *hasClaim="'ASSIGNED_DOCUMENTS_CREATE_DOCUMENT'" [routerLink]="['add']"
                   class="btn btn-outline-success btn-sm m-r-10">
                   <app-feather-icons [icon]="'Plus'" [class]="'btn-success'"></app-feather-icons>
                   <span class="d-none d-sm-inline"> {{'ADD_DOCUMENT' | translate}}</span>
                 </a>
-                <a (click)="onReminderList()" class="btn btn-danger btn-sm m-r-10 text-white">
+                <a id="adl-reminders-button-guided" (click)="onReminderList()" class="btn btn-danger btn-sm m-r-10 text-white">
                   <app-feather-icons [icon]="'list'" [class]="'btn-danger'"></app-feather-icons>
                   <span class="d-none d-sm-inline"> {{'MY_REMINDERS' | translate}}</span>
                 </a>
@@ -33,16 +33,16 @@
             <div class="row margin-2">
               <div class="col-md-4 ">
                 <label class="form-label">{{'SEARCH_DOCUMENT_BY_NAME_OR_DESCRIPTION' | translate}}</label>
-                <input class="form-control" placeholder="{{'SEARCH_DOCUMENT_BY_NAME_OR_DESCRIPTION' | translate}}"
+                <input id="adl-search-name-guided" class="form-control" placeholder="{{'SEARCH_DOCUMENT_BY_NAME_OR_DESCRIPTION' | translate}}"
                   #input>
               </div>
               <div class="col-md-3">
                 <label class="form-label">{{'SEARCH_DOCUMENT_BY_META_TAGS' | translate}}</label>
-                <input class="form-control" placeholder="{{'SEARCH_DOCUMENT_BY_META_TAGS' | translate}}" #metatag>
+                <input id="adl-search-tags-guided" class="form-control" placeholder="{{'SEARCH_DOCUMENT_BY_META_TAGS' | translate}}" #metatag>
               </div>
               <div class="col-md-3">
                 <label class="form-label">{{'SELECT_CATEGORY' | translate}}</label>
-                <ng-select #categorySelect (change)="onCategoryChange($event)" placeholder="{{'SELECT_CATEGORY' | translate}}">
+                <ng-select id="adl-category-select-guided" #categorySelect (change)="onCategoryChange($event)" placeholder="{{'SELECT_CATEGORY' | translate}}">
                   <ng-option *ngFor="let category of allCategories" [value]="category.id">
                     <div class="country-item"
                     [ngStyle]="this.direction === 'rtl'? {'margin-right.px': category.deafLevel* 20} : {'margin-left.px': category.deafLevel* 20}"
@@ -59,7 +59,7 @@
               </div>
               <div class="col-md-2">
                 <label class="form-label">{{'STORAGE' | translate}}</label>
-                <ng-select (change)="onStorageChange($event)" placeholder="{{'STORAGE' | translate}}">
+                <ng-select id="adl-storage-select-guided" (change)="onStorageChange($event)" placeholder="{{'STORAGE' | translate}}">
                   <ng-option [value]="'local'">{{'LOCAL' | translate}}</ng-option>
                   <ng-option [value]="'s3'">{{'S3' | translate}}</ng-option>
                 </ng-select>
@@ -67,13 +67,14 @@
             </div>
             <div class="row">
               <div class="col">
-                <div class="table-responsive">
+                <div class="table-responsive" id="adl-table-guided">
                   <table mat-table [dataSource]="dataSource" class="w-100" matSort matSortActive="createdDate"
                     matSortDirection="desc" matSortDisableClear>
                     <ng-container matColumnDef="action">
                       <th mat-header-cell *matHeaderCellDef>{{'ACTION' | translate}} </th>
-                      <td mat-cell *matCellDef="let document">
+                      <td mat-cell *matCellDef="let document; let first = first">
                         <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Action" class="position-relative"
+                                [id]="first ? 'adl-action-menu-button-guided' : null"
                                 [matTooltip]="(document.unreadComments||0) > 0 ? ('You have ' + (document.unreadComments || 0) + ' unread comment' + ((document.unreadComments || 0) > 1 ? 's' : '') + ' in this document') : ''"
                                 [matTooltipDisabled]="!(document.unreadComments>0)"
                                 matTooltipPosition="right">
@@ -85,55 +86,64 @@
                         </button>
                         <mat-menu #menu="matMenu">
                           <button class="btn btn-light btn-sm" mat-menu-item (click)="onDocumentView(document)"
-                            type="button">
+                            type="button" [id]="first ? 'adl-menu-view-guided' : null">
                             <mat-icon>visibility</mat-icon>
                             {{'VIEW' | translate}}
                           </button>
                           <button *hasClaim="'ASSIGNED_DOCUMENTS_EDIT_DOCUMENT'" mat-menu-item
-                            class="btn btn-light btn-sm" (click)="editDocument(document)">
+                            class="btn btn-light btn-sm" (click)="editDocument(document)"
+                            [id]="first ? 'adl-menu-edit-guided' : null">
                             <mat-icon>edit</mat-icon>
                             {{'EDIT' | translate}}
                           </button>
                           <button *hasClaim="'ASSIGNED_DOCUMENTS_SHARE_DOCUMENT'" mat-menu-item
-                            class="btn btn-light btn-sm" (click)="manageDocumentPermission(document)" type="button">
+                            class="btn btn-light btn-sm" (click)="manageDocumentPermission(document)" type="button"
+                            [id]="first ? 'adl-menu-share-guided' : null">
                             <mat-icon>share</mat-icon>
                             {{'SHARE'| translate}}
                           </button>
-                          <button *hasClaim="'ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT'" mat-menu-item class="btn btn-light btn-sm" (click)="downloadDocument(document)" type="button">
+                          <button *hasClaim="'ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT'" mat-menu-item class="btn btn-light btn-sm" (click)="downloadDocument(document)" type="button"
+                            [id]="first ? 'adl-menu-download-guided' : null">
                             <mat-icon>download</mat-icon>
                             {{'DOWNLOAD' | translate}}
                           </button>
                           <button *hasClaim="'ASSIGNED_DOCUMENTS_UPLOAD_NEW_VERSION'" mat-menu-item
-                            class="btn btn-light btn-sm" (click)="uploadNewVersion(document)" type="button">
+                            class="btn btn-light btn-sm" (click)="uploadNewVersion(document)" type="button"
+                            [id]="first ? 'adl-menu-upload-new-version-guided' : null">
                             <mat-icon>upload</mat-icon>
                             {{'UPLOAD_NEW_VERSION_FILE' | translate}}
                           </button>
                           <!-- Non-admin upload own version (adds to version history) - Always visible -->
-                          <button mat-menu-item class="btn btn-light btn-sm" (click)="uploadOwnVersion(document)" type="button">
+                          <button mat-menu-item class="btn btn-light btn-sm" (click)="uploadOwnVersion(document)" type="button"
+                            [id]="first ? 'adl-menu-upload-own-version-guided' : null">
                             <mat-icon>upload_file</mat-icon>
                             {{'UPLOAD_OWN_VERSION' | translate}}
                           </button>
-                          <button mat-menu-item (click)="onVersionHistoryClick(document)">
+                          <button mat-menu-item (click)="onVersionHistoryClick(document)"
+                            [id]="first ? 'adl-menu-version-history-guided' : null">
                             <mat-icon> history</mat-icon>
                             {{'VERSION_HISTORY' | translate}}
                           </button>
                           <button *hasClaim="'ASSIGNED_DOCUMENTS_ADD_REMINDER'" class="btn btn-light btn-sm" mat-menu-item (click)="addReminder(document)"
-                            type="button">
+                            type="button" [id]="first ? 'adl-menu-add-reminder-guided' : null">
                             <mat-icon>notifications</mat-icon>
                             {{'ADD_REMINDER' | translate}}
                           </button>
                           <button *hasClaim="'ASSIGNED_DOCUMENTS_SEND_EMAIL'" class="btn btn-light btn-sm" mat-menu-item
-                            (click)="sendEmail(document)" type="button">
+                            (click)="sendEmail(document)" type="button"
+                            [id]="first ? 'adl-menu-send-email-guided' : null">
                             <mat-icon>forward_to_inbox</mat-icon>
                             {{'SEND_EMAIL' | translate}}
                           </button>
                           <button *hasClaim="'ALL_DOCUMENTS_ARCHIVE_DOCUMENT'" mat-menu-item
-                            class="btn btn-light btn-sm" (click)="archiveDocument(document)" type="button">
+                            class="btn btn-light btn-sm" (click)="archiveDocument(document)" type="button"
+                            [id]="first ? 'adl-menu-archive-guided' : null">
                             <mat-icon>archive</mat-icon>
                             {{'ARCHIVE' | translate}}
                           </button>
                           <button *hasClaim="'ASSIGNED_DOCUMENTS_DELETE_DOCUMENT'" mat-menu-item
-                            class="btn btn-light btn-sm" (click)="deleteDocument(document)" type="button">
+                            class="btn btn-light btn-sm" (click)="deleteDocument(document)" type="button"
+                            [id]="first ? 'adl-menu-delete-guided' : null">
                             <mat-icon>delete</mat-icon>
                             {{'DELETE' | translate}}
                           </button>
@@ -142,8 +152,9 @@
                     </ng-container>
                     <ng-container matColumnDef="name">
                       <th mat-header-cell *matHeaderCellDef mat-sort-header> {{'NAME' | translate}} </th>
-                      <td mat-cell *matCellDef="let document">
+                      <td mat-cell *matCellDef="let document; let first = first">
                         <a class="doc-link" 
+                           [id]="first ? 'adl-first-document-guided' : null"
                            (click)="onDocumentView(document)"
                            (mouseenter)="isHoverEnabled && onDocumentHover(document, $event)"
                            (mousemove)="isHoverEnabled && onDocumentHoverMove($event)"

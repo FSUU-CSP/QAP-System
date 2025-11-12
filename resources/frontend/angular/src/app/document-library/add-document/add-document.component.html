@@ -131,7 +131,11 @@
                 <!-- Departments block placed below roles -->
                 <div class="col-md-6" *hasClaim="'ASSIGNED_DOCUMENTS_SHARE_DOCUMENT'">
                   <h6 class="vew-mail-header">Assign/share with departments</h6>
-                  <ng-select [multiple]="true" formControlName="selectedDepartments">
+                  <ng-select [multiple]="true"
+                             [closeOnSelect]="false"
+                             (change)="onDepartmentSelectionChange()"
+                             formControlName="selectedDepartments">
+                    <ng-option [value]="'__ALL__'"><strong>Select all departments</strong></ng-option>
                     <ng-option *ngFor="let dep of departments" [value]="dep">
                       {{dep.name}}
                     </ng-option>

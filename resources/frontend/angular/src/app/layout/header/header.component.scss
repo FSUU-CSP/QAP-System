@@ -96,6 +96,39 @@
     gap: 6px;
 }
 
+/* Demo button (Start a Demo) */
+.demo-btn {
+    --demo-primary: #5955e2; /* same purple primary used across the app */
+    color: var(--demo-primary) !important;
+    border-color: var(--demo-primary) !important;
+    background: #ffffff !important;
+    transition: background-color .2s ease, color .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.demo-btn:hover,
+.demo-btn:focus {
+    background: var(--demo-primary) !important;
+    color: #ffffff !important;
+    border-color: var(--demo-primary) !important;
+}
+
+.demo-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(89, 85, 226, 0.25);
+}
+
+.demo-btn:active {
+    background: #4a46d6 !important; /* slightly darker */
+    border-color: #4a46d6 !important;
+    color: #ffffff !important;
+}
+
+.demo-btn[disabled],
+.demo-btn.cdk-disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 @media (max-width: 576px) {
     /* hide breadcrumb on very small screens to preserve space */
     .header-breadcrumb {

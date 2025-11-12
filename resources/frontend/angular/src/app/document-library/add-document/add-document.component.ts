@@ -449,4 +449,15 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
       });
     }
   }
+
+  onDepartmentSelectionChange() {
+    const ctrl = this.documentForm.get('selectedDepartments');
+    const val: any[] = ctrl?.value || [];
+    if (!Array.isArray(val) || val.length === 0) { return; }
+    const hasSelectAll = val.some(v => v === '__ALL__');
+    if (hasSelectAll) {
+      // Replace with full department list (objects), removing the special token
+      ctrl.setValue([...(this.departments || [])]);
+    }
+  }
 }

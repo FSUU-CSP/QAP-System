@@ -8,7 +8,11 @@
   <div class="row">
     <div class=" col-md-12">
       <label>Departments</label>
-      <ng-select [multiple]="true" formControlName="selectedDepartments">
+      <ng-select [multiple]="true"
+                 [closeOnSelect]="false"
+                 (change)="onDepartmentSelectionChange()"
+                 formControlName="selectedDepartments">
+        <ng-option [value]="'__ALL__'"><strong>Select all departments</strong></ng-option>
         <ng-option *ngFor="let d of data.departments" [value]="d">{{d.name}}</ng-option>
       </ng-select>
     </div>

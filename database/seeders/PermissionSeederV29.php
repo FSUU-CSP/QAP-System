@@ -57,8 +57,7 @@ class PermissionSeederV29 extends Seeder
 
         // Grant to Super Admin and Admin by default
         $grantRoleIds = [
-            'f8b6ace9-a625-4397-bdf8-f34060dbd8e4', // Super Admin
-            'a2a7a1c1-1f3c-4c3a-9d2a-6b2d6f7e9a10', // Admin
+            'f8b6ace9-a625-4397-bdf8-f34060dbd8e4', // Super Admin only
         ];
         foreach ($grantRoleIds as $roleId) {
             foreach (['DEPARTMENT_ADD_DEPARTMENT', 'DEPARTMENT_EDIT_DEPARTMENT', 'DEPARTMENT_VIEW_USERS'] as $code) {
