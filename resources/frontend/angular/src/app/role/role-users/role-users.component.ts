@@ -7,6 +7,7 @@ import { UserRoles } from '@core/domain-classes/user-roles';
 import { RoleService } from '../role.service';
 import { ToastrService } from 'ngx-toastr';
 import { BaseComponent } from 'src/app/base.component';
+import { SecurityService } from '@core/security/security.service';
 
 @Component({
   selector: 'app-role-users',
@@ -23,7 +24,8 @@ export class RoleUsersComponent extends BaseComponent implements OnInit {
   constructor(
     private commonService: CommonService,
     private roleService: RoleService,
-    private toastrService: ToastrService) {
+    private toastrService: ToastrService,
+    private securityService: SecurityService) {
     super();
   }
 
@@ -133,7 +135,13 @@ export class RoleUsersComponent extends BaseComponent implements OnInit {
 
   getUsers() {
     this.sub$.sink = this.commonService.getUsersForDropdown().subscribe((users: User[]) => {
-      this.allUsers = users;
+      try {
+        const auth = this.securityService.getUserDetail();
+        const deptId = auth?.user?.departmentId || null;
+        this.allUsers = deptId ? (users || []).filter(u => (u as any)?.departmentId === deptId) : users;
+      } catch {
+        this.allUsers = users;
+      }
       this.otherUsers = users.map(ds => {
         return {
           userId: ds.id,

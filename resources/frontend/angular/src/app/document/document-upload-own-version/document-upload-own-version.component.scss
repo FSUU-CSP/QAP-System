@@ -41,6 +41,23 @@ label {
     }
 }
 
+// Rotating settings icon (used in progress row)
+.rotate-icon {
+    animation: spin 1s linear infinite;
+}
+
+// Avoid double scrollbars in Material dialogs: hide container scroll, let content scroll
+:host ::ng-deep .mat-mdc-dialog-container {
+    /* Use the outer (container) scrollbar */
+    overflow: auto !important;
+}
+:host ::ng-deep .mat-mdc-dialog-content {
+    /* Disable inner scrollbar so only one scrollbar is visible */
+    max-height: none !important;
+    height: auto;
+    overflow: visible !important;
+}
+
 // File upload enhancements
 input[type="file"] {
     border: 2px dashed #dee2e6;

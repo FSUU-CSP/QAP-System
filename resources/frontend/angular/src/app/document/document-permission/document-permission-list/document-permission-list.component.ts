@@ -23,6 +23,7 @@ import { ManageRolePermissionComponent } from '../manage-role-permission/manage-
 import { ManageUserPermissionComponent } from '../manage-user-permission/manage-user-permission.component';
 import { ManageDepartmentPermissionComponent } from '../manage-department-permission/manage-department-permission.component';
 import { UserService } from 'src/app/user/user.service';
+import { SecurityService } from '@core/security/security.service';
 
 @Component({
   selector: 'app-document-permission-list',
@@ -60,7 +61,8 @@ export class DocumentPermissionListComponent
     private userService: UserService,
     @Inject(MAT_DIALOG_DATA) public data: DocumentInfo,
     private dialogRef: MatDialogRef<DocumentPermissionListComponent>,
-    private translationService: TranslationService
+    private translationService: TranslationService,
+    private securityService: SecurityService
   ) {
     super();
     this.document = data;
@@ -90,7 +92,15 @@ export class DocumentPermissionListComponent
   getUsers() {
     this.sub$.sink = this.commonService
       .getUsersForDropdown()
-      .subscribe((users: User[]) => (this.users = users));
+      .subscribe((users: User[]) => {
+        try {
+          const auth = this.securityService.getUserDetail();
+          const deptId = auth?.user?.departmentId || null;
+          this.users = deptId ? (users || []).filter(u => (u as any)?.departmentId === deptId) : users;
+        } catch {
+          this.users = users;
+        }
+      });
   }
 
   getRoles() {
@@ -102,7 +112,15 @@ export class DocumentPermissionListComponent
   getDepartments() {
     this.sub$.sink = this.userService
       .getDepartments()
-      .subscribe((deps: Department[]) => (this.departments = deps || []));
+      .subscribe((deps: Department[]) => {
+        try {
+          const auth = this.securityService.getUserDetail();
+          const deptId = auth?.user?.departmentId || null;
+          this.departments = deptId ? (deps || []).filter(d => d.id === deptId) : (deps || []);
+        } catch {
+          this.departments = deps || [];
+        }
+      });
   }
 
 

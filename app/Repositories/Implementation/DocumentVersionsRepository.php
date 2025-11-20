@@ -67,18 +67,28 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
                    ($userRole->role->name === 'Super Admin' || $userRole->role->name === 'Admin');
         });
 
-        // Check if user has permission to view all submissions across all departments
-        $canViewAllSubmissions = \App\Models\RoleClaims::whereIn('roleId', $userRoles->pluck('roleId'))
+        // Check if user has permission to view submissions broadly.
+        // Prefer JWT (current session) then fall back to DB role/user claims for robustness.
+        $jwtClaims = [];
+        try { $jwtClaims = Auth::parseToken()->getPayload()->get('claims') ?? []; } catch (\Throwable $e) {}
+        $claimsArr = is_array($jwtClaims) ? $jwtClaims : [];
+        $roleIds = $userRoles->pluck('roleId');
+        $hasViewAllClaim = in_array('DOCUMENT_SUBMISSIONS_VIEW_ALL', $claimsArr, true)
+            || \App\Models\RoleClaims::whereIn('roleId', $roleIds)
+                ->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')
+                ->exists()
+            || \App\Models\UserClaims::where('userId', $userId)
             ->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')
             ->exists();
 
         // Get the current user's department
         $userDepartmentId = \App\Models\Users::where('id', $userId)->value('departmentId');
 
-        // New rule: Admin/Super Admin users without a department are treated as global viewers
-        if ($isAdmin && empty($userDepartmentId)) {
-            $canViewAllSubmissions = true;
-        }
+        // Scoping rules:
+        // - Global viewer: no department AND has view-all (or is Admin without department)
+        // - Department viewer: has department AND has view-all → see all versions from own department
+        $isGlobalViewer = empty($userDepartmentId) && ($hasViewAllClaim || $isAdmin);
+        $hasDepartmentViewAll = !empty($userDepartmentId) && $hasViewAllClaim;
 
         // Build query for document versions
         $query = DocumentVersions::select([
@@ -136,14 +146,17 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
             ->where('documentVersions.documentId', $id);
 
         // Apply department-based filtering
-        if ($canViewAllSubmissions) {
-            // Users with VIEW_ALL permission: see all versions from all departments (Super Admin)
+        if ($isGlobalViewer) {
+            // Global viewers (no department) see all versions from all departments
             // No filter needed
+        } elseif ($hasDepartmentViewAll) {
+            // Users with department + VIEW_ALL: see all versions from their own department
+            $query->where('users.departmentId', $userDepartmentId);
         } elseif (!$isAdmin) {
-            // Non-admins: only see their own versions
+            // Non-admins without VIEW_ALL: only see their own versions
             $query->where('documentVersions.createdBy', $userId);
         } elseif ($userDepartmentId) {
-            // Admins with a department: only see versions from their department
+            // Admins with a department (no VIEW_ALL): only see versions from their department
             $query->where('users.departmentId', $userDepartmentId);
         } else {
             // Admins without department and without VIEW_ALL permission: see nothing (security)
@@ -156,9 +169,13 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
 
         // Only include current version if user has permission to see it
         $includeCurrentVersion = false;
-        if ($canViewAllSubmissions) {
-            // Users with VIEW_ALL permission: can see all versions including current
+        if ($isGlobalViewer) {
+            // Global viewer: can see all versions including current
             $includeCurrentVersion = true;
+        } elseif ($hasDepartmentViewAll) {
+            // Department viewer: include current version only if original creator is in same department
+            $originalCreatorDepartmentId = \App\Models\Users::where('id', $model->createdBy)->value('departmentId');
+            $includeCurrentVersion = $originalCreatorDepartmentId === $userDepartmentId;
         } elseif (!$isAdmin) {
             // Non-admins: only if they created it
             $includeCurrentVersion = $model->createdBy === $userId;
@@ -380,9 +397,61 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
         }
     }
 
+    /**
+     * Replace the file of an existing version; optionally update metadata fields.
+     */
+    public function replaceVersionFile($versionId, $path, $request)
+    {
+        try {
+            DB::beginTransaction();
+            $version = DocumentVersions::findOrFail($versionId);
+            if (!$version) {
+                throw new RepositoryException('Document version Not Found.');
+            }
+            $data = [
+                'url' => $path,
+            ];
+            if (!is_null($request->input('originalName'))) {
+                $data['originalName'] = $request->input('originalName');
+            }
+            if (!is_null($request->input('extraData'))) {
+                $data['extraData'] = $request->input('extraData');
+            }
+            // Also accept known category fields when present (same list as updateVersionFields)
+            $fields = [
+                // Professional Experience
+                'peInstitution','peDates','peYears',
+                // Other Credentials / Qualifications
+                'ocSchoolAttended','ocYearDate',
+                // Community Involvement - On Campus
+                'ciOnRole','ciOnInclusiveDates',
+                // Community Involvement - Off Campus
+                'ciOffAgencyOrganization','ciOffNatureOfActivity','ciOffInclusiveDates',
+                // Research
+                'resConferenceOrganizer','resVenueDate',
+            ];
+            foreach ($fields as $f) {
+                if (!is_null($request->input($f))) {
+                    $data[$f] = $request->input($f);
+                }
+            }
+
+            $ok = DocumentVersions::where('id', $versionId)->update($data);
+            DB::commit();
+            return (bool) $ok;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'message' => 'Error in saving data.',
+            ], 409);
+        }
+    }
+
     public function updateVersionFields($versionId, $request)
     {
         $fields = [
+            // Display title/name
+            'originalName',
             // Professional Experience
             'peInstitution','peDates','peYears',
             // Other Credentials / Qualifications

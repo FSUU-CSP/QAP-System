@@ -1,20 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DocumentUploadNewVersionComponent } from './document-upload-new-version.component';
+import { DocumentUploadOwnVersionComponent } from './document-upload-own-version.component';
 
-describe('DocumentUploadNewVersionComponent', () => {
-  let component: DocumentUploadNewVersionComponent;
-  let fixture: ComponentFixture<DocumentUploadNewVersionComponent>;
+describe('DocumentUploadOwnVersionComponent', () => {
+  let component: DocumentUploadOwnVersionComponent;
+  let fixture: ComponentFixture<DocumentUploadOwnVersionComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ DocumentUploadNewVersionComponent ]
+      declarations: [ DocumentUploadOwnVersionComponent ]
     })
     .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(DocumentUploadNewVersionComponent);
+    fixture = TestBed.createComponent(DocumentUploadOwnVersionComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

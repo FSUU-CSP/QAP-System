@@ -36,6 +36,7 @@ import {
 } from 'ng-pick-datetime-ex';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DocumentSubmissionsComponent } from './document-submissions/document-submissions.component';
+import { DocumentVersionEditComponent } from './document-version-edit/document-version-edit.component';
 
 
 @NgModule({
@@ -51,6 +52,7 @@ import { DocumentSubmissionsComponent } from './document-submissions/document-su
     DocumentUploadNewVersionComponent,
     DocumentUploadOwnVersionComponent,
     DocumentVersionHistoryComponent,
+    DocumentVersionEditComponent,
   ],
   imports: [
     CommonModule,

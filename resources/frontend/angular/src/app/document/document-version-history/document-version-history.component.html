@@ -19,7 +19,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let version of documentVersions; let first = first">
+      <tr *ngFor="let version of pagedVersions; let first = first">
         <ng-container *ngFor="let lbl of dynamicLabels; let i = index">
           <td>
             <ng-container *ngIf="i === 0; else plain">
@@ -43,6 +43,9 @@
           <span [id]="first ? 'view-submissions-modal-download-icon-guided' : null" (click)="downloadDocument(version)" role="button" class="m-r-5 text-primary" matTooltip="Download">
             <mat-icon> download</mat-icon>
           </span>
+          <span *ngIf="canEditVersion(version)" (click)="editVersion(version)" role="button" class="m-r-5 text-primary" matTooltip="Edit">
+            <mat-icon> edit</mat-icon>
+          </span>
           <span [id]="first ? 'view-submissions-modal-comment-icon-guided' : null" (click)="addComment(version)" role="button" class="material-icons-outlined text-primary position-relative"
                 [matTooltip]="hasUnreadForVersion(version) ? ('Comment - ' + (version.unreadCount || 0) + ' unread') : 'Comment'">
             <mat-icon> chat</mat-icon>
@@ -60,4 +63,11 @@
       </tr>
     </tbody>
   </table>
+  <mat-paginator
+    [length]="documentVersions.length"
+    [pageSize]="pageSize"
+    [pageIndex]="pageIndex"
+    [pageSizeOptions]="[5,10,20,50]"
+    (page)="onPage($event)">
+  </mat-paginator>
 </div>

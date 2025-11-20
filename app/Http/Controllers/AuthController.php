@@ -24,11 +24,8 @@ class AuthController extends Controller
     {
         $credentials = $request->only('email', 'password');
         $remoteIP = $this->getIp();
-
-        // Fetch user by email
         $user = Users::where('email', $request->email)->first();
 
-        // If lockout policy applies and account is currently locked, block immediately
         if ($user && ($user->lockoutEnabled ?? false)) {
             $lockoutEnd = $user->lockoutEnd ? Carbon::parse($user->lockoutEnd) : null;
             if ($lockoutEnd && Carbon::now()->lt($lockoutEnd)) {
@@ -48,7 +45,6 @@ class AuthController extends Controller
             }
         }
 
-        // Validate credentials first (without issuing a token)
         if (!$user || !Hash::check($request->password, $user->password)) {
             LoginAudit::create([
                 'userName' => $request['email'],
@@ -59,7 +55,6 @@ class AuthController extends Controller
                 'longitude' => $request['longitude']
             ])->save();
 
-            // Increment failed count and possibly lock the account (for existing users only)
             if ($user) {
                 $user->accessFailedCount = (int) ($user->accessFailedCount ?? 0) + 1;
                 $threshold = (int) config('constants.LOCKOUT_MAX_ATTEMPTS', 5);
@@ -82,7 +77,6 @@ class AuthController extends Controller
             ], 401);
         }
 
-        // Block login for users who haven't finished email verification
         if (!$user->emailConfirmed || $user->status !== 'verified') {
             LoginAudit::create([
             'userName' => $request['email'],
@@ -102,16 +96,13 @@ class AuthController extends Controller
             ], 403);
         }
 
-        // Successful password check. Reset failed counters
         try {
             $user->accessFailedCount = 0;
             $user->lockoutEnd = null;
             $user->save();
         } catch (\Throwable $e) {
-            // ignore reset errors
         }
 
-        // If user has 2FA enabled, require a valid twoFactorCode before issuing token
         if ($user->twoFactorEnabled) {
             $twoFactorCode = (string) ($request->input('twoFactorCode') ?? '');
             if ($twoFactorCode === '') {
@@ -124,7 +115,6 @@ class AuthController extends Controller
             try {
                 $secretEncrypted = $user->two_factor_secret;
                 if (!$secretEncrypted) {
-                    // Safety: if enabled but no secret, deny
                     return response()->json([
                         'status' => 'error',
                         'message' => 'Two-factor authentication misconfigured'
@@ -138,7 +128,6 @@ class AuthController extends Controller
                 ], 500);
             }
             if (!\App\Support\Totp::verifyCode($secret, $twoFactorCode)) {
-                // Optionally tie 2FA failures into lockout policy
                 $user->accessFailedCount = (int) ($user->accessFailedCount ?? 0) + 1;
                 $threshold = (int) config('constants.LOCKOUT_MAX_ATTEMPTS', 5);
                 if (($user->lockoutEnabled ?? false) && $user->accessFailedCount >= $threshold) {
@@ -153,10 +142,8 @@ class AuthController extends Controller
             }
         }
 
-        // Credentials valid and user verified — issue token
         $token = Auth::claims([])->attempt($credentials);
         if (!$token) {
-            // Fallback safety (should not happen since we checked Hash above)
             LoginAudit::create([
                 'userName' => $request['email'],
                 'loginTime' => Carbon::now(),
@@ -182,8 +169,6 @@ class AuthController extends Controller
         ])->save();
 
         $user = Auth::user();
-
-        // Only include non-deleted roles in claims aggregation
         $userClaimsFromRole =  DB::table('userRoles')
             ->select('roleClaims.claimType')
             ->leftJoin('roles', 'roles.id', '=', 'userRoles.roleId')
@@ -205,7 +190,6 @@ class AuthController extends Controller
             return $value->claimType;
         }, $allClaimsObjArray);
 
-        // Fallback to default minimal permissions when the user has no active roles and no user-level claims
         $hasActiveRoles = DB::table('userRoles')
             ->leftJoin('roles', 'roles.id', '=', 'userRoles.roleId')
             ->where('userRoles.userId', '=', $user->id)
@@ -220,7 +204,6 @@ class AuthController extends Controller
                 'ASSIGNED_DOCUMENTS_SEND_EMAIL',
                 'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
                 'PROFILES_VIEW_MY_PROFILE',
-                // Ensure default/no-role users have submissions feature by default
                 'DOCUMENT_SUBMISSIONS_VIEW',
                 'DOCUMENT_SUBMISSIONS_COMMENT',
                 'DOCUMENT_SUBMISSIONS_DOWNLOAD',
@@ -232,12 +215,11 @@ class AuthController extends Controller
 
         $user->claims = $userClaims;
 
-        // Create a new single-session id and persist it so previous sessions are invalidated
         $sessionId = (string) \Illuminate\Support\Str::uuid();
         try {
             \App\Models\Users::where('id', $user->id)->update(['current_session_id' => $sessionId]);
         } catch (\Throwable $e) {
-            // ignore; single-session enforcement will be inactive until migration runs
+
         }
 
         $token = Auth::claims(array('claims' => $userClaims, 'email' => $user->email, 'userId' => $user->id, 'sid' => $sessionId))->attempt($credentials);
@@ -262,8 +244,24 @@ class AuthController extends Controller
 
     public function refresh()
     {
+        // Try to ensure a token is present, even if Authorization header is missing
+        $token = null;
+        try { $token = Auth::getToken(); } catch (\Throwable $e) {}
+        if (!$token) {
+            $alt = request()->bearerToken() ?: request()->header('X-Auth-Token') ?: request()->input('token');
+            if ($alt) {
+                try {
+                    \PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth::setToken($alt);
+                    $token = Auth::getToken();
+                } catch (\Throwable $e) {
+                }
+            }
+        }
+        try {
         $userId = Auth::parseToken()->getPayload()->get('userId');
-        $token = Auth::getToken();
+        } catch (\Throwable $e) {
+            return response()->json(['status' => 'error', 'message' => 'Unauthenticated'], 401);
+        }
         $user = $this->userRepository->findUser($userId);
 
         $userClaimsFromRole =  DB::table('userRoles')
@@ -301,7 +299,6 @@ class AuthController extends Controller
                 'ASSIGNED_DOCUMENTS_SEND_EMAIL',
                 'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
                 'PROFILES_VIEW_MY_PROFILE',
-                // Ensure default/no-role users have submissions feature by default
                 'DOCUMENT_SUBMISSIONS_VIEW',
                 'DOCUMENT_SUBMISSIONS_COMMENT',
                 'DOCUMENT_SUBMISSIONS_DOWNLOAD',
@@ -312,8 +309,6 @@ class AuthController extends Controller
         sort($userClaims);
 
         $user->claims = $userClaims;
-
-        // Block refresh if the token's session id no longer matches the user's current session id
         $incomingSid = null;
         try { $incomingSid = Auth::parseToken()->getPayload()->get('sid'); } catch (\Throwable $e) {}
         if ($incomingSid && $user && $user->current_session_id && $incomingSid !== $user->current_session_id) {
@@ -325,8 +320,8 @@ class AuthController extends Controller
             try { \App\Models\Users::where('id', $user->id)->update(['current_session_id' => $sid]); } catch (\Throwable $e) {}
         }
 
-        $token = Auth::claims(array('claims' => $userClaims, 'email' => $user->email, 'userId' => $user->id, 'sid' => $sid))->refresh($token);
-
+        try {
+            $refreshed = Auth::claims(array('claims' => $userClaims, 'email' => $user->email, 'userId' => $user->id, 'sid' => $sid))->refresh($token);
         return response()->json([
             'status' => 'success',
             'claims' => $userClaims,
@@ -339,15 +334,36 @@ class AuthController extends Controller
                 'phoneNumber' => $user->phoneNumber
             ],
             'authorisation' => [
-                'token' => $token,
+                    'token' => $refreshed,
                 'type' => 'bearer',
             ]
         ]);
+        } catch (\PHPOpenSourceSaver\JWTAuth\Exceptions\TokenBlacklistedException $e) {
+            return response()->json([
+                'status' => 'error',
+                'code' => 'TOKEN_BLACKLISTED',
+                'message' => 'Session expired. Please sign in again.'
+            ], 401);
+        } catch (\PHPOpenSourceSaver\JWTAuth\Exceptions\TokenInvalidException $e) {
+            return response()->json([
+                'status' => 'error',
+                'code' => 'TOKEN_INVALID',
+                'message' => 'Invalid token. Please sign in again.'
+            ], 401);
+        } catch (\PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException $e) {
+            return response()->json([
+                'status' => 'error',
+                'code' => 'TOKEN_ERROR',
+                'message' => 'Token error. Please sign in again.'
+            ], 401);
+        } catch (\Throwable $e) {
+            \Log::error('auth.refresh error', ['error' => $e->getMessage()]);
+            return response()->json(['status' => 'error', 'message' => 'Server Error'], 500);
+        }
     }
 
     public function register(Request $request)
     {
-        // Optionally block direct registration if disabled
         if (!config('constants.ALLOW_DIRECT_REGISTER')) {
             return response()->json([
                 'status' => 'error',
@@ -393,7 +409,7 @@ class AuthController extends Controller
                 'accessFailedCount' => 0,
                 'departmentId' => $request->departmentId,
                 'isDeleted' => 0,
-                'roleIds' => [] // No roles assigned by default
+                'roleIds' => []
             ];
 
             $user = $this->userRepository->createUser($userData);
@@ -431,14 +447,14 @@ class AuthController extends Controller
         foreach (array('HTTP_CLIENT_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_FORWARDED', 'HTTP_X_CLUSTER_CLIENT_IP', 'HTTP_FORWARDED_FOR', 'HTTP_FORWARDED', 'REMOTE_ADDR') as $key) {
             if (array_key_exists($key, $_SERVER) === true) {
                 foreach (explode(',', $_SERVER[$key]) as $ip) {
-                    $ip = trim($ip); // just to be safe
+                    $ip = trim($ip);
                     if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false) {
                         return $ip;
                     }
                 }
             }
         }
-        return request()->ip(); // it will return the server IP if the client IP is not found using this method.
+        return request()->ip(); 
     }
 
     public function logout(Request $request)
@@ -450,7 +466,7 @@ class AuthController extends Controller
                 \App\Models\Users::where('id', $userId)->update(['current_session_id' => null]);
             }
         } catch (\Throwable $e) {
-            // ignore
+    
         }
         try { Auth::invalidate(true); } catch (\Throwable $e) {}
         return response()->json([

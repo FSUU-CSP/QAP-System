@@ -56,7 +56,9 @@
           <div class="col-12 col-sm-6 col-lg-3">
             <label class="form-label">Search by Department</label>
             <ng-select #departmentSelect [clearable]="true" placeholder="Select Department" (change)="onDepartmentFilterChange($event)" [(ngModel)]="selectedDepartmentIdForFilter">
-              <ng-option *ngFor="let department of departments" [value]="department.id">{{department.name}}</ng-option>
+              <ng-option *ngFor="let department of departments" [value]="department.id" [disabled]="department?.disabled">
+                {{department.name}}
+              </ng-option>
             </ng-select>
           </div>
           <div class="col-12 col-sm-6 col-lg-2">

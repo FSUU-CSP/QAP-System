@@ -9,9 +9,9 @@
   <form [formGroup]="documentForm">
     <div class="col-md-12">
       <label>{{'DOCUMENT_UPLOAD' | translate}}</label>
-      <input class="form-control" #file (change)="upload(file.files)" type="file" accept=".pdf,.jpg,.jpeg,.png,.gif,.bmp,.webp,.txt,.rtf">
+      <input class="form-control" #file (change)="upload(file.files)" type="file" accept=".pdf,.jpg,.jpeg,.png,.gif,.bmp,.webp,.txt,.rtf,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
       <div class="form-text text-muted">
-        Non‑PDF files (JPG, PNG, GIF, BMP, WEBP, TXT, RTF) will be converted to PDF automatically.
+        Non‑PDF files (JPG, PNG, GIF, BMP, WEBP, TXT, RTF, DOC, DOCX, XLS, XLSX, PPT, PPTX) will be converted to PDF automatically.
       </div>
       <div class="text-danger" *ngIf="documentForm.get('url').touched  && documentForm.get('url').errors?.['required']">
         {{'DOCUMENT_IS_REQUIRED' | translate}}

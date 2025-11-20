@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { User, Department } from '@core/domain-classes/user';
 import { UserService } from '../../user/user.service';
+import { SecurityService } from '@core/security/security.service';
 
 @Component({
   selector: 'app-department-users',
@@ -20,13 +21,23 @@ export class DepartmentUsersComponent implements OnInit {
     private userService: UserService,
     private route: ActivatedRoute,
     private router: Router,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private securityService: SecurityService
   ) {}
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
       this.departmentId = params.get('id');
       if (this.departmentId) {
+        // If user has an assigned department, prevent viewing other departments
+        try {
+          const auth = this.securityService.getUserDetail();
+          const myDeptId = auth?.user?.departmentId || null;
+          if (myDeptId && myDeptId !== this.departmentId) {
+            this.router.navigate(['/departments/users', myDeptId]);
+            return;
+          }
+        } catch {}
         this.loadDepartmentUsers();
         this.loadDepartment();
       }

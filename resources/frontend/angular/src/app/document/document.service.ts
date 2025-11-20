@@ -63,9 +63,9 @@ export class DocumentService {
       JSON.stringify(document.documentDepartmentPermissions ?? [])
     );
 
-    const headers = new HttpHeaders({ 'X-Show-Loader': '1' });
+    // Avoid global page loader during uploads; show fine-grained progress in the dialog instead
     return this.httpClient
-      .post<DocumentInfo>(url, formData, { headers })
+      .post<DocumentInfo>(url, formData)
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
@@ -153,9 +153,9 @@ export class DocumentService {
     // Research
     formData.append('resConferenceOrganizer', document.resConferenceOrganizer ?? '');
     formData.append('resVenueDate', document.resVenueDate ?? '');
-    const headers = new HttpHeaders({ 'X-Show-Loader': '1' });
+    // Avoid global page loader during uploads; show fine-grained progress in the dialog instead
     return this.httpClient
-      .post<DocumentInfo>(url, formData, { headers })
+      .post<DocumentInfo>(url, formData)
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
@@ -181,17 +181,32 @@ export class DocumentService {
     if (document.creDesignation) formData.append('creDesignation', document.creDesignation);
     if (document.creInclusiveDates) formData.append('creInclusiveDates', document.creInclusiveDates);
     if (document.creVenue) formData.append('creVenue', document.creVenue);
-    const headers = new HttpHeaders({ 'X-Show-Loader': '1' });
+    // Avoid global page loader during uploads; show fine-grained progress in the dialog instead
     return this.httpClient
-      .post<DocumentInfo>(url, formData, { headers })
+      .post<DocumentInfo>(url, formData)
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
   updateVersionFields(versionId: string, fields: any) {
     const url = `documentversion/${versionId}/fields`;
-    const headers = new HttpHeaders({ 'X-Show-Loader': '1' });
+    // Keep UI responsive while persisting extra fields; no global loader
     return this.httpClient
-      .post(url, fields, { headers })
+      .post(url, fields)
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
+  replaceVersionFile(versionId: string, payload: { fileData: File, originalName?: string, location?: string, extraData?: any }) {
+    const url = `documentversion/${versionId}/replace`;
+    const formData = new FormData();
+    formData.append('uploadFile', payload.fileData);
+    if (payload.originalName) formData.append('originalName', payload.originalName);
+    formData.append('location', payload.location || 'local');
+    if (payload.extraData) {
+      const val = typeof payload.extraData === 'string' ? payload.extraData : JSON.stringify(payload.extraData);
+      formData.append('extraData', val);
+    }
+    return this.httpClient
+      .post(url, formData)
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 

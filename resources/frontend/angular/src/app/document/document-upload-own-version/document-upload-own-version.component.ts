@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnInit, NgZone } from '@angular/core';
 import {
   UntypedFormBuilder,
   UntypedFormGroup,
@@ -34,12 +34,12 @@ export class DocumentUploadOwnVersionComponent
   fileInfo: FileInfo;
   fileData: any;
   
-  // PDF Conversion properties
+  
   isConverting = false;
   conversionMessage = '';
   willBeConverted = false;
-  supportedFormats = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'txt', 'rtf'];
-  // Category-aware flags
+  supportedFormats = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'txt', 'rtf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
+  
   isTOR = false;
   isCreative = false;
   isSeminar = false;
@@ -48,7 +48,7 @@ export class DocumentUploadOwnVersionComponent
   isCommunityOnCampus = false;
   isCommunityOffCampus = false;
   isResearch = false;
-  // Dynamic category fields
+  
   isDynamicCategory = false;
   dynamicFields: Array<{ field_key: string; label: string; input_type?: string; required?: boolean; placeholder?: string; __cn?: string }> = [];
   originalNameLabel: string = 'Name/Title of Document';
@@ -62,7 +62,8 @@ export class DocumentUploadOwnVersionComponent
     private documentService: DocumentService,
     private toastrService: ToastrService,
     private translationService: TranslationService,
-    private categoryService: CategoryService
+    private categoryService: CategoryService,
+    private zone: NgZone
   ) {
     super();
   }
@@ -82,39 +83,39 @@ export class DocumentUploadOwnVersionComponent
       url: ['', [Validators.required]],
       extension: [''],
       originalName: [''],
-      // Seminar/Training fields
+
       hostOrganizer: [''],
       eventDates: [''],
       venue: [''],
-      // TOR fields
+      
       torDegree: [''],
       torMinorMajor: [''],
       torSchoolAttended: [''],
       torYearGraduated: [''],
       torAwardsReceived: [''],
       torSpecialOrderNumber: [''],
-      // Creative Efforts fields
+      
       creTitle: [''],
       creDesignation: [''],
       creInclusiveDates: [''],
       creVenue: [''],
-      // Other Credentials / Other Qualifications
+      
       ocSchoolAttended: [''],
       ocYearDate: [''],
-      // Professional Experience
+ 
       peRankPosition: [''],
       peInstitution: [''],
       peDates: [''],
       peYears: [''],
-      // Community Involvement - On Campus
+      
       ciOnRole: [''],
       ciOnInclusiveDates: [''],
-      // Community Involvement - Off Campus
+      
       ciOffAgencyOrganization: [''],
       ciOffNatureOfActivity: [''],
       ciOffRole: [''],
       ciOffInclusiveDates: [''],
-      // Research
+
       resConferenceOrganizer: [''],
       resVenueDate: [''],
     });
@@ -145,20 +146,20 @@ export class DocumentUploadOwnVersionComponent
       try { console.log('Dynamic field defs loaded for category', id, defs); } catch {}
       if (defs.length > 0) {
         this.isDynamicCategory = true;
-        // First field label is used for the originalName input label
+        
         this.originalNameLabel = defs[0]?.label || this.originalNameLabel;
-        // Ensure unique control names even when field_key is empty/duplicate
+        
         this.dynamicFields = defs.map((d, idx) => ({
           ...d,
-          // attach a private property used by template to bind control safely
+          
           __cn: `cf_${(d.field_key || '').toString().trim() || 'i' + idx}`
         }));
-        // Add controls for all dynamic fields; link the first to originalName
+        
         this.dynamicFields.forEach((f, idx: number) => {
           const controlName = f.__cn as string;
           this.documentForm.addControl(controlName, this.fb.control(''));
           if (idx === 0) {
-            // Keep originalName in sync with the first dynamic field
+            
             try {
               this.documentForm.get(controlName)?.valueChanges?.subscribe((v) => {
                 this.documentForm.get('originalName')?.patchValue(v || '', { emitEvent: false });
@@ -174,7 +175,7 @@ export class DocumentUploadOwnVersionComponent
     if (categoryId) {
       loadById(categoryId);
     } else {
-      // Fallback: resolve by category name if id isn't present (e.g., assigned documents list)
+      
       const name = (this.data as any)?.categoryName || (this.data as any)?.category?.name || '';
       if (!name) return;
       this.categoryService.getAllCategoriesForDropDown().subscribe((cats: any[]) => {
@@ -195,10 +196,10 @@ export class DocumentUploadOwnVersionComponent
     this.fileData = files[0];
     this.fileUploadValidation(files[0].name);
     this.isFileUpload = true;
-    // Default the display name to the selected file name
+    
     this.documentForm.patchValue({ originalName: files[0].name });
     
-    // Check if file will be converted to PDF
+    
     this.willBeConverted = this.supportedFormats.includes(this.extension);
     if (this.willBeConverted) {
       this.conversionMessage = `This ${this.extension.toUpperCase()} file will be automatically converted to PDF format.`;
@@ -219,18 +220,18 @@ export class DocumentUploadOwnVersionComponent
       return;
     }
 
-    // Show conversion progress if file will be converted
+    
     if (this.willBeConverted) {
       this.isConverting = true;
       this.showProgress = true;
       this.progress = 0;
-      
-      // Simulate progress for conversion
       const progressInterval = setInterval(() => {
-        this.progress += 10;
-        if (this.progress >= 90) {
-          clearInterval(progressInterval);
-        }
+        this.zone.run(() => {
+          this.progress = Math.min(90, this.progress + 10);
+          if (this.progress >= 90) {
+            clearInterval(progressInterval);
+          }
+        });
       }, 200);
     }
 
@@ -241,12 +242,12 @@ export class DocumentUploadOwnVersionComponent
       extension: this.extension,
       location: this.data.location,
       originalName: (this.documentForm.get('originalName')?.value || '').trim() || this.fileData?.name,
-      // Map fields per category to existing version fields where sensible
+    
       hostOrganizer: this.isCreative ? this.documentForm.get('creDesignation').value : this.documentForm.get('hostOrganizer').value,
       eventDates: this.isCreative ? this.documentForm.get('creInclusiveDates').value : this.documentForm.get('eventDates').value,
       venue: this.isCreative ? this.documentForm.get('creVenue').value : this.documentForm.get('venue').value,
     };
-    // Include TOR/Creative fields so they persist in documentVersions as columns
+    
     if (this.isTOR) {
       documentversion.torDegree = this.documentForm.get('torDegree').value;
       documentversion.torMinorMajor = this.documentForm.get('torMinorMajor').value;
@@ -261,8 +262,8 @@ export class DocumentUploadOwnVersionComponent
       documentversion.creInclusiveDates = this.documentForm.get('creInclusiveDates').value;
       documentversion.creVenue = this.documentForm.get('creVenue').value;
     }
-    // Map other categories to new documentVersions columns
-    // Always map all category fields; empty controls will become empty strings and be ignored by server
+    
+   
     documentversion.peInstitution = this.documentForm.get('peInstitution')?.value || '';
     documentversion.peDates = this.documentForm.get('peDates')?.value || '';
     documentversion.peYears = this.documentForm.get('peYears')?.value || '';
@@ -279,10 +280,10 @@ export class DocumentUploadOwnVersionComponent
 
     documentversion.resConferenceOrganizer = this.documentForm.get('resConferenceOrganizer')?.value || '';
     documentversion.resVenueDate = this.documentForm.get('resVenueDate')?.value || '';
-    // Dynamic extraData from dynamic fields
+    
     if (this.isDynamicCategory && this.dynamicFields.length > 0) {
       const extraData: any = {};
-      // Skip first field because it maps to originalName
+      
       this.dynamicExtras.forEach((f) => {
         const controlName = f.__cn as string;
         const val = this.documentForm.get(controlName)?.value;
@@ -300,7 +301,7 @@ export class DocumentUploadOwnVersionComponent
           this.showProgress = false;
           this.progress = 100;
           
-          // Show success message with conversion info
+          
           let successMessage = this.translationService.getValue('DOCUMENT_SAVE_SUCCESSFULLY');
           
           if (response.conversion_info && response.conversion_info.converted) {
@@ -313,7 +314,7 @@ export class DocumentUploadOwnVersionComponent
             this.toastrService.success(successMessage);
           }
           
-          // After upload, ensure all category fields are persisted even if not included in first payload
+        
           let versionId = response?.versionId || response?.id || response?.data?.id;
           if (versionId && typeof versionId !== 'string') {
             versionId = (versionId as any)?.uuid || (versionId as any)?.toString?.() || '';
@@ -339,12 +340,12 @@ export class DocumentUploadOwnVersionComponent
             this.documentService.updateVersionFields(versionId, fieldsPayload).subscribe({ next: () => {}, error: () => {} });
           }
           
-          // Notify listeners that a new version was uploaded and close dialog
+        
           try {
-            // CommonService is provided via DocumentService dependency path
+            
             (this.documentService as any).commonService?.notifyVersionUploaded?.(this.data.id);
           } catch {}
-          // Persist category-specific metadata to parent document (TOR/Creative only now)
+          
           const meta: DocumentMetaData[] = [];
           if (this.isTOR) {
             const push = (k: string, v: string) => { if ((v || '').toString().trim()) meta.push({ metatag: `${k}:${v}` }); };
@@ -362,10 +363,10 @@ export class DocumentUploadOwnVersionComponent
             push('CRE_InclusiveDates', this.documentForm.get('creInclusiveDates').value);
             push('CRE_Venue', this.documentForm.get('creVenue').value);
           }
-          // Other categories now persist directly in documentVersions
+          
 
           if (meta.length > 0) {
-            // Use narrow-scope append endpoint so default users can persist metadata
+            
             this.httpClient.post(`document/${this.data.id}/append-metadata`, { documentMetaDatas: meta })
               .subscribe({
                 next: () => this.dialogRef.close(true),

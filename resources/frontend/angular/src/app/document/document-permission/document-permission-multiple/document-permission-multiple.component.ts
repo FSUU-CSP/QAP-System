@@ -16,6 +16,7 @@ import { TranslationService } from '@core/services/translation.service';
 import { ToastrService } from 'ngx-toastr';
 import { BaseComponent } from 'src/app/base.component';
 import { DocumentPermissionService } from '../document-permission.service';
+import { SecurityService } from '@core/security/security.service';
 
 @Component({
   selector: 'app-document-permission-multiple',
@@ -39,7 +40,8 @@ export class DocumentPermissionMultipleComponent
     @Inject(MAT_DIALOG_DATA) public data: DocumentInfo[],
     private dialogRef: MatDialogRef<DocumentPermissionMultipleComponent>,
     private fb: UntypedFormBuilder,
-    private translationService: TranslationService
+    private translationService: TranslationService,
+    private securityService: SecurityService
   ) {
     super();
   }
@@ -113,7 +115,15 @@ export class DocumentPermissionMultipleComponent
   getUsers() {
     this.sub$.sink = this.commonService
       .getUsersForDropdown()
-      .subscribe((users: User[]) => (this.users = users));
+      .subscribe((users: User[]) => {
+        try {
+          const auth = this.securityService.getUserDetail();
+          const deptId = auth?.user?.departmentId || null;
+          this.users = deptId ? (users || []).filter(u => (u as any)?.departmentId === deptId) : users;
+        } catch {
+          this.users = users;
+        }
+      });
   }
 
   getRoles() {

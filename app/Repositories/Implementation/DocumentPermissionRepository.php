@@ -199,6 +199,108 @@ class DocumentPermissionRepository extends BaseRepository implements DocumentPer
         }
     }
 
+    public function addDocumentDepartmentPermission($request)
+    {
+        try {
+            DB::beginTransaction();
+
+            $documentDepartmentPermissions = $request['documentDepartmentPermissions'] ?? [];
+            $allUserIds = [];
+            $documentIdForSubject = null;
+
+            foreach ($documentDepartmentPermissions as $deptPerm) {
+                $this->startDate = null;
+                $this->endDate = null;
+                if (!empty($deptPerm['isTimeBound'])) {
+                    $startdate1 = date('Y-m-d', strtotime(str_replace('/', '-', $deptPerm['startDate'])));
+                    $enddate1 = date('Y-m-d', strtotime(str_replace('/', '-', $deptPerm['endDate'])));
+                    $this->startDate = Carbon::createFromFormat('Y-m-d', $startdate1)->startOfDay();
+                    $this->endDate = Carbon::createFromFormat('Y-m-d', $enddate1)->endOfDay();
+                }
+
+                $model = DocumentDepartmentPermissions::create([
+                    'documentId' => $deptPerm['documentId'],
+                    'departmentId' => $deptPerm['departmentId'],
+                    'endDate' => $this->endDate  ?? '',
+                    'isAllowDownload' => (bool)($deptPerm['isAllowDownload'] ?? false),
+                    'isTimeBound' => (bool)($deptPerm['isTimeBound'] ?? false),
+                    'startDate' => $this->startDate ?? ''
+                ]);
+
+                // Collect users in this department (verified only) for notifications/emails
+                $documentIdForSubject = $deptPerm['documentId'];
+                $userIds = Users::where('departmentId', $deptPerm['departmentId'])
+                    ->where('isDeleted', 0)
+                    ->where('emailConfirmed', 1)
+                    ->where('status', 'verified')
+                    ->pluck('id')
+                    ->toArray();
+
+                foreach ($userIds as $uid) {
+                    $allUserIds[] = $uid;
+                    UserNotifications::create([
+                        'documentId' => $deptPerm['documentId'],
+                        'userId' => $uid
+                    ]);
+                    $this->upsertDashboardClaimForUser($uid);
+                }
+            }
+
+            // Send one email to each unique recipient
+            try {
+                $uniqueUserIds = array_values(array_unique($allUserIds));
+                if (count($uniqueUserIds) > 0) {
+                    $recipients = Users::whereIn('id', $uniqueUserIds)
+                        ->where('isDeleted', 0)
+                        ->pluck('email', 'id')
+                        ->toArray();
+
+                    $docName = optional(Documents::find($documentIdForSubject))->name ?? 'Document';
+                    $emailRepo = app('App\\Repositories\\Contracts\\EmailRepositoryInterface');
+                    $subject = 'New Document Assigned: ' . $docName;
+                    $appUrl = config('app.url');
+                    $message = 'Your department has been granted access to the document: <strong>' . e($docName) . "</strong>."
+                        . ' Please log in to the Documentation Control System to view the file.'
+                        . ($appUrl ? ('<br/><a href="' . e($appUrl) . '">Open Application</a>') : '');
+
+                    foreach ($recipients as $email) {
+                        if (!$email) { continue; }
+                        try {
+                            $emailRepo->sendEmail([
+                                'to_address' => $email,
+                                'subject' => $subject,
+                                'message' => $message,
+                                'path' => null,
+                                'location' => null,
+                                'doc_url' => null,
+                                'file_name' => null,
+                            ]);
+                        } catch (\Throwable $t) {
+                            \Log::error('Failed sending department assignment email', ['email' => $email, 'error' => $t->getMessage()]);
+                        }
+                    }
+                }
+            } catch (\Throwable $t) {
+                \Log::error('Department permission email dispatch error', ['error' => $t->getMessage()]);
+            }
+
+            DB::commit();
+            $this->resetModel();
+            $result = $this->parseResult($model ?? null);
+            return $result ? $result->toArray() : [];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'message' => 'Error in saving data.',
+            ], 409);
+        }
+    }
+
+    public function deleteDocumentDepartmentPermission($id)
+    {
+        return DocumentDepartmentPermissions::destroy($id);
+    }
+
     private function upsertDashboardClaimForUser($userId)
     {
         try {

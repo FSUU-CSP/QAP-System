@@ -37,7 +37,7 @@ class DocumentCommentRepository extends BaseRepository implements DocumentCommen
         $query = DocumentComments::select(['documentComments.*', DB::raw("CONCAT(users.firstName,' ', users.lastName) as createdByName")])
             ->join('users', 'documentComments.createdBy', '=', 'users.id');
         $query = $query->where('documentId', $id);
-        // Optional filter by versionId if provided via request()->versionId
+        
         if (request()->has('versionId') && request()->versionId) {
             $query = $query->where('versionId', request()->versionId);
         }
@@ -52,9 +52,7 @@ class DocumentCommentRepository extends BaseRepository implements DocumentCommen
         return DocumentComments::destroy($id);
     }
 
-    /**
-     * Override create to also emit user notifications for assignees
-     */
+
     public function create(array $attributes)
     {
         $comment = parent::create($attributes);
@@ -63,9 +61,6 @@ class DocumentCommentRepository extends BaseRepository implements DocumentCommen
             $documentId = $comment->documentId;
             $versionId = $comment->versionId ?? null;
 
-            // Determine recipients to notify:
-            // - If commenting on a version, always notify the version submitter (creator)
-            // - Always notify the parent document creator as well (e.g., Admin) so admins see unread badges when users comment
             $recipientIds = [];
             if ($versionId) {
                 $versionCreatorId = \App\Models\DocumentVersions::where('id', $versionId)->value('createdBy');
@@ -73,17 +68,16 @@ class DocumentCommentRepository extends BaseRepository implements DocumentCommen
             }
             $documentCreatorId = \App\Models\Documents::where('id', $documentId)->value('createdBy');
             if ($documentCreatorId) { $recipientIds[] = $documentCreatorId; }
-            // Unique + remove current commenter (avoid self-notify)
+           
             $recipientIds = array_values(array_unique(array_filter($recipientIds, function($id) {
                 $me = optional(auth()->user())->id ?? null;
                 return $id && $id !== $me;
             })));
 
-            // Create UserNotifications records (unique, excluding the commenter)
             $sender = \App\Models\Users::find(optional(auth()->user())->id ?? null);
             $senderName = $sender ? trim(($sender->firstName ?? '') . ' ' . ($sender->lastName ?? '')) : 'Someone';
             $message = '<b>' . e($senderName) . '</b> commented on your document submission';
-            // Embed version identifier for per-version read tracking
+            
             if ($versionId) {
                 $message .= ' v:' . $versionId;
             }
@@ -96,10 +90,9 @@ class DocumentCommentRepository extends BaseRepository implements DocumentCommen
                         'message' => $message,
                         'isRead' => false,
                     ]);
-                } catch (\Throwable $t) { /* ignore */ }
+                } catch (\Throwable $t) {}
             }
 
-            // Send email only to the submitter
             try {
                 $emails = \App\Models\Users::whereIn('id', $recipientIds)->where('isDeleted', 0)->pluck('email')->toArray();
                 if (count($emails) > 0) {
@@ -114,9 +107,8 @@ class DocumentCommentRepository extends BaseRepository implements DocumentCommen
                         try { $emailRepo->sendEmail(['to_address' => $email, 'subject' => $subject, 'message' => $messageEmail, 'path' => null, 'location' => null, 'doc_url' => null, 'file_name' => null]); } catch (\Throwable $t) {}
                     }
                 }
-            } catch (\Throwable $t) { /* ignore */ }
+            } catch (\Throwable $t) {}
 
-            // Add audit trail for comment creation (one entry per recipient so "to whom user" is populated)
             try {
                 foreach ($recipientIds as $recipientId) {
                     \App\Models\DocumentAuditTrails::create([
@@ -126,10 +118,10 @@ class DocumentCommentRepository extends BaseRepository implements DocumentCommen
                         'createdDate' => now(),
                     ]);
                 }
-            } catch (\Throwable $t) { /* ignore */ }
+            } catch (\Throwable $t) {}
 
         } catch (\Throwable $t) {
-            // Do not break comment creation on notification errors
+ 
         }
 
         return $comment;

@@ -68,6 +68,9 @@ Route::get('/companyProfile', [CompanyProfileController::class, 'getCompanyProfi
 Route::get('/departments/public', [UserController::class, 'getPublicDepartments']);
 
 
+// Token refresh should not be blocked by 'auth' middleware so expired tokens can be refreshed.
+Route::post('auth/refresh', [AuthController::class, 'refresh']);
+
 Route::middleware(['auth','single_session'])->group(function () {
 
     Route::middleware('hasToken:ARCHIVE_DOCUMENT_VIEW_DOCUMENTS')->group(function () {
@@ -88,7 +91,7 @@ Route::middleware(['auth','single_session'])->group(function () {
 
     Route::get('/storage', [CompanyProfileController::class, 'getStorage']);
 
-    Route::post('auth/refresh', [AuthController::class, 'refresh']);
+    // refresh is defined outside the auth group (above)
 
     // Two-factor authentication endpoints
     Route::get('auth/2fa/status', [TwoFactorController::class, 'status']);
@@ -98,6 +101,7 @@ Route::middleware(['auth','single_session'])->group(function () {
 
     Route::group(['middleware' => ['hasToken:USER_VIEW_USERS']], function () {
         Route::get('/user', [UserController::class, 'index']);
+        Route::get('/user-paged', [UserController::class, 'indexPaged']);
     });
 
     // Profiles list (dropdown and summaries) visible to users with PROFILES_VIEW_PROFILES
@@ -233,7 +237,9 @@ Route::middleware(['auth','single_session'])->group(function () {
     Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS,ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS,DOCUMENT_SUBMISSIONS_VIEW')->group(function () {
         Route::get('/document/{id}/readText/{isVersion}', [DocumentController::class, 'readTextDocument']);
     });
-    Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS')->group(function () {
+    // Allow viewing the documents list to users with any viewing capability;
+    // repository applies fine-grained scoping (global vs assigned vs department).
+    Route::middleware('hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS,ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS,DOCUMENT_SUBMISSIONS_VIEW')->group(function () {
     Route::get('/documents', [DocumentController::class, 'getDocuments']);
     });
 
@@ -298,6 +304,10 @@ Route::middleware(['auth','single_session'])->group(function () {
     });
 
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_SHARE_DOCUMENT,ASSIGNED_DOCUMENTS_SHARE_DOCUMENT']], function () {
+        Route::post('/documentDepartmentPermission', [DocumentPermissionController::class, 'addDocumentDepartmentPermission']);
+    });
+
+    Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_SHARE_DOCUMENT,ASSIGNED_DOCUMENTS_SHARE_DOCUMENT']], function () {
         Route::post('/documentUserPermission', [DocumentPermissionController::class, 'addDocumentUserPermission']);
     });
 
@@ -311,6 +321,10 @@ Route::middleware(['auth','single_session'])->group(function () {
 
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_SHARE_DOCUMENT,ASSIGNED_DOCUMENTS_SHARE_DOCUMENT']], function () {
         Route::delete('/documentRolePermission/{id}', [DocumentPermissionController::class, 'deleteDocumentRolePermission']);
+    });
+
+    Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_SHARE_DOCUMENT,ASSIGNED_DOCUMENTS_SHARE_DOCUMENT']], function () {
+        Route::delete('/documentDepartmentPermission/{id}', [DocumentPermissionController::class, 'deleteDocumentDepartmentPermission']);
     });
 
 
@@ -329,6 +343,8 @@ Route::middleware(['auth','single_session'])->group(function () {
     Route::post('/documentversion/own', [DocumentVersionController::class, 'saveOwnVersionDocument']);
     // Post-upload fields update for own versions
     Route::post('/documentversion/{versionId}/fields', [DocumentVersionController::class, 'updateVersionFields']);
+    // Replace an existing version's file (no new submission)
+    Route::post('/documentversion/{versionId}/replace', [DocumentVersionController::class, 'replaceVersionFile']);
 
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_VIEW_DOCUMENTS,ASSIGNED_DOCUMENTS_UPLOAD_NEW_VERSION']], function () {
         Route::post('/documentversion/{id}/restore/{versionId}', [DocumentVersionController::class, 'restoreDocumentVersion']);

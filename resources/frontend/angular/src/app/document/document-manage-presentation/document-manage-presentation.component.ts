@@ -104,7 +104,15 @@ export class DocumentManagePresentationComponent
   getUsers() {
     this.sub$.sink = this.commonService
       .getUsersForDropdown()
-      .subscribe((users: User[]) => (this.users = users));
+      .subscribe((users: User[]) => {
+        try {
+          const auth = this.securityService.getUserDetail();
+          const deptId = auth?.user?.departmentId || null;
+          this.users = deptId ? (users || []).filter(u => (u as any)?.departmentId === deptId) : users;
+        } catch {
+          this.users = users;
+        }
+      });
   }
 
   getRoles() {

@@ -881,11 +881,16 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     selected.filter(id => !!id && !processedSet.has(id)).forEach(id => {
       const meta: any = this.scholarshipDocMetaById[id];
       if (!meta) return;
-      const [institution, dates, years] = this.getExtraValues(meta, ['institution|agency|organization', 'date|inclusive', 'year']);
+      // Try to map rank/position in addition to institution/dates/years
+      const [rank, institution, dates, years] = this.getExtraValues(
+        meta,
+        ['rank|position|role|title', 'institution|agency|organization|company|employer|office', 'date|inclusive', 'year']
+      );
       const values = {
-        rank_position: meta.originalName || '',
+        // Prefer explicit rank; fallback to originalName or other role-like fields
+        rank_position: rank || meta.originalName || meta.creDesignation || meta.ciOnRole || '',
         institution: institution || meta.peInstitution || meta.hostOrganizer || '',
-        dates: dates || meta.peDates || meta.eventDates || '',
+        dates: dates || meta.peDates || meta.eventDates || meta.creInclusiveDates || '',
         years: years || meta.peYears || '',
         linkedVersionId: this.findVersionIdByMeta(meta),
       } as any;
@@ -1039,7 +1044,14 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     selected.filter(id => !!id && !this.processedCommunityOnDocIds.has(id)).forEach(id => {
       const meta: any = this.scholarshipDocMetaById[id]; if (!meta) return;
       const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('name_of_activity')?.value || c.get('role')?.value || c.get('inclusive_dates')?.value));
-      const values = { name_of_activity: meta.originalName || '', role: meta.ciOnRole || meta.creDesignation || '', inclusive_dates: meta.ciOnInclusiveDates || meta.eventDates || '', linkedVersionId: id } as any;
+      // Prefer dynamic extra values; fallback to known meta properties
+      const [roleTok, datesTok] = this.getExtraValues(meta, ['role|designation|position', 'date|inclusive']);
+      const values = {
+        name_of_activity: meta.originalName || '',
+        role: roleTok || meta.ciOnRole || meta.creDesignation || '',
+        inclusive_dates: datesTok || meta.ciOnInclusiveDates || meta.eventDates || '',
+        linkedVersionId: id
+      } as any;
       if (emptyIdx >= 0) {
         const g = (arr.at(emptyIdx) as UntypedFormGroup);
         g.patchValue(values);
@@ -1057,12 +1069,17 @@ export class MyProfileComponent extends BaseComponent implements OnInit {
     selected.filter(id => !!id && !this.processedCommunityOffDocIds.has(id)).forEach(id => {
       const meta: any = this.scholarshipDocMetaById[id]; if (!meta) return;
       const emptyIdx = arr.controls.findIndex((c: UntypedFormGroup) => !(c.get('name_of_activity')?.value || c.get('agency_organization')?.value || c.get('nature_of_activity')?.value || c.get('role')?.value || c.get('inclusive_dates')?.value));
+      // Prefer dynamic extra values to support varied labels
+      const [orgTok, natureTok, roleTok, datesTok] = this.getExtraValues(
+        meta,
+        ['organization|agency|institution|company|host', 'nature|activity|type', 'role|designation|position', 'date|inclusive']
+      );
       const values = {
         name_of_activity: meta.originalName || '',
-        agency_organization: meta.ciOffAgencyOrganization || '',
-        nature_of_activity: meta.ciOffNatureOfActivity || '',
-        role: meta.creDesignation || '',
-        inclusive_dates: meta.ciOffInclusiveDates || '',
+        agency_organization: orgTok || meta.ciOffAgencyOrganization || meta.hostOrganizer || '',
+        nature_of_activity: natureTok || meta.ciOffNatureOfActivity || '',
+        role: roleTok || meta.creDesignation || meta.ciOnRole || '',
+        inclusive_dates: datesTok || meta.ciOffInclusiveDates || meta.eventDates || '',
         linkedVersionId: id,
       } as any;
       if (emptyIdx >= 0) {

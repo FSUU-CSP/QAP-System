@@ -29,6 +29,11 @@ class DocumentPermissionController extends Controller
         return  response()->json($this->documentPermissionRepository->addDocumentUserPermission($request->all()));
     }
 
+    public function addDocumentDepartmentPermission(Request $request)
+    {
+        return  response()->json($this->documentPermissionRepository->addDocumentDepartmentPermission($request->all()));
+    }
+
     public function multipleDocumentsToUsersAndRoles(Request $request)
     {
         return  response()->json($this->documentPermissionRepository->multipleDocumentsToUsersAndRoles($request->all()));
@@ -47,6 +52,11 @@ class DocumentPermissionController extends Controller
     public function deleteDocumentRolePermission($id)
     {
         return response()->json($this->documentPermissionRepository->deleteDocumentRolePermission($id));
+    }
+
+    public function deleteDocumentDepartmentPermission($id)
+    {
+        return response()->json($this->documentPermissionRepository->deleteDocumentDepartmentPermission($id));
     }
 
     public function getIsDownloadFlag($id, $isPermission)

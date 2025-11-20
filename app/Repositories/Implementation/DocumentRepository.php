@@ -57,25 +57,26 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             ->whereIn('name', ['Super Admin', 'Admin'])
             ->exists();
         
-        // Check if user has permission to view all submissions across all departments
-        $canViewAllSubmissions = \App\Models\RoleClaims::whereIn('roleId', $roleIds)
-            ->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')
-            ->exists();
+        // Determine VIEW_ALL using JWT claims first, then fall back to DB role/user claims.
+        // IMPORTANT: Only users WITHOUT a department are considered "global viewers".
+        $jwtClaims = [];
+        try { $jwtClaims = Auth::parseToken()->getPayload()->get('claims') ?? []; } catch (\Throwable $e) {}
+        $claimsArr = is_array($jwtClaims) ? $jwtClaims : [];
+        $hasViewAllClaim = in_array('DOCUMENT_SUBMISSIONS_VIEW_ALL', $claimsArr, true)
+            || \App\Models\RoleClaims::whereIn('roleId', $roleIds)->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')->exists()
+            || DB::table('userClaims')->where('userId', $userId)->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')->exists();
         
         $userDepartmentId = Users::where('id', $userId)->value('departmentId');
 
-        // New rule: Admin/Super Admin users without a department are treated as global viewers
-        // (they can view across departments and use department filter).
-        if ($isAdmin && empty($userDepartmentId)) {
-            $canViewAllSubmissions = true;
-        }
+        // View-all is only effective for "global viewers" (no department).
+        $canViewAllSubmissions = empty($userDepartmentId) && ($hasViewAllClaim || $isAdmin);
+        $hasDepartmentViewAll = !empty($userDepartmentId) && $hasViewAllClaim;
 
         $query = Documents::select([
             'documents.id', 'documents.name', 'documents.url', 'documents.createdDate', 'documents.description', 'documents.location',
             'categories.id as categoryId', 'categories.name as categoryName',
             DB::raw("CONCAT(users.firstName,' ', users.lastName) as createdByName"),
-            // Unread comments for current user: those comments on this parent or any of its versions,
-            // created by someone else and created after the user's last mark-as-read event
+    
         ])
             ->selectRaw('(
                 SELECT COUNT(*) FROM userNotifications un
@@ -91,7 +92,6 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             ->join('categories', 'documents.categoryId', '=', 'categories.id')
             ->join('users', 'documents.createdBy', '=', 'users.id');
         
-        // Access control: Users with VIEW_ALL permission bypass all permission checks
         if (!$canViewAllSubmissions) {
             $query->where(function ($query) use ($userId, $userRoles, $userDepartmentId) {
                 $query->whereExists(function ($query) use ($userId) {
@@ -141,7 +141,7 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                         });
                     });
                 })
-                // Independent department-based access (no role required)
+          
                 ->orWhere(function ($deptOnly) use ($userDepartmentId) {
                     $deptOnly->whereExists(function ($query) use ($userDepartmentId) {
                         $query->select(DB::raw(1))
@@ -164,20 +164,27 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             });
         }
 
-        // Append documentsSubmitted column: count versions based on permissions
+   
         if ($canViewAllSubmissions) {
-            // Users with VIEW_ALL permission: count all versions from all departments
-            $query->selectRaw('(SELECT COUNT(*) FROM documentVersions dv WHERE dv.documentId = documents.id) as documentsSubmitted');
-        } elseif ($isAdmin && $userDepartmentId) {
-            // Admins with department: count versions from their department only
+            // Global viewer; if a department filter is provided, limit counts to that department
+            if (!empty($attributes->departmentId)) {
+                $deptIdForCount = $attributes->departmentId;
+                $query->selectRaw('(SELECT COUNT(*) FROM documentVersions dv 
+                    JOIN users u ON dv.createdBy = u.id 
+                    WHERE dv.documentId = documents.id AND u.departmentId = ?) as documentsSubmitted', [$deptIdForCount]);
+            } else {
+                $query->selectRaw('(SELECT COUNT(*) FROM documentVersions dv WHERE dv.documentId = documents.id) as documentsSubmitted');
+            }
+        } elseif ($hasDepartmentViewAll || ($isAdmin && $userDepartmentId)) {
+         
             $query->selectRaw('(SELECT COUNT(*) FROM documentVersions dv 
                 JOIN users u ON dv.createdBy = u.id 
                 WHERE dv.documentId = documents.id AND u.departmentId = ?) as documentsSubmitted', [$userDepartmentId]);
         } elseif ($isAdmin && !$userDepartmentId) {
-            // Admins without department and without VIEW_ALL: count zero (security)
+           
             $query->selectRaw('0 as documentsSubmitted');
         } else {
-            // Non-admins: count their own versions only
+      
             $query->selectRaw('(SELECT COUNT(*) FROM documentVersions dv WHERE dv.documentId = documents.id AND dv.createdBy = ?) as documentsSubmitted', [$userId]);
         }
 
@@ -199,25 +206,22 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
 
         if ($attributes->categoryId) {
             $catId = $attributes->categoryId;
-            // Group category filter to avoid breaking other AND filters with a bare orWhere
+          
             $query = $query->where(function ($q) use ($catId) {
                 $q->where('categoryId', $catId)
                   ->orWhere('categories.parentId', $catId);
             });
         }
 
-        // Security: Users without department and without VIEW_ALL permission see nothing
+   
         if (!$canViewAllSubmissions && !$userDepartmentId) {
-            // Non-admin users without department see nothing
+          
             $query->whereRaw('1 = 0');
         }
         
-        // Server-side department filter: include documents if
-        // - Creator belongs to the selected department OR
-        // - Any version submitter belongs to the selected department
-        // Note: Department permissions control ACCESS, not visibility in department lists
-        // Users with VIEW_ALL permission see all; users without department see nothing (handled above)
-        if (!$canViewAllSubmissions && !empty($attributes->departmentId)) {
+    
+        // Apply department filter when provided (both for global viewer and scoped users)
+        if (!empty($attributes->departmentId)) {
             $deptId = $attributes->departmentId;
             $query = $query->where(function ($q) use ($deptId) {
                 $q->where('users.departmentId', '=', $deptId)
@@ -277,10 +281,13 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             ->whereIn('name', ['Super Admin', 'Admin'])
             ->exists();
         
-        // Check if user has permission to view all submissions across all departments
-        $canViewAllSubmissions = \App\Models\RoleClaims::whereIn('roleId', $roleIds)
-            ->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')
-            ->exists();
+        // Determine VIEW_ALL using JWT claims first, then fall back to DB role/user claims
+        $jwtClaims = [];
+        try { $jwtClaims = Auth::parseToken()->getPayload()->get('claims') ?? []; } catch (\Throwable $e) {}
+        $claimsArr = is_array($jwtClaims) ? $jwtClaims : [];
+        $hasViewAllClaim = in_array('DOCUMENT_SUBMISSIONS_VIEW_ALL', $claimsArr, true)
+            || \App\Models\RoleClaims::whereIn('roleId', $roleIds)->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')->exists()
+            || DB::table('userClaims')->where('userId', $userId)->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')->exists();
         
         $userDepartmentId = Users::where('id', $userId)->value('departmentId');
 
@@ -288,7 +295,9 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             ->join('categories', 'documents.categoryId', '=', 'categories.id')
             ->join('users', 'documents.createdBy', '=', 'users.id');
         
-        // Access control: Users with VIEW_ALL permission bypass all permission checks
+       
+        // Only no-department users with the claim (or admins w/o department) are global viewers.
+        $canViewAllSubmissions = empty($userDepartmentId) && ($hasViewAllClaim || $isAdmin);
         if (!$canViewAllSubmissions) {
             $query->where(function ($query) use ($userId, $userRoles, $userDepartmentId) {
                 $query->whereExists(function ($query) use ($userId) {
@@ -365,12 +374,13 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                 ->orWhere('categories.parentId', $attributes->categoryId);
         }
 
-        // Security: Users without department and without VIEW_ALL permission see nothing
+       
         if (!$canViewAllSubmissions && !$userDepartmentId) {
             $query->whereRaw('1 = 0'); // Return no results
         }
 
-        if (!$canViewAllSubmissions && !empty($attributes->departmentId)) {
+        // Apply department filter when provided (both for global viewer and scoped users)
+        if (!empty($attributes->departmentId)) {
             $deptId = $attributes->departmentId;
             $query = $query->where(function ($q) use ($deptId) {
                 $q->where('users.departmentId', '=', $deptId)
@@ -478,7 +488,7 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                 }
             }
 
-            // Persist department permissions if provided
+            
             $documentDepartmentPermissions = json_decode($request->documentDepartmentPermissions ?? '[]');
             foreach ($documentDepartmentPermissions as $deptPerm) {
                 $startDate = '';
@@ -542,11 +552,11 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                     'userId' => $rolePermission['userId']
                 ]);
 
-                // Ensure assigned users can view dashboard immediately
+            
                 $this->upsertDashboardClaimForUser($rolePermission['userId']);
             }
 
-            // Send email notifications to all unique assignees
+         
             try {
                 $uniqueUserIds = array_values(array_unique(array_map(function ($p) { return $p['userId']; }, $rolePermissions)));
                 if (count($uniqueUserIds) > 0) {
@@ -581,7 +591,7 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                     }
                 }
             } catch (\Throwable $t) {
-                // Do not fail save on email issues
+            
                 \Log::error('Assignment email dispatch error', ['error' => $t->getMessage()]);
             }
 
@@ -608,9 +618,7 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
         }
     }
 
-    /**
-     * Upsert the DASHBOARD_VIEW_DASHBOARD claim for a user.
-     */
+
     private function upsertDashboardClaimForUser($userId)
     {
         try {
@@ -621,10 +629,10 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                 return;
             }
 
-            // Try to set a valid actionId for this claim if present
+           
             $actionId = Actions::where('code', 'DASHBOARD_VIEW_DASHBOARD')->value('id');
             if (!$actionId) {
-                return; // Cannot create user claim without a valid action
+                return; 
             }
 
             UserClaims::create([
@@ -633,7 +641,7 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                 'claimType' => 'DASHBOARD_VIEW_DASHBOARD',
             ]);
         } catch (\Throwable $t) {
-            // Non-fatal: do not break document save if claim upsert fails
+          
         }
     }
 
@@ -682,12 +690,16 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             ->whereIn('name', ['Super Admin', 'Admin'])
             ->exists();
         
-        // Check if user has permission to view all submissions across all departments
-        $canViewAllSubmissions = \App\Models\RoleClaims::whereIn('roleId', $roleIds)
-            ->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')
-            ->exists();
-        
+        // Global viewer (no department) only: compute hasViewAllClaim from JWT/DB, then gate by empty department.
+        $jwtClaims = [];
+        try { $jwtClaims = Auth::parseToken()->getPayload()->get('claims') ?? []; } catch (\Throwable $e) {}
+        $claimsArr = is_array($jwtClaims) ? $jwtClaims : [];
+        $hasViewAllClaim = in_array('DOCUMENT_SUBMISSIONS_VIEW_ALL', $claimsArr, true)
+            || \App\Models\RoleClaims::whereIn('roleId', $roleIds)->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')->exists()
+            || DB::table('userClaims')->where('userId', $userId)->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')->exists();
         $userDepartmentId = Users::where('id', $userId)->value('departmentId');
+        $canViewAllSubmissions = empty($userDepartmentId) && ($hasViewAllClaim || $isAdmin);
+        $hasDepartmentViewAll = !empty($userDepartmentId) && $hasViewAllClaim;
         $query = Documents::select([
             'documents.id', 'documents.name', 'documents.url', 'documents.createdDate', 'documents.description',
             'categories.id as categoryId', 'categories.name as categoryName', 'documents.location',
@@ -698,7 +710,7 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             DB::raw("(SELECT max(documentRolePermissions.endDate) FROM documentRolePermissions
                      WHERE documentRolePermissions.documentId = documents.id and documentRolePermissions.isTimeBound =1
                      GROUP BY documentRolePermissions.documentId) as maxRolePermissionEndDate"),
-            // Unread comments for current user on parent or any versions
+       
         ])
             ->selectRaw('(
                 SELECT COUNT(*) FROM userNotifications un
@@ -714,7 +726,7 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             ->join('categories', 'documents.categoryId', '=', 'categories.id')
             ->join('users', 'documents.createdBy', '=', 'users.id');
         
-        // Access control: Users with VIEW_ALL permission bypass all permission checks
+    
         if (!$canViewAllSubmissions) {
             $query->where(function ($query) use ($userId, $userRoles, $userDepartmentId) {
                 $query->whereExists(function ($query) use ($userId) {
@@ -786,20 +798,20 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             });
         }
 
-        // Append documentsSubmitted column: count versions based on permissions
+       
         if ($canViewAllSubmissions) {
-            // Users with VIEW_ALL permission: count all versions from all departments
+    
             $query->selectRaw('(SELECT COUNT(*) FROM documentVersions dv WHERE dv.documentId = documents.id) as documentsSubmitted');
-        } elseif ($isAdmin && $userDepartmentId) {
-            // Admins with department: count versions from their department only
+        } elseif ($hasDepartmentViewAll || ($isAdmin && $userDepartmentId)) {
+        
             $query->selectRaw('(SELECT COUNT(*) FROM documentVersions dv 
                 JOIN users u ON dv.createdBy = u.id 
                 WHERE dv.documentId = documents.id AND u.departmentId = ?) as documentsSubmitted', [$userDepartmentId]);
         } elseif ($isAdmin && !$userDepartmentId) {
-            // Admins without department and without VIEW_ALL: count zero (security)
+    
             $query->selectRaw('0 as documentsSubmitted');
         } else {
-            // Non-admins: count their own versions only
+          
             $query->selectRaw('(SELECT COUNT(*) FROM documentVersions dv WHERE dv.documentId = documents.id AND dv.createdBy = ?) as documentsSubmitted', [$userId]);
         }
 
@@ -819,9 +831,9 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             $query = $query->orderBy('documents.location', $direction);
         }
 
-        // Security: Users without department and without VIEW_ALL permission see nothing
+  
         if (!$canViewAllSubmissions && !$userDepartmentId) {
-            $query->whereRaw('1 = 0'); // Return no results
+            $query->whereRaw('1 = 0'); 
         }
 
         if ($attributes->categoryId) {
@@ -933,22 +945,32 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             ->where('userId', $userId)
             ->pluck('roleId')
             ->toArray();
-        // Admins can see all uploads; default users should only see their own uploads
+       
         $isAdmin = Roles::whereIn('id', $userRoleIds)
             ->whereIn('name', ['Super Admin', 'Admin'])
             ->exists();
         $userDepartmentId = Users::where('id', $userId)->value('departmentId');
+        // Determine VIEW_ALL using JWT claims first, then fall back to DB role/user claims
+        $jwtClaims = [];
+        try { $jwtClaims = Auth::parseToken()->getPayload()->get('claims') ?? []; } catch (\Throwable $e) {}
+        $claimsArr = is_array($jwtClaims) ? $jwtClaims : [];
+        $hasViewAllClaim = in_array('DOCUMENT_SUBMISSIONS_VIEW_ALL', $claimsArr, true)
+            || \App\Models\RoleClaims::whereIn('roleId', $userRoleIds)->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')->exists()
+            || DB::table('userClaims')->where('userId', $userId)->where('claimType', 'DOCUMENT_SUBMISSIONS_VIEW_ALL')->exists();
+        // Global viewer (no department) OR admin without department
+        $canViewAllSubmissions = empty($userDepartmentId) && ($hasViewAllClaim || $isAdmin);
+        $hasDepartmentViewAll = !empty($userDepartmentId) && $hasViewAllClaim;
 
-        // Count uploaded versions (documentVersions) grouped by the parent document's category
+      
         $query = Documents::select([
                 'documents.categoryId',
                 'categories.name as categoryName',
-                DB::raw('COUNT(documentVersions.id) as documentCount') // keep alias for frontend compatibility
+                DB::raw('COUNT(documentVersions.id) as documentCount')
             ])
             ->join('documentVersions', 'documentVersions.documentId', '=', 'documents.id')
             ->join('categories', 'documents.categoryId', '=', 'categories.id')
             ->where(function ($query) use ($userId, $userRoleIds, $userDepartmentId) {
-                // Direct user permission
+ 
                 $query->whereExists(function ($q) use ($userId) {
                     $q->select(DB::raw(1))
                         ->from('documentUserPermissions')
@@ -966,7 +988,7 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                                 });
                         });
                 })
-                // Role-based permission with department gating
+              
                 ->orWhere(function ($orQuery) use ($userRoleIds, $userDepartmentId) {
                     $orQuery->whereExists(function ($q) use ($userRoleIds) {
                         $q->select(DB::raw(1))
@@ -1009,7 +1031,7 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                         });
                     });
                 })
-                // Department-only permission
+               
                 ->orWhere(function ($deptOnly) use ($userDepartmentId) {
                     $deptOnly->whereExists(function ($q) use ($userDepartmentId) {
                         $q->select(DB::raw(1))
@@ -1030,8 +1052,21 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
                     });
                 });
             });
-        // For non-admins, restrict counts to versions uploaded by the current user only
-        if (!$isAdmin) {
+       
+        // Apply viewer scoping for dashboard pie chart
+        if ($canViewAllSubmissions) {
+            // no additional scope (global)
+        } elseif ($hasDepartmentViewAll || ($isAdmin && $userDepartmentId)) {
+            // limit to versions created by users in the same department
+            $deptId = $userDepartmentId;
+            $query = $query->whereExists(function ($sub) use ($deptId) {
+                $sub->select(DB::raw(1))
+                    ->from('users as dv_users')
+                    ->whereRaw('dv_users.id = documentVersions.createdBy')
+                    ->where('dv_users.departmentId', '=', $deptId);
+            });
+        } else {
+            // non-admins without VIEW_ALL: only their own versions
             $query = $query->where('documentVersions.createdBy', '=', $userId);
         }
         $results = $query->groupBy('documents.categoryId', 'categories.name')->get();

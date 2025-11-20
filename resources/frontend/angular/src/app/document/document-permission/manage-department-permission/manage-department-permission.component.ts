@@ -8,6 +8,7 @@ import { TranslationService } from '@core/services/translation.service';
 import { ToastrService } from 'ngx-toastr';
 import { BaseComponent } from 'src/app/base.component';
 import { DocumentPermissionService } from '../document-permission.service';
+import { SecurityService } from '@core/security/security.service';
 
 @Component({
   selector: 'app-manage-department-permission',
@@ -24,7 +25,8 @@ export class ManageDepartmentPermissionComponent extends BaseComponent implement
     @Inject(MAT_DIALOG_DATA) public data: { departments: Department[]; documentId: string },
     private dialogRef: MatDialogRef<ManageDepartmentPermissionComponent>,
     private fb: UntypedFormBuilder,
-    private translationService: TranslationService
+    private translationService: TranslationService,
+    private securityService: SecurityService
   ) {
     super();
     this.minDate = new Date();
@@ -32,6 +34,14 @@ export class ManageDepartmentPermissionComponent extends BaseComponent implement
 
   ngOnInit(): void {
     this.createForm();
+    // Restrict available departments to user's own department if assigned
+    try {
+      const auth = this.securityService.getUserDetail();
+      const deptId = auth?.user?.departmentId || null;
+      if (deptId) {
+        this.data.departments = (this.data.departments || []).filter(d => d.id === deptId);
+      }
+    } catch {}
   }
 
   closeDialog() { this.dialogRef.close(); }

@@ -11,6 +11,7 @@ import { ToastrService } from 'ngx-toastr';
 import { BaseComponent } from 'src/app/base.component';
 import { ResetPasswordComponent } from '../reset-password/reset-password.component';
 import { UserService } from '../user.service';
+import { SecurityService } from '@core/security/security.service';
 
 @Component({
   selector: 'app-user-list',
@@ -23,6 +24,11 @@ export class UserListComponent extends BaseComponent implements OnInit {
   departments: Department[] = [];
   searchName: string = '';
   selectedDepartmentId: string = '';
+  // Pagination state
+  pageIndex = 0;
+  pageSize = 10;
+  total = 0;
+  currentDepartmentId: string | null = null;
   displayedColumns: string[] = [
     'action',
     'email',
@@ -39,12 +45,17 @@ export class UserListComponent extends BaseComponent implements OnInit {
     private commonDialogService: CommonDialogService,
     private dialog: MatDialog,
     private router: Router,
-    private translationService: TranslationService
+    private translationService: TranslationService,
+    private securityService: SecurityService
   ) {
     super();
   }
 
   ngOnInit(): void {
+    try {
+      const auth = this.securityService.getUserDetail();
+      this.currentDepartmentId = auth?.user?.departmentId || null;
+    } catch { this.currentDepartmentId = null; }
     this.getUsers();
     this.getDepartments();
   }
@@ -71,18 +82,23 @@ export class UserListComponent extends BaseComponent implements OnInit {
 
   getUsers(): void {
     this.isLoadingResults = true;
-    this.sub$.sink = this.commonService.getUsers().subscribe(
-      (data: User[]) => {
+    const skip = this.pageIndex * this.pageSize;
+    this.sub$.sink = this.commonService.getUsersPaged({
+      skip,
+      pageSize: this.pageSize,
+      search: (this.searchName || '').trim() || undefined,
+      departmentId: (this.selectedDepartmentId || undefined) as any
+    }).subscribe(
+      (resp: any) => {
         this.isLoadingResults = false;
-        this.users = data;
-        this.filteredUsers = [...this.users];
-        this.applyFilters();
+        const items: User[] = resp?.items || [];
+        this.total = Number(resp?.total || items.length || 0);
+        this.users = items;
+        this.filteredUsers = items;
       },
       (err: CommonError) => {
-        err.messages.forEach((msg) => {
-          this.toastrService.error(msg);
-          this.isLoadingResults = false;
-        });
+        try { err.messages.forEach((m) => this.toastrService.error(m)); } catch {}
+        this.isLoadingResults = false;
       }
     );
   }
@@ -91,7 +107,14 @@ export class UserListComponent extends BaseComponent implements OnInit {
     this.sub$.sink = this.userService.getPublicDepartments().subscribe(
       (result: Department[] | CommonError) => {
         if (Array.isArray(result)) {
-          this.departments = result.filter(dept => dept.isActive);
+          const active = result.filter(dept => dept.isActive);
+          if (this.currentDepartmentId) {
+            this.departments = active.map(d => ({ ...d, disabled: d.id !== this.currentDepartmentId } as any));
+            // Default selection to current department
+            this.selectedDepartmentId = this.currentDepartmentId;
+          } else {
+            this.departments = active;
+          }
         } else {
           console.error('Error loading departments:', result);
         }
@@ -103,36 +126,21 @@ export class UserListComponent extends BaseComponent implements OnInit {
   }
 
   onSearchChange(): void {
-    this.applyFilters();
+    this.pageIndex = 0;
+    this.getUsers();
   }
 
   onDepartmentChange(departmentId: string): void {
     this.selectedDepartmentId = departmentId;
-    this.applyFilters();
+    this.pageIndex = 0;
+    this.getUsers();
   }
 
-  applyFilters(): void {
-    let filtered = [...this.users];
-
-    // Filter by name (first name or last name)
-    if (this.searchName && this.searchName.trim()) {
-      const searchTerm = this.searchName.toLowerCase().trim();
-      filtered = filtered.filter(user => 
-        (user.firstName && user.firstName.toLowerCase().includes(searchTerm)) ||
-        (user.lastName && user.lastName.toLowerCase().includes(searchTerm)) ||
-        (user.firstName && user.lastName && 
-         `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchTerm))
-      );
-    }
-
-    // Filter by department
-    if (this.selectedDepartmentId && this.selectedDepartmentId !== '') {
-      filtered = filtered.filter(user => 
-        user.departmentId === this.selectedDepartmentId
-      );
-    }
-
-    this.filteredUsers = filtered;
+  // Pagination event
+  onPage(event: any) {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+    this.getUsers();
   }
 
   resetPassword(user: User): void {

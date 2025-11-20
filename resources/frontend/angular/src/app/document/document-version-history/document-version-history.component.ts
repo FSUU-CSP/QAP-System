@@ -18,6 +18,8 @@ import { CategoryService } from '@core/services/category.service';
 import { SecurityService } from '@core/security/security.service';
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentCommentComponent } from '../document-comment/document-comment.component';
+import { DocumentVersionEditComponent } from '../document-version-edit/document-version-edit.component';
+import { PageEvent } from '@angular/material/paginator';
 
 @Component({
   selector: 'app-document-version-history',
@@ -27,6 +29,13 @@ import { DocumentCommentComponent } from '../document-comment/document-comment.c
 export class DocumentVersionHistoryComponent extends BaseComponent implements OnInit {
   documentVersions: DocumentVersion[] = [];
   currentUserId: string | null = null;
+  // Simple client-side pagination
+  pageSize = 10;
+  pageIndex = 0;
+  get pagedVersions(): DocumentVersion[] {
+    const start = this.pageIndex * this.pageSize;
+    return (this.documentVersions || []).slice(start, start + this.pageSize);
+  }
   // Cached document metatags (key -> value) for categories stored as metadata
   private metaMap: { [key: string]: string } = {};
   // Dynamic category fields
@@ -195,6 +204,8 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
         console.log('Received document versions:', versions);
         // Show only submissions (exclude the current/original version)
         this.documentVersions = (versions || []).filter(v => !v.isCurrentVersion);
+        // Reset pagination when data changes
+        this.pageIndex = 0;
       },
       (error) => {
         console.error('Error loading document versions:', error);
@@ -225,6 +236,12 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
           this.metaMap = next;
         }, () => {});
     } catch {}
+  }
+
+  // Pagination handler
+  onPage(e: PageEvent) {
+    this.pageIndex = e.pageIndex;
+    this.pageSize = e.pageSize;
   }
 
   getMeta(key: string): string {
@@ -404,6 +421,44 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
 
   hasUnreadForVersion(version: DocumentVersion): boolean {
     return ((version as any)?.unreadCount || 0) > 0;
+  }
+
+  canEditVersion(version: DocumentVersion): boolean {
+    try {
+      if (this.currentUserId && version?.createdBy && this.currentUserId === (version.createdBy as any)) {
+        return true;
+      }
+    } catch {}
+    try {
+      return this.securityService.hasClaim(['DOCUMENT_SUBMISSIONS_VIEW_ALL', 'ALL_DOCUMENTS_EDIT_DOCUMENT']);
+    } catch { return false; }
+  }
+
+  editVersion(version: DocumentVersion) {
+    if (!version?.id) { return; }
+    const dlg = this.dialog.open(DocumentVersionEditComponent, {
+      width: '640px',
+      maxHeight: '85vh',
+      data: {
+        version,
+        documentId: this.data.id,
+        dynamicLabels: this.dynamicLabels,
+        dynamicKeys: this.dynamicKeys
+      }
+    });
+    this.sub$.sink = dlg.afterClosed().subscribe((updated: any) => {
+      if (!updated) { return; }
+      if (updated.uploadedNew === true) {
+        this.loadDocumentVersions(true);
+        return;
+      }
+      if (updated.extraData) {
+        try { (version as any).extraData = updated.extraData; } catch {}
+      }
+      if (typeof updated.originalName === 'string') {
+        try { (version as any).originalName = updated.originalName; } catch {}
+      }
+    });
   }
 
   downloadDocument(version: DocumentVersion) {

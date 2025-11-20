@@ -44,9 +44,8 @@ class UserController extends Controller
         if ($currentUser) {
             $roles = UserRoles::where('userId', $currentUser->id)->with('role')->get();
             $isSuperAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Super Admin'; });
-            $isAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Admin'; });
-
-            if ($isAdmin && !$isSuperAdmin && $currentUser->departmentId) {
+            // Any non-superadmin with a department is restricted to their own department
+            if (!$isSuperAdmin && $currentUser->departmentId) {
                 $users = Users::with('department')
                     ->where('departmentId', $currentUser->departmentId)
                     ->where('emailConfirmed', 1)
@@ -62,6 +61,81 @@ class UserController extends Controller
             ->where('status', 'verified')
             ->get();
         return response()->json($users);
+    }
+
+    /**
+     * Paged users list with optional search and department filter.
+     * Response shape: { items: User[], total: number }
+     */
+    public function indexPaged(Request $request)
+    {
+        // Determine current user and role context
+        try {
+            $currentUser = Auth::user();
+        } catch (\Throwable $t) {
+            $currentUser = null;
+        }
+        if (!$currentUser) {
+            try {
+                $userId = \Illuminate\Support\Facades\Auth::parseToken()->getPayload()->get('userId');
+                $currentUser = Users::find($userId);
+            } catch (\Throwable $t) {
+                $currentUser = null;
+            }
+        }
+
+        $isSuperAdmin = false;
+        $isAdmin = false;
+        if ($currentUser) {
+            $roles = UserRoles::where('userId', $currentUser->id)->with('role')->get();
+            $isSuperAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Super Admin'; });
+            $isAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Admin'; });
+        }
+
+        // Read query params
+        $pageSize = max(1, (int) $request->query('pageSize', 10));
+        $skip = max(0, (int) $request->query('skip', 0));
+        $search = trim((string) $request->query('search', ''));
+        $departmentId = $request->query('departmentId');
+
+        // Base query: verified users only
+        $query = Users::with('department')
+            ->where('emailConfirmed', 1)
+            ->where('status', 'verified');
+
+        // Any non-superadmin with a department → scope to their department
+        if ($currentUser && !$isSuperAdmin && $currentUser->departmentId) {
+            $query = $query->where('departmentId', $currentUser->departmentId);
+        }
+
+        // Optional filter by department from UI
+        if (!empty($departmentId)) {
+            $query = $query->where('departmentId', $departmentId);
+        }
+
+        // Optional search by name or email
+        if (!empty($search)) {
+            $q = mb_strtolower($search);
+            $query = $query->where(function ($qq) use ($q) {
+                $qq->whereRaw('LOWER(email) LIKE ?', ['%' . $q . '%'])
+                   ->orWhereRaw('LOWER(firstName) LIKE ?', ['%' . $q . '%'])
+                   ->orWhereRaw('LOWER(lastName) LIKE ?', ['%' . $q . '%'])
+                   ->orWhereRaw("LOWER(CONCAT(firstName, ' ', lastName)) LIKE ?", ['%' . $q . '%']);
+            });
+        }
+
+        $total = (clone $query)->count();
+        $items = $query
+            ->orderBy('lastName')
+            ->orderBy('firstName')
+            ->skip($skip)
+            ->take($pageSize)
+            ->get();
+
+        return response()->json([
+            'items' => $items,
+            'total' => $total,
+        ]);
     }
 
     public function dropdown()
@@ -87,7 +161,8 @@ class UserController extends Controller
             $isSuperAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Super Admin'; });
             $isAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Admin'; });
 
-            if ($isAdmin && !$isSuperAdmin && $currentUser->departmentId) {
+            // Any non-superadmin user with a department sees only users from their department
+            if (!$isSuperAdmin && $currentUser->departmentId) {
                 $users = Users::select(['id', 'firstName', 'lastName', 'userName', 'email'])
                     ->where('departmentId', $currentUser->departmentId)
                     ->get();
@@ -143,13 +218,25 @@ class UserController extends Controller
         $validator = Validator::make($request->all(), [
             'email'       => ['required', 'email', 'unique:' . (new Users())->getTable()],
             'firstName' =>   ['required'],
+            // password is required when creating a new user from admin UI
+            'password'  =>   ['required', 'min:6'],
         ]);
 
         if ($validator->fails()) {
             return response()->json($validator->messages(), 409);
         }
 
+        // Normalize identity fields and auto-verify admin-created users
+        $email = $request->input('email');
+        $request['userName'] = $request->input('userName') ?: $email;
+        $request['normalizedUserName'] = strtoupper($request['userName']);
+        $request['normalizedEmail'] = strtoupper($email);
         $request['password'] = Hash::make($request->password);
+        // Mark as verified so admin-created accounts do not need email OTP
+        $request['emailConfirmed'] = true;
+        $request['status'] = 'verified';
+        $request['email_verified_at'] = now();
+
         return  response()->json($this->userRepository->createUser($request->all()), 201);
     }
 
@@ -300,9 +387,7 @@ class UserController extends Controller
         return response()->json([], 200);
     }
 
-    /**
-     * Get the current user's extended profile (userProfile data only)
-     */
+   
     public function getProfile(Request $request)
     {
         $user = Auth::user();
@@ -316,7 +401,7 @@ class UserController extends Controller
             'user_exists' => $user ? 'yes' : 'no'
         ]);
         
-        // Explicitly load the userProfile relationship
+       
         $user->load('userProfile');
         $profile = $user->userProfile;
         
@@ -328,7 +413,7 @@ class UserController extends Controller
             'profile_data' => $profile ? $profile->toArray() : null
         ]);
    
-        // Manually structure the response to ensure exact format
+        
         if ($profile) {
             $responseData = [
                 'id' => $profile->id,
@@ -336,7 +421,6 @@ class UserController extends Controller
                 'name' => $profile->name,
                 'email' => $profile->email,
                 'phone_number' => $profile->phone_number,
-                // Backward compatibility: expose both rank and position; keep rank_position for old clients
                 'rank' => $profile->rank,
                 'position' => $profile->position,
                 'rank_position' => $profile->rank ?? $profile->position,
@@ -387,7 +471,6 @@ class UserController extends Controller
                 'undergraduate_degree_hyperlink' => $profile->undergraduate_degree_hyperlink,
                 'graduate_degree_hyperlink' => $profile->graduate_degree_hyperlink,
                 'post_graduate_degree_hyperlink' => $profile->post_graduate_degree_hyperlink,
-                // Linked version IDs for document preview
                 'undergraduate_linked_version_id' => $profile->undergraduate_linked_version_id,
                 'graduate_linked_version_id' => $profile->graduate_linked_version_id,
                 'post_graduate_linked_version_id' => $profile->post_graduate_linked_version_id,
@@ -411,9 +494,7 @@ class UserController extends Controller
         return response()->json($finalResponse);
     }
 
-    /**
-     * Get a specific user's extended profile (userProfile data only) - for admin viewing
-     */
+    
     public function getUserProfile($id)
     {
         try {
@@ -422,8 +503,7 @@ class UserController extends Controller
                 return response()->json(['message' => 'User not found'], 404);
             }
 
-            // Department-level access control: allow Super Admins to view all,
-            // otherwise require same department (or same user)
+            
             $viewer = \Illuminate\Support\Facades\Auth::user();
             if (!$viewer) {
                 try {
@@ -456,9 +536,7 @@ class UserController extends Controller
         }
     }
 
-    /**
-     * Get user permissions for permission management interface
-     */
+    
     public function getUserPermissions($id)
     {
         try {
@@ -467,8 +545,7 @@ class UserController extends Controller
                 return response()->json(['message' => 'User not found'], 404);
             }
        
-            // Return the user object directly (not wrapped in another object)
-            // The userClaims relationship will be included automatically
+           
             return response()->json($user);
         } catch (\Exception $e) {
             \Log::error('Error in getUserPermissions: ' . $e->getMessage());
@@ -476,13 +553,11 @@ class UserController extends Controller
         }
     }
 
-    /**
-     * Update the current user's extended profile (userProfile fields only)
-     */
+    
     public function updateProfile(Request $request)
     {
         try {
-            // Debug: Log the incoming request data
+          
             \Log::info('Profile update request received', [
                 'user_id' => Auth::id(),
                 'request_data' => $request->all(),
@@ -501,7 +576,7 @@ class UserController extends Controller
             
             $profile = $user->userProfile ?: new UserProfile(['user_id' => $user->id]);
             
-            // Basic fields
+         
             if ($request->has('name')) {
                 $profile->name = $request->input('name');
             }
@@ -511,7 +586,7 @@ class UserController extends Controller
             if ($request->has('phone_number')) {
                 $profile->phone_number = $request->input('phone_number');
             }
-            // Accept new fields and maintain backward compatibility with rank_position
+            
             if ($request->has('rank')) {
                 $profile->rank = $request->input('rank');
             }
@@ -519,7 +594,7 @@ class UserController extends Controller
                 $profile->position = $request->input('position');
             }
             if ($request->has('rank_position')) {
-                // If client still sends combined, put it into position by default
+               
                 $profile->position = $request->input('rank_position');
             }
             if ($request->has('program_office')) {
@@ -541,7 +616,7 @@ class UserController extends Controller
                 $profile->civil_status = $request->input('civil_status');
             }
             
-            // Undergraduate fields
+         
             if ($request->has('undergraduate_degree')) {
                 $profile->undergraduate_degree = $request->input('undergraduate_degree');
             }
@@ -561,7 +636,7 @@ class UserController extends Controller
                 $profile->undergraduate_special_order = $request->input('undergraduate_special_order');
             }
             
-            // Linked version ids for preview (allow either camelCase or snake_case)
+           
             if ($request->has('undergraduate_linkedVersionId') || $request->has('undergraduate_linked_version_id')) {
                 $profile->undergraduate_linked_version_id = $request->input('undergraduate_linkedVersionId', $request->input('undergraduate_linked_version_id'));
             }
@@ -572,7 +647,7 @@ class UserController extends Controller
                 $profile->post_graduate_linked_version_id = $request->input('post_graduate_linkedVersionId', $request->input('post_graduate_linked_version_id'));
             }
 
-            // Graduate fields
+          
             if ($request->has('graduate_degree')) {
                 $profile->graduate_degree = $request->input('graduate_degree');
             }
@@ -592,7 +667,7 @@ class UserController extends Controller
                 $profile->graduate_special_order = $request->input('graduate_special_order');
             }
             
-            // Post Graduate fields
+          
             if ($request->has('post_graduate_degree')) {
                 $profile->post_graduate_degree = $request->input('post_graduate_degree');
             }
@@ -612,12 +687,12 @@ class UserController extends Controller
                 $profile->post_graduate_special_order = $request->input('post_graduate_special_order');
             }
             
-            // Additional fields
+           
             if ($request->has('additional_notes')) {
                 $profile->additional_notes = $request->input('additional_notes');
             }
 
-            // Hyperlink settings
+          
             if ($request->has('undergraduate_degree_hyperlink')) {
                 $profile->undergraduate_degree_hyperlink = $request->input('undergraduate_degree_hyperlink');
             }
@@ -628,7 +703,7 @@ class UserController extends Controller
                 $profile->post_graduate_degree_hyperlink = $request->input('post_graduate_degree_hyperlink');
             }
             
-            // Handle JSON fields
+          
             if ($request->has('qualifications')) {
                 try {
                     $qualifications = $request->input('qualifications');
@@ -671,7 +746,7 @@ class UserController extends Controller
                 }
             }
 
-            // New JSON fields
+            
             if ($request->has('professional_experience')) {
                 try {
                     $professionalExperience = $request->input('professional_experience');
@@ -854,7 +929,7 @@ class UserController extends Controller
                 }
             }
 
-            // Semester and School Year
+            
             if ($request->has('semester')) {
                 $profile->semester = $request->input('semester');
             }

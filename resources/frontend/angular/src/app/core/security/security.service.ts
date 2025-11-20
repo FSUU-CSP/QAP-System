@@ -6,6 +6,7 @@ import { UserAuth } from '../domain-classes/user-auth';
 import { CommonHttpErrorService } from '../error-handler/common-http-error.service';
 import { CommonError } from '../error-handler/common-error';
 import { Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { ClonerService } from '@core/services/clone.service';
 
 @Injectable({ providedIn: 'root' })
@@ -28,7 +29,8 @@ export class SecurityService {
     private http: HttpClient,
     private clonerService: ClonerService,
     private commonHttpErrorService: CommonHttpErrorService,
-    private router: Router
+    private router: Router,
+    private dialog: MatDialog
   ) {}
 
   isUserAuthenticate(): boolean {
@@ -230,6 +232,8 @@ export class SecurityService {
 
     localStorage.removeItem('authObj');
     localStorage.removeItem('bearerToken');
+    // Close any open dialogs to avoid orphaned modals after logout/timeouts
+    try { this.dialog.closeAll(); } catch {}
     this.securityObject$.next(null);
     this.router.navigate(['/login']);
   }

@@ -21,6 +21,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule } from '@angular/material/paginator';
 import { FeatherIconsModule } from '@shared/components/feather-icons/feather-icons.module';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AccountProfileComponent } from './account-profile/account-profile.component';
@@ -48,6 +49,7 @@ import { VersionPickerComponent } from './version-picker/version-picker.componen
     FormsModule,
     ReactiveFormsModule,
     MatTableModule,
+    MatPaginatorModule,
     MatProgressSpinnerModule,
     MatDialogModule,
     MatSlideToggleModule,

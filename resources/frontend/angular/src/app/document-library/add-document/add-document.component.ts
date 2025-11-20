@@ -100,7 +100,15 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
   getUsers() {
     this.sub$.sink = this.commonService
       .getUsersForDropdown()
-      .subscribe((users: User[]) => (this.users = users));
+      .subscribe((users: User[]) => {
+        try {
+          const auth = this.securityService.getUserDetail();
+          const deptId = auth?.user?.departmentId || null;
+          this.users = deptId ? (users || []).filter(u => (u as any)?.departmentId === deptId) : users;
+        } catch {
+          this.users = users;
+        }
+      });
   }
 
   getRoles() {
@@ -114,7 +122,14 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
       .getDepartments()
       .subscribe((deps: Department[] | any) => {
         if (Array.isArray(deps)) {
-          this.departments = deps.filter((d) => d.isActive !== false);
+          const active = deps.filter((d: Department) => d.isActive !== false);
+          try {
+            const auth = this.securityService.getUserDetail();
+            const deptId = auth?.user?.departmentId || null;
+            this.departments = deptId ? active.filter(d => d.id === deptId) : active;
+          } catch {
+            this.departments = active;
+          }
         }
       });
   }

@@ -8,6 +8,7 @@ import { TranslationService } from '@core/services/translation.service';
 import { ToastrService } from 'ngx-toastr';
 import { BaseComponent } from 'src/app/base.component';
 import { UserService } from '../../user/user.service';
+import { SecurityService } from '@core/security/security.service';
 
 @Component({
   selector: 'app-department-list',
@@ -31,7 +32,8 @@ export class DepartmentListComponent extends BaseComponent implements OnInit {
     private commonDialogService: CommonDialogService,
     private dialog: MatDialog,
     private router: Router,
-    private translationService: TranslationService
+    private translationService: TranslationService,
+    private securityService: SecurityService
   ) {
     super();
   }
@@ -45,7 +47,18 @@ export class DepartmentListComponent extends BaseComponent implements OnInit {
     this.sub$.sink = this.userService.getDepartments().subscribe(
       (data: Department[]) => {
         this.isLoadingResults = false;
-        this.departments = data;
+        // If user has a department, show only their department
+        try {
+          const auth = this.securityService.getUserDetail();
+          const deptId = auth?.user?.departmentId || null;
+          if (deptId) {
+            this.departments = (data || []).filter(d => d.id === deptId);
+          } else {
+            this.departments = data;
+          }
+        } catch {
+          this.departments = data;
+        }
       },
       (err: CommonError) => {
         err.messages.forEach((msg) => {

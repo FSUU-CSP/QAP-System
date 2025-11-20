@@ -53,6 +53,7 @@ import { CommonError } from '@core/error-handler/common-error';
 import { UserService } from 'src/app/user/user.service';
 import { Department } from '@core/domain-classes/user';
 
+
 @Component({
   selector: 'app-document-list',
   templateUrl: './document-list.component.html',
@@ -80,6 +81,8 @@ export class DocumentListComponent
   categories: Category[] = [];
   allCategories: Category[] = [];
   departments: Department[] = [];
+  currentDepartmentId: string | null = null;
+  canViewAllDocuments = false;
   loading$: Observable<boolean>;
   currentMetaTagValue = '';
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -119,7 +122,8 @@ export class DocumentListComponent
     private toastrService: ToastrService,
     private injector: Injector,
     private router: Router,
-    private userService: UserService  ) {
+    private userService: UserService,
+    private securityService: SecurityService  ) {
     super();
     this.documentResource = new DocumentResource();
     this.documentResource.pageSize = 10;
@@ -132,6 +136,14 @@ export class DocumentListComponent
     this.documentResource = new DocumentResource();
     this.documentResource.pageSize = 10;
     this.documentResource.orderBy = 'createdDate desc';
+    // Identify current user's department and view-all capability
+    try {
+      const auth = this.securityService.getUserDetail();
+      this.currentDepartmentId = auth?.user?.departmentId || null;
+      try {
+        this.canViewAllDocuments = this.securityService.hasClaim(['ALL_DOCUMENTS_VIEW_DOCUMENTS', 'DOCUMENT_SUBMISSIONS_VIEW_ALL']);
+      } catch { this.canViewAllDocuments = false; }
+    } catch { this.currentDepartmentId = null; this.canViewAllDocuments = false; }
     
     // Initialize dataSource first
     this.dataSource = new DocumentDataSource(this.documentService);
@@ -427,7 +439,16 @@ export class DocumentListComponent
     this.sub$.sink = this.userService.getPublicDepartments().subscribe(
       (result: Department[] | any) => {
         if (Array.isArray(result)) {
-          this.departments = result.filter(dept => dept.isActive);
+          const active = result.filter((dept: Department) => dept.isActive);
+          // If user has their own department, disable other departments in the filter
+          if (this.currentDepartmentId) {
+            this.departments = active.map((d: Department) => ({
+              ...d,
+              disabled: d.id !== this.currentDepartmentId
+            }));
+          } else {
+            this.departments = active;
+          }
         }
       },
       (error) => {

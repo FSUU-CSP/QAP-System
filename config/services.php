@@ -31,4 +31,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Gmail API (used when mail.default = gmail-api)
+    'gmail' => [
+        'client_id' => env('GMAIL_CLIENT_ID'),
+        'client_secret' => env('GMAIL_CLIENT_SECRET'),
+        'access_token' => env('GMAIL_ACCESS_TOKEN'),
+        'refresh_token' => env('GMAIL_REFRESH_TOKEN'),
+        'redirect_uri' => env('GMAIL_REDIRECT_URI', 'urn:ietf:wg:oauth:2.0:oob'),
+    ],
+
 ];

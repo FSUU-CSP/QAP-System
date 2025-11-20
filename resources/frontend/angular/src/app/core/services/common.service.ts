@@ -49,6 +49,24 @@ export class CommonService {
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
 
+  getUsersPaged(params: {
+    skip: number;
+    pageSize: number;
+    search?: string;
+    departmentId?: string | null;
+  }): Observable<{ items: User[]; total: number } | CommonError> {
+    const url = `user-paged`;
+    let httpParams = new HttpParams()
+      .set('skip', String(params.skip ?? 0))
+      .set('pageSize', String(params.pageSize ?? 10));
+    if (params.search) httpParams = httpParams.set('search', params.search);
+    if (params.departmentId) httpParams = httpParams.set('departmentId', params.departmentId);
+
+    return this.httpClient
+      .get<{ items: User[]; total: number }>(url, { params: httpParams })
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
+
   getUsersForDropdown(): Observable<User[] | CommonError> {
     const url = `user-dropdown`;
     return this.httpClient

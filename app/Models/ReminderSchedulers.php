@@ -20,7 +20,7 @@ class ReminderSchedulers extends Model
 
     protected $casts = [
         'isRead' => 'boolean',
-        'duration' => 'date'
+        'duration' => 'datetime'
     ];
 
     public function documents()

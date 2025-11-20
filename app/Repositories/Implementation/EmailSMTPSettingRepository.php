@@ -7,6 +7,11 @@ use App\Models\EmailSMTPSettings;
 use App\Repositories\Implementation\BaseRepository;
 use App\Repositories\Contracts\EmailSMTPSettingRepositoryInterface;
 use PHPMailer\PHPMailer\PHPMailer;
+use Illuminate\Support\Facades\Log;
+// Optional Gmail API for HTTPS-based sending (avoids blocked SMTP)
+use Google\Client as GoogleClient;
+use Google\Service\Gmail as GoogleGmail;
+use Google\Service\Gmail\Message as GmailMessage;
 
 
 
@@ -94,8 +99,70 @@ class EmailSMTPSettingRepository extends BaseRepository implements EmailSMTPSett
     private function testEmail($attribute)
     {
         try {
+            // If configured to use Gmail API, test by sending via Gmail API (no SMTP port required)
+            $defaultMailer = config('mail.default', 'smtp');
+            if ($defaultMailer === 'gmail-api') {
+                try {
+                    Log::info('EmailSMTPSettingRepository: Testing email via Gmail API', [
+                        'to' => $attribute['userName']
+                    ]);
+                    $fromEmail = $attribute['userName'] ?? config('mail.from.address');
+                    $fromName = $attribute['fromName'] ?? config('mail.from.name', 'URIOS DMS');
+
+                    $client = new GoogleClient();
+                    $client->setClientId(config('services.gmail.client_id'));
+                    $client->setClientSecret(config('services.gmail.client_secret'));
+                    $client->setAccessType('offline');
+                    $client->setScopes(['https://www.googleapis.com/auth/gmail.send']);
+                    $client->setRedirectUri(config('services.gmail.redirect_uri', 'urn:ietf:wg:oauth:2.0:oob'));
+
+                    $accessToken = [];
+                    if (config('services.gmail.access_token')) {
+                        $accessToken['access_token'] = config('services.gmail.access_token');
+                    }
+                    if (config('services.gmail.refresh_token')) {
+                        $accessToken['refresh_token'] = config('services.gmail.refresh_token');
+                    }
+                    if (!empty($accessToken)) {
+                        $client->setAccessToken($accessToken);
+                    }
+                    if ($client->isAccessTokenExpired() && $client->getRefreshToken()) {
+                        $client->fetchAccessTokenWithRefreshToken($client->getRefreshToken());
+                    }
+                    Log::info('Gmail API test token presence', [
+                        'has_access_token' => (bool) ($accessToken['access_token'] ?? null),
+                        'has_refresh_token' => (bool) ($accessToken['refresh_token'] ?? null),
+                    ]);
+                    $gmail = new GoogleGmail($client);
+                    $rawMessageString =
+                        "From: {$fromName} <{$fromEmail}>\r\n" .
+                        "To: <{$attribute['userName']}>\r\n" .
+                        "Subject: Account Configuration Test\r\n" .
+                        "MIME-Version: 1.0\r\n" .
+                        "Content-Type: text/html; charset=utf-8\r\n\r\n" .
+                        'Account Configuration Test';
+                    $raw = rtrim(strtr(base64_encode($rawMessageString), '+/', '-_'), '=');
+                    $message = new GmailMessage();
+                    $message->setRaw($raw);
+                    $resp = $gmail->users_messages->send('me', $message);
+                    $msgId = method_exists($resp, 'getId') ? $resp->getId() : null;
+                    Log::info('EmailSMTPSettingRepository: Gmail API test email sent successfully', ['message_id' => $msgId]);
+                    return true;
+                } catch (\Throwable $t) {
+                    Log::error('Gmail API test email failed: ' . $t->getMessage());
+                    // fall through to SMTP test below
+                }
+            }
+
+            Log::info('EmailSMTPSettingRepository: Testing email via SMTP', [
+                'to' => $attribute['userName'],
+                'host' => $attribute['host'],
+                'port' => $attribute['port'],
+                'encryption' => $attribute['encryption']
+            ]);
             $mail = new  PHPMailer();
             $mail->isSMTP();
+            $mail->Timeout = 20; // prevent long Cloudflare 524 timeouts on blocked SMTP
             $mail->Host       = $attribute['host'];
             $mail->SMTPAuth   = true;
             $mail->Username   = $attribute['userName'];

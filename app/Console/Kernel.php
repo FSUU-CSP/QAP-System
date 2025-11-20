@@ -21,7 +21,7 @@ class Kernel extends ConsoleKernel
 
     protected function schedule(Schedule $schedule)
     {
-        // Generate schedules frequently so new reminders start immediately
+      
         $schedule->command('notification:daily')->everyMinute();
         $schedule->command('notification:weekly')->everyMinute();
         $schedule->command('notification:monthy')->everyMinute();
@@ -30,7 +30,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('notification:yearly')->everyMinute();
         $schedule->command('notification:customDateReminderSchedule')->everyMinute();
 
-        // Dispatcher that turns due schedules into notifications/emails
+        
         $schedule->command('notification:reminderSchedule')->everyMinute();
         $schedule->command('notification:sendEmailSuppliers')->everyTenMinutes();
     }

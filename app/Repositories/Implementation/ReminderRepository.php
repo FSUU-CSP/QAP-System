@@ -8,6 +8,11 @@ use App\Models\HalfYearlyReminders;
 use App\Models\QuarterlyReminders;
 use App\Models\Reminders;
 use App\Models\ReminderUsers;
+use App\Models\Users;
+use App\Models\DocumentUserPermissions;
+use App\Models\DocumentRolePermissions;
+use App\Models\DocumentDepartmentPermissions;
+use App\Models\UserRoles;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Implementation\BaseRepository;
 use App\Repositories\Contracts\ReminderRepositoryInterface;
@@ -106,12 +111,65 @@ class ReminderRepository extends BaseRepository implements ReminderRepositoryInt
             $model = $this->model->newInstance($request);
             $saved = $model->save();
 
-            if ($request['reminderUsers']) {
-                $model->reminderUsers()->createMany($request['reminderUsers']);
-            } else {
-                $userId = Auth::parseToken()->getPayload()->get('userId');
-                $model->reminderUsers()->createMany(array(['userId' => $userId, 'reminderId' => $model->id]));
+            // Build recipient list from explicit users and selected departments (server-side safeguard)
+            $explicitUsers = array_map(function ($u) {
+                // support either { userId } or raw id strings
+                return is_array($u) ? ($u['userId'] ?? $u['id'] ?? null) : $u;
+            }, (array)($request['reminderUsers'] ?? []));
+            $explicitUsers = array_filter($explicitUsers);
+
+            $selectedDepartments = (array)($request['selectedDepartments'] ?? $request['departmentIds'] ?? []);
+            $departmentIds = array_map(function ($d) {
+                return is_array($d) ? ($d['id'] ?? null) : $d;
+            }, $selectedDepartments);
+            $departmentIds = array_filter($departmentIds);
+
+            $deptUserIds = [];
+            if (!empty($departmentIds)) {
+                $deptUserIds = Users::whereIn('departmentId', $departmentIds)
+                    ->where('isDeleted', 0)
+                    ->where('emailConfirmed', 1)
+                    ->where('status', 'verified')
+                    ->pluck('id')
+                    ->toArray();
             }
+
+            // If a document is specified, automatically include all users who have access via
+            // explicit user share, role share, or department share
+            $docUserIds = [];
+            if (!empty($request['documentId'])) {
+                $documentId = $request['documentId'];
+                // Explicit user shares
+                $docUserIds = DocumentUserPermissions::where('documentId', $documentId)
+                    ->pluck('userId')->toArray();
+                // Role-based shares -> users with those roles
+                $roleIds = DocumentRolePermissions::where('documentId', $documentId)
+                    ->pluck('roleId')->toArray();
+                if (!empty($roleIds)) {
+                    $roleUserIds = UserRoles::whereIn('roleId', $roleIds)->pluck('userId')->toArray();
+                    $docUserIds = array_merge($docUserIds, $roleUserIds);
+                }
+                // Department shares -> users in those departments
+                $docDeptIds = DocumentDepartmentPermissions::where('documentId', $documentId)
+                    ->pluck('departmentId')->toArray();
+                if (!empty($docDeptIds)) {
+                    $docDeptUserIds = Users::whereIn('departmentId', $docDeptIds)
+                        ->where('isDeleted', 0)
+                        ->where('emailConfirmed', 1)
+                        ->where('status', 'verified')
+                        ->pluck('id')->toArray();
+                    $docUserIds = array_merge($docUserIds, $docDeptUserIds);
+                }
+            }
+
+            $recipientUserIds = array_values(array_unique(array_merge($explicitUsers, $deptUserIds, $docUserIds)));
+            if (empty($recipientUserIds)) {
+                $currentUserId = Auth::parseToken()->getPayload()->get('userId');
+                $recipientUserIds = [$currentUserId];
+            }
+            $model->reminderUsers()->createMany(array_map(function ($uid) use ($model) {
+                return ['userId' => $uid, 'reminderId' => $model->id];
+            }, $recipientUserIds));
 
             if (isset($request['dailyReminders'])) {
                 $model->dailyReminders()->createMany($request['dailyReminders']);
@@ -170,12 +228,57 @@ class ReminderRepository extends BaseRepository implements ReminderRepositoryInt
             $quarterlyReminder = QuarterlyReminders::where('reminderId', '=', $id)->get('id');
             QuarterlyReminders::destroy($quarterlyReminder);
 
-            if ($reminderUsers) {
-                $model->reminderUsers()->createMany($reminderUsers);
-            } else {
-                $userId = Auth::parseToken()->getPayload()->get('userId');
-                $model->reminderUsers()->createMany(array(['userId' => $userId, 'reminderId' => $model->id]));
+            // Recompute recipients on update as well (explicit users + selected departments + document shares)
+            $explicitUsers = array_map(function ($u) {
+                return is_array($u) ? ($u['userId'] ?? $u['id'] ?? null) : $u;
+            }, (array)($reminderUsers ?? []));
+            $explicitUsers = array_filter($explicitUsers);
+
+            $selectedDepartments = (array)($request['selectedDepartments'] ?? $request['departmentIds'] ?? []);
+            $departmentIds = array_map(function ($d) {
+                return is_array($d) ? ($d['id'] ?? null) : $d;
+            }, $selectedDepartments);
+            $departmentIds = array_filter($departmentIds);
+
+            $deptUserIds = [];
+            if (!empty($departmentIds)) {
+                $deptUserIds = Users::whereIn('departmentId', $departmentIds)
+                    ->where('isDeleted', 0)
+                    ->where('emailConfirmed', 1)
+                    ->where('status', 'verified')
+                    ->pluck('id')
+                    ->toArray();
             }
+            $docUserIds = [];
+            if (!empty($request['documentId'])) {
+                $documentId = $request['documentId'];
+                $docUserIds = DocumentUserPermissions::where('documentId', $documentId)
+                    ->pluck('userId')->toArray();
+                $roleIds = DocumentRolePermissions::where('documentId', $documentId)
+                    ->pluck('roleId')->toArray();
+                if (!empty($roleIds)) {
+                    $roleUserIds = UserRoles::whereIn('roleId', $roleIds)->pluck('userId')->toArray();
+                    $docUserIds = array_merge($docUserIds, $roleUserIds);
+                }
+                $docDeptIds = DocumentDepartmentPermissions::where('documentId', $documentId)
+                    ->pluck('departmentId')->toArray();
+                if (!empty($docDeptIds)) {
+                    $docDeptUserIds = Users::whereIn('departmentId', $docDeptIds)
+                        ->where('isDeleted', 0)
+                        ->where('emailConfirmed', 1)
+                        ->where('status', 'verified')
+                        ->pluck('id')->toArray();
+                    $docUserIds = array_merge($docUserIds, $docDeptUserIds);
+                }
+            }
+            $recipientUserIds = array_values(array_unique(array_merge($explicitUsers, $deptUserIds, $docUserIds)));
+            if (empty($recipientUserIds)) {
+                $currentUserId = Auth::parseToken()->getPayload()->get('userId');
+                $recipientUserIds = [$currentUserId];
+            }
+            $model->reminderUsers()->createMany(array_map(function ($uid) use ($model) {
+                return ['userId' => $uid, 'reminderId' => $model->id];
+            }, $recipientUserIds));
 
             if (isset($dailyReminders)) {
                 $model->dailyReminders()->createMany($dailyReminders);

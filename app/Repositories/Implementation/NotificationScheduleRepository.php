@@ -70,7 +70,14 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
         $reminders = $reminderQuery->get();
         foreach ($reminders as $r) {
             foreach ($r['reminderUsers'] as $users) {
-                $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("h"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("H"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                // Skip past times (prevents re-queuing after send)
+                if ($duration->lessThanOrEqualTo($currentDate)) { continue; }
+                $exists = ReminderSchedulers::where('userId', $users['userId'])
+                    ->where('subject', $r['subject'])
+                    ->where('duration', $duration)
+                    ->exists();
+                if ($exists) { continue; }
                 $model = ReminderSchedulers::create([
                     'duration' => $duration,
                     'isActive' => 1,
@@ -84,7 +91,6 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
                     'documentId' => $r['documentId'],
                 ]);
             }
-            $model->save();
         }
     }
 
@@ -108,7 +114,13 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
         $reminders = $reminderQuery->get();
         foreach ($reminders as $r) {
             foreach ($r['reminderUsers'] as $users) {
-                $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("h"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("H"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                if ($duration->lessThanOrEqualTo($currentDate)) { continue; }
+                $exists = ReminderSchedulers::where('userId', $users['userId'])
+                    ->where('subject', $r['subject'])
+                    ->where('duration', $duration)
+                    ->exists();
+                if ($exists) { continue; }
                 $model = ReminderSchedulers::create([
                     'duration' => $duration,
                     'isActive' => 1,
@@ -122,13 +134,12 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
                     'documentId' => $r['documentId'],
                 ]);
             }
-            $model->save();
         }
     }
 
     public function monthyReminder()
     {
-        $currentDate = Carbon::now();  //Carbon::create(2023, 02, 27);
+        $currentDate = Carbon::now(); 
 
         $lastDayOfMonth = Carbon::now()->endOfMonth()->format("d");
 
@@ -162,7 +173,13 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
         if ($reminders != null && $reminders->count() > 0) {
             foreach ($reminders as $r) {
                 foreach ($r['reminderUsers'] as $users) {
-                    $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("h"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                    $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("H"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                    if ($duration->lessThanOrEqualTo($currentDate)) { continue; }
+                    $exists = ReminderSchedulers::where('userId', $users['userId'])
+                        ->where('subject', $r['subject'])
+                        ->where('duration', $duration)
+                        ->exists();
+                    if ($exists) { continue; }
                     $model = ReminderSchedulers::create([
                         'duration' => $duration,
                         'isActive' => 1,
@@ -176,7 +193,6 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
                         'documentId' => $r['documentId'],
                     ]);
                 }
-                $model->save();
             }
         }
     }
@@ -201,7 +217,13 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
         $reminders = $reminderQuery->get();
         foreach ($reminders as $r) {
             foreach ($r['reminderUsers'] as $users) {
-                $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("h"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("H"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                if ($duration->lessThanOrEqualTo($currentDate)) { continue; }
+                $exists = ReminderSchedulers::where('userId', $users['userId'])
+                    ->where('subject', $r['subject'])
+                    ->where('duration', $duration)
+                    ->exists();
+                if ($exists) { continue; }
                 $model = ReminderSchedulers::create([
                     'duration' => $duration,
                     'isActive' => 1,
@@ -215,7 +237,6 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
                     'documentId' => $r['documentId'],
                 ]);
             }
-            $model->save();
         }
     }
 
@@ -239,7 +260,13 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
         $reminders = $reminderQuery->get();
         foreach ($reminders as $r) {
             foreach ($r['reminderUsers'] as $users) {
-                $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("h"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("H"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                $exists = ReminderSchedulers::where('userId', $users['userId'])
+                    ->where('isActive', 1)
+                    ->where('subject', $r['subject'])
+                    ->where('duration', $duration)
+                    ->exists();
+                if ($exists) { continue; }
                 $model = ReminderSchedulers::create([
                     'duration' => $duration,
                     'isActive' => 1,
@@ -275,9 +302,15 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
 
         $reminders = $reminderQuery->get();
         if ($reminders != null && $reminders->count() > 0) {
-            foreach ($reminders as $r) {
+        foreach ($reminders as $r) {
                 foreach ($r['reminderUsers'] as $users) {
-                    $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("h"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                    $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("H"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                    if ($duration->lessThanOrEqualTo($currentDate)) { continue; }
+                    $exists = ReminderSchedulers::where('userId', $users['userId'])
+                        ->where('subject', $r['subject'])
+                        ->where('duration', $duration)
+                        ->exists();
+                    if ($exists) { continue; }
                     $model = ReminderSchedulers::create([
                         'duration' => $duration,
                         'isActive' => 1,
@@ -291,7 +324,6 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
                         'documentId' => $r['documentId'],
                     ]);
                 }
-                $model->save();
             }
         }
     }
@@ -314,7 +346,13 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
         if ($reminders != null && $reminders->count() > 0) {
             foreach ($reminders as $r) {
                 foreach ($r['reminderUsers'] as $users) {
-                    $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("h"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                    $duration = Carbon::create($currentDate->format("Y"), $currentDate->format("m"), $currentDate->format("d"),  $r['startDate']->format("H"), $r['startDate']->format("i"), $r['startDate']->format("s"));
+                    if ($duration->lessThanOrEqualTo($currentDate)) { continue; }
+                    $exists = ReminderSchedulers::where('userId', $users['userId'])
+                        ->where('subject', $r['subject'])
+                        ->where('duration', $duration)
+                        ->exists();
+                    if ($exists) { continue; }
                     $model = ReminderSchedulers::create([
                         'duration' => $duration,
                         'isActive' => 1,
@@ -328,7 +366,6 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
                         'documentId' => $r['documentId'],
                     ]);
                 }
-                $model->save();
             }
         }
     }
@@ -375,8 +412,6 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
                     'documentId' => $reminderScheduler['documentId']
                 ]);
 
-                // $model->createdDate = Carbon::now();
-                // $model->modifiedDate = Carbon::now();
 
                 $model->save();
 
@@ -385,22 +420,45 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
                 if ($reminderScheduler->isEmailNotification) {
 
                     $sendEmailObject = clone  $reminderScheduler;
+                    $documentName = null;
 
                     if ($reminderScheduler['documentId'] != null) {
                         $document =  $this->getDocument($reminderScheduler['documentId']);
-                        $fileupload = $document->url;
-                        $location = $document->location ?? 'local';
-                        if (Storage::disk($location)->exists($fileupload)) {
-                            $filename = pathinfo($document->name, PATHINFO_FILENAME); 
-                            $ext = pathinfo($document->url, PATHINFO_EXTENSION);
-                            $sendEmailObject['path'] = Storage::path($fileupload);
-                            $sendEmailObject['mime_type'] = Storage::mimeType($fileupload);
-                            $sendEmailObject['file_name'] = $filename . '.' . $ext;
-                            $sendEmailObject['location'] = $location;
-                            $sendEmailObject['doc_url'] = $document->url;
+                        if ($document) {
+                            $fileupload = $document->url;
+                            $location = $document->location ?? 'local';
+                            if ($fileupload && Storage::disk($location)->exists($fileupload)) {
+                                $filename = pathinfo($document->name, PATHINFO_FILENAME); 
+                                $ext = pathinfo($document->url, PATHINFO_EXTENSION);
+                                $sendEmailObject['path'] = Storage::path($fileupload);
+                                $sendEmailObject['mime_type'] = Storage::mimeType($fileupload);
+                                $sendEmailObject['file_name'] = $filename . '.' . $ext;
+                                $sendEmailObject['location'] = $location;
+                                $sendEmailObject['doc_url'] = $document->url;
+                            }
+                            $documentName = $document->name ?? null;
                         }
                     }
+                    
+                    if (!$user || empty($user->email)) {
+                        
+                        $reminderScheduler->isActive = false;
+                        $reminderScheduler->save();
+                        continue;
+                    }
                     $sendEmailObject['to_address'] = $user->email;
+
+                    $viewData = [
+                        'subject' => $reminderScheduler['subject'] ?? 'Reminder',
+                        'message' => $reminderScheduler['message'] ?? '',
+                        'user' => $user,
+                        'documentName' => $documentName,
+                        'scheduledAt' => !empty($reminderScheduler['duration'])
+                            ? Carbon::parse($reminderScheduler['duration'])->format('M d, Y h:i A')
+                            : null,
+                    ];
+                    $sendEmailObject['subject'] = 'Reminder: ' . ($viewData['subject'] ?: 'Notification');
+                    $sendEmailObject['message'] = view('emails.reminder', $viewData)->render();
 
                     try {
                         $this->emailRepository->sendEmail($sendEmailObject);
@@ -451,7 +509,7 @@ class NotificationScheduleRepository extends BaseRepository implements Notificat
                         echo 'exception: ' . $e->getMessage();
                     }
                 }
-                // }
+                
                 $sendEmail->isSend = true;
                 $sendEmail->save();
             }

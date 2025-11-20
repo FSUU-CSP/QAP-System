@@ -55,7 +55,7 @@ class DocumentController extends Controller
 
     public function officeviewer(Request $request, $id)
     {
-        // Public endpoint: validate token against parent document id even when a version id is provided
+       
         $isTokenAvailable = $this->documenTokenRepository->getDocumentPathByToken($id, $request);
 
         if ($isTokenAvailable == false) {
@@ -64,10 +64,10 @@ class DocumentController extends Controller
             ], 404);
         }
 
-        // Log public view
+    
         try {
             $docIdForAudit = $id;
-            // For version ids, we still store the id provided; repository already resolves
+           
             $log = new DocumentPublicAuditLogs();
             $log->documentId = $docIdForAudit;
             $log->operationName = 'PublicRead';
@@ -77,7 +77,7 @@ class DocumentController extends Controller
             $log->createdDate = Carbon::now();
             $log->save();
         } catch (\Throwable $e) {
-            // ignore logging errors
+        
         }
 
         return $this->downloadDocument($id, $request->input('isVersion'));
@@ -102,15 +102,12 @@ class DocumentController extends Controller
                 $file_contents = $disk->get($fileupload);
                 $fileType = $disk->mimeType($fileupload) ?: 'application/octet-stream';
 
-                // Derive safe download filename and extension
                 $baseName = pathinfo($file->name, PATHINFO_FILENAME) ?: 'document';
                 $extFromPath = pathinfo($fileupload, PATHINFO_EXTENSION);
                 $downloadExt = $fileType === 'application/pdf' ? 'pdf' : ($extFromPath ?: 'bin');
                 $downloadFileName = $baseName . '.' . $downloadExt;
 
-                // Sanitize filename to avoid header parsing issues
                 $sanitized = str_replace(["\r", "\n"], ' ', $downloadFileName);
-                // Allow only a safe subset of characters
                 $sanitized = preg_replace('/[^A-Za-z0-9\._\- ]+/', '_', $sanitized);
                 $quotedFilename = '"' . addcslashes($sanitized, "\\\"") . '"';
                 $contentDisposition = 'inline; filename=' . $quotedFilename;
@@ -183,7 +180,6 @@ class DocumentController extends Controller
         }
         if (!$userId) return false;
 
-        // Fast-path: honor global view claims from JWT
         try {
             $claims = Auth::parseToken()->getPayload()->get('claims') ?? [];
         } catch (\Throwable $t) {
@@ -201,7 +197,7 @@ class DocumentController extends Controller
 
         $query = Documents::where('documents.id', '=', $documentId)
             ->where(function ($query) use ($userId, $userRoles, $userDepartmentId) {
-                // Direct user permission (view allowed regardless of download flag)
+                
                 $query->whereExists(function ($q) use ($userId) {
                     $q->select(DB::raw(1))
                         ->from('documentUserPermissions')
@@ -219,7 +215,7 @@ class DocumentController extends Controller
                                 });
                         });
                 })
-                // Role-based permission, gated by optional department permissions
+           
                 ->orWhere(function ($orQuery) use ($userRoles, $userDepartmentId) {
                     $orQuery->whereExists(function ($q) use ($userRoles) {
                         $q->select(DB::raw(1))
@@ -239,7 +235,7 @@ class DocumentController extends Controller
                             });
                     })
                     ->where(function ($deptGate) use ($userDepartmentId) {
-                        // If there are no department-specific permissions, allow. If there are, enforce matching department.
+                        
                         $deptGate->whereNotExists(function ($sub) {
                             $sub->select(DB::raw(1))
                                 ->from('documentDepartmentPermissions')
@@ -263,7 +259,7 @@ class DocumentController extends Controller
                         });
                     });
                 })
-                // Department-only permission
+             
                 ->orWhere(function ($deptOnly) use ($userDepartmentId) {
                     $deptOnly->whereExists(function ($q) use ($userDepartmentId) {
                         $q->select(DB::raw(1))

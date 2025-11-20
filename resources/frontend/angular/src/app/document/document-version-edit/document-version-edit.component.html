@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>Edit Submission</h2>
+<div mat-dialog-content>
+  <form [formGroup]="form" class="mt-2">
+    <!-- Optional file replace (replaces current submission file) -->
+    <div class="mb-3">
+      <label class="form-label">Upload File (optional — replaces current file)</label>
+      <input type="file"
+             class="form-control"
+             (change)="onFileSelected($event)"
+             accept=".pdf,.jpg,.jpeg,.png,.gif,.bmp,.webp,.txt,.rtf,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+      <div *ngIf="fileToUpload && willBeConverted" class="text-muted mt-1" style="font-size:12px">
+        This {{extension?.toUpperCase()}} file will be converted to PDF.
+      </div>
+    </div>
+
+    <!-- Dynamic fields (includes originalName as first key) -->
+    <div *ngFor="let k of keys; let i = index" class="mb-2">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>{{ labels[i] || k }}</mat-label>
+        <input matInput [formControlName]="k">
+      </mat-form-field>
+    </div>
+  </form>
+  <div *ngIf="showProgress" class="mb-2">
+    <mat-progress-bar mode="determinate" [value]="progress"></mat-progress-bar>
+    <div class="d-flex align-items-center gap-2 mt-1" *ngIf="isConverting">
+      <mat-icon class="rotate-icon" color="primary">settings</mat-icon>
+      <span class="text-muted" style="font-size:12px">Converting to PDF…</span>
+    </div>
+  </div>
+  <div class="text-muted" style="font-size: 12px;">
+    Note: Saving with a selected file replaces the current file; otherwise, only the fields are updated.
+  </div>
+</div>
+<div mat-dialog-actions align="end">
+  <button mat-stroked-button color="primary" (click)="cancel()">Cancel</button>
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="loading">Save</button>
+</div>
+
+

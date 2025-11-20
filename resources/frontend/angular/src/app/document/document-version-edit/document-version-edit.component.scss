@@ -1,0 +1,33 @@
+// Match upload modal styling
+input[type="file"] {
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    padding: 12px;
+    transition: border-color 0.3s ease;
+    
+    &:hover {
+        border-color: #007bff;
+    }
+    
+    &:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+}
+
+mat-progress-bar {
+    height: 8px;
+    border-radius: 4px;
+    margin: 8px 0;
+}
+
+.rotate-icon {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+

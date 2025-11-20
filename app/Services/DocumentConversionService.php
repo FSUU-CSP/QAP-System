@@ -11,6 +11,9 @@ use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\Settings;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use PhpOffice\PhpSpreadsheet\IOFactory as XlsxIOFactory;
+use PhpOffice\PhpSpreadsheet\Writer\Html as XlsxHtmlWriter;
+use PhpOffice\PhpWord\IOFactory as WordIOFactory;
 
 class DocumentConversionService
 {
@@ -18,9 +21,7 @@ class DocumentConversionService
     private $supportedOfficeFormats = ['docx', 'doc', 'xlsx', 'xls', 'pptx', 'ppt'];
     private $supportedTextFormats = ['txt', 'rtf'];
 
-    /**
-     * Convert uploaded file to PDF
-     */
+    
     public function convertToPdf(UploadedFile $file, string $storagePath = 'documents'): array
     {
         try {
@@ -30,7 +31,7 @@ class DocumentConversionService
             
             Log::info("Converting file to PDF: {$originalName} (Extension: {$extension})");
 
-            // Check if file is already PDF
+         
             if ($extension === 'pdf') {
                 return [
                     'success' => true,
@@ -41,7 +42,7 @@ class DocumentConversionService
                 ];
             }
 
-            // Determine conversion method based on file type
+           
             $conversionMethod = $this->getConversionMethod($extension);
             
             if (!$conversionMethod) {
@@ -52,7 +53,7 @@ class DocumentConversionService
                 ];
             }
 
-            // Perform conversion
+            
             $result = $this->$conversionMethod($file, $fileName, $storagePath);
             
             if ($result['success']) {
@@ -72,9 +73,7 @@ class DocumentConversionService
         }
     }
 
-    /**
-     * Get conversion method based on file extension
-     */
+    
     private function getConversionMethod(string $extension): ?string
     {
         if (in_array($extension, $this->supportedImageFormats)) {
@@ -93,28 +92,30 @@ class DocumentConversionService
     }
 
 
-    /**
-     * Convert image files to PDF
-     */
+    
     private function convertImageToPdf(UploadedFile $file, string $fileName, string $storagePath): array
     {
         try {
-            // Create temporary file
             $tempPath = $file->getRealPath();
             
-            // Load image using Intervention Image
-            $image = Image::make($tempPath);
+            $hasIntervention = class_exists('Intervention\\Image\\Facades\\Image') || class_exists('Intervention\\Image\\ImageManagerStatic');
+
+            if ($hasIntervention) {
+                try {
+                    $image = \Intervention\Image\Facades\Image::make($tempPath);
             
-            // Resize if too large (optional)
-            if ($image->width() > 2000 || $image->height() > 2000) {
-                $image->resize(2000, 2000, function ($constraint) {
+                    // Downscale very large images to reduce Dompdf memory usage
+                    if ($image->width() > 1600 || $image->height() > 1600) {
+                        $image->resize(1600, 1600, function ($constraint) {
                     $constraint->aspectRatio();
                     $constraint->upsize();
                 });
             }
 
-            // Create PDF using DomPDF
-            $html = $this->createImageHtml($image->encode('data-url'));
+                    // Re-encode to JPEG (quality ~82) to reduce size even for PNG inputs
+                    $jpegBytes = (string) $image->encode('jpg', 82);
+                    $dataUrl = 'data:image/jpeg;base64,' . base64_encode($jpegBytes);
+                    $html = $this->createImageHtml($dataUrl);
             $pdfPath = $this->generatePdfFromHtml($html, $fileName, $storagePath);
 
             return [
@@ -122,8 +123,84 @@ class DocumentConversionService
                 'file_path' => $pdfPath,
                 'original_name' => $file->getClientOriginalName(),
                 'converted' => true,
-                'conversion_type' => 'image_to_pdf',
+                        'conversion_type' => 'image_to_pdf_intervention',
                 'message' => 'Image successfully converted to PDF'
+                    ];
+                } catch (\Throwable $t) {
+                    // fall through to raw base64 fallback
+                }
+            }
+
+            // Fallbacks when Intervention Image is not available
+            // Try using GD to downscale and re-encode to JPEG
+            if (function_exists('imagecreatefromstring') && function_exists('imagejpeg')) {
+                $bytes = @file_get_contents($tempPath);
+                if ($bytes === false) {
+                    return [
+                        'success' => false,
+                        'error' => 'Unable to read uploaded image bytes'
+                    ];
+                }
+                $src = @imagecreatefromstring($bytes);
+                if ($src !== false) {
+                    $w = imagesx($src);
+                    $h = imagesy($src);
+                    $max = 1600;
+                    $scale = 1.0;
+                    if ($w > $max || $h > $max) {
+                        $scale = min($max / max(1, $w), $max / max(1, $h));
+                    }
+                    $dstW = max(1, (int) floor($w * $scale));
+                    $dstH = max(1, (int) floor($h * $scale));
+                    $dst = imagecreatetruecolor($dstW, $dstH);
+                    // Fill white background for PNGs with transparency
+                    $white = imagecolorallocate($dst, 255, 255, 255);
+                    imagefilledrectangle($dst, 0, 0, $dstW, $dstH, $white);
+                    imagecopyresampled($dst, $src, 0, 0, 0, 0, $dstW, $dstH, $w, $h);
+                    ob_start();
+                    // JPEG quality ~82
+                    imagejpeg($dst, null, 82);
+                    $jpegBytes = ob_get_clean();
+                    imagedestroy($dst);
+                    imagedestroy($src);
+                    if ($jpegBytes !== false) {
+                        $dataUrl = 'data:image/jpeg;base64,' . base64_encode($jpegBytes);
+                        $html = $this->createImageHtml($dataUrl);
+                        $pdfPath = $this->generatePdfFromHtml($html, $fileName, $storagePath);
+                        return [
+                            'success' => true,
+                            'file_path' => $pdfPath,
+                            'original_name' => $file->getClientOriginalName(),
+                            'converted' => true,
+                            'conversion_type' => 'image_to_pdf_gd_fallback',
+                            'message' => 'Image converted to PDF (GD fallback)'
+                        ];
+                    }
+                }
+                // If GD fails, continue to raw embed as last resort
+            }
+
+            // Last resort: embed original bytes as data URI (no downscale). May be memory heavy.
+            $bytes = @file_get_contents($tempPath);
+            if ($bytes === false) {
+                return [
+                    'success' => false,
+                    'error' => 'Unable to read uploaded image bytes'
+                ];
+            }
+            $mime = @mime_content_type($tempPath) ?: 'image/*';
+            $dataUrl = 'data:' . $mime . ';base64,' . base64_encode($bytes);
+
+            $html = $this->createImageHtml($dataUrl);
+            $pdfPath = $this->generatePdfFromHtml($html, $fileName, $storagePath);
+
+            return [
+                'success' => true,
+                'file_path' => $pdfPath,
+                'original_name' => $file->getClientOriginalName(),
+                'converted' => true,
+                'conversion_type' => 'image_to_pdf_raw_fallback',
+                'message' => 'Image converted to PDF without Intervention Image (no resize applied)'
             ];
 
         } catch (\Exception $e) {
@@ -134,26 +211,24 @@ class DocumentConversionService
         }
     }
 
-    /**
-     * Convert Office documents to PDF
-     */
+    
     private function convertOfficeToPdf(UploadedFile $file, string $fileName, string $storagePath): array
     {
         try {
             $extension = strtolower($file->getClientOriginalExtension());
             $tempPath = $file->getRealPath();
 
-            // For Word documents
+          
             if (in_array($extension, ['docx', 'doc'])) {
                 return $this->convertWordToPdf($tempPath, $fileName, $storagePath);
             }
 
-            // For Excel documents
+            
             if (in_array($extension, ['xlsx', 'xls'])) {
                 return $this->convertExcelToPdf($tempPath, $fileName, $storagePath);
             }
 
-            // For PowerPoint documents
+           
             if (in_array($extension, ['pptx', 'ppt'])) {
                 return $this->convertPowerPointToPdf($tempPath, $fileName, $storagePath);
             }
@@ -171,11 +246,191 @@ class DocumentConversionService
         }
     }
 
+    /**
+     * Convert Word documents to PDF via LibreOffice
+     */
+    private function convertWordToPdf(string $tempPath, string $fileName, string $storagePath): array
+    {
+        // Try LibreOffice first
+        $lo = $this->convertOfficeUsingLibreOffice($tempPath, $fileName, $storagePath, 'word_to_pdf');
+        if (is_array($lo) && ($lo['success'] ?? false) === true) {
+            return $lo;
+        }
 
+        // Fallback: PhpWord -> HTML -> Dompdf
+        try {
+            $phpWord = WordIOFactory::load($tempPath);
+            ob_start();
+            $writer = WordIOFactory::createWriter($phpWord, 'HTML');
+            $writer->save('php://output');
+            $html = ob_get_clean();
+            // Basic stylesheet for better readability
+            $htmlWrapped = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+                body{font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.4;margin:12px}
+                h1,h2,h3{margin:0 0 8px 0}
+                p{margin:0 0 6px 0}
+                table{border-collapse:collapse;width:100%;margin:8px 0}
+                td,th{border:1px solid #ccc;padding:4px}
+            </style></head><body>' . $html . '</body></html>';
+
+            $pdfPath = $this->generatePdfFromHtml($htmlWrapped, $fileName, $storagePath);
+            return [
+                'success' => true,
+                'file_path' => $pdfPath,
+                'converted' => true,
+                'conversion_type' => 'word_to_pdf_fallback',
+                'message' => 'Word converted via HTML fallback'
+            ];
+        } catch (\Throwable $t) {
+            return [
+                'success' => false,
+                'error' => 'Word HTML fallback failed: ' . $t->getMessage()
+            ];
+        }
+    }
 
     /**
-     * Convert text files to PDF
+     * Convert Excel workbooks to PDF via LibreOffice
      */
+    private function convertExcelToPdf(string $tempPath, string $fileName, string $storagePath): array
+    {
+        $lo = $this->convertOfficeUsingLibreOffice($tempPath, $fileName, $storagePath, 'excel_to_pdf');
+        if (is_array($lo) && ($lo['success'] ?? false) === true) {
+            return $lo;
+        }
+
+        // Fallback: PhpSpreadsheet -> HTML -> Dompdf (basic layout, no formulas/charts rendering parity)
+        try {
+            $spreadsheet = XlsxIOFactory::load($tempPath);
+            $sheetCount = $spreadsheet->getSheetCount();
+
+            $html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>'
+                . 'table{border-collapse:collapse;width:100%}'
+                . 'td,th{border:1px solid #ccc;padding:4px;font-size:12px}'
+                . '.sheet-title{font-weight:bold;margin:10px 0}'
+                . '</style></head><body>';
+
+            for ($i = 0; $i < $sheetCount; $i++) {
+                $spreadsheet->setActiveSheetIndex($i);
+                $active = $spreadsheet->getActiveSheet();
+                $writer = new XlsxHtmlWriter($spreadsheet);
+                ob_start();
+                $writer->save('php://output');
+                $sheetHtml = ob_get_clean();
+                $html .= '<div class="sheet-title">' . htmlspecialchars($active->getTitle() ?? ('Sheet '.($i+1))) . '</div>';
+                $html .= $sheetHtml;
+                if ($i < $sheetCount - 1) {
+                    $html .= '<div style="page-break-after: always;"></div>';
+                }
+            }
+
+            $html .= '</body></html>';
+
+            $pdfPath = $this->generatePdfFromHtml($html, $fileName, $storagePath);
+            return [
+                'success' => true,
+                'file_path' => $pdfPath,
+                'converted' => true,
+                'conversion_type' => 'excel_to_pdf_fallback',
+                'message' => 'Excel converted via HTML fallback'
+            ];
+        } catch (\Throwable $t) {
+            return [
+                'success' => false,
+                'error' => 'Excel HTML fallback failed: ' . $t->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Convert PowerPoint presentations to PDF via LibreOffice
+     */
+    private function convertPowerPointToPdf(string $tempPath, string $fileName, string $storagePath): array
+    {
+        return $this->convertOfficeUsingLibreOffice($tempPath, $fileName, $storagePath, 'powerpoint_to_pdf');
+    }
+
+    /**
+     * Generic LibreOffice conversion helper.
+     * Requires LibreOffice (soffice) available on PATH.
+     */
+    private function convertOfficeUsingLibreOffice(string $tempPath, string $fileName, string $storagePath, string $label): array
+    {
+        try {
+            if (!function_exists('exec')) {
+                return [
+                    'success' => false,
+                    'error' => 'Server does not allow command execution (exec disabled)'
+                ];
+            }
+
+            $ext = strtolower(pathinfo($tempPath, PATHINFO_EXTENSION));
+
+            // Copy the input to a stable temp file with the same extension
+            $tmpDir = sys_get_temp_dir();
+            $inputCopy = $tmpDir . DIRECTORY_SEPARATOR . ('office_' . uniqid('', true) . '.' . $ext);
+            if (!@copy($tempPath, $inputCopy)) {
+                return [
+                    'success' => false,
+                    'error' => 'Failed to create temporary copy for conversion'
+                ];
+            }
+
+            $outDir = $tmpDir;
+            $cmd = 'soffice --headless --convert-to pdf --outdir ' . escapeshellarg($outDir) . ' ' . escapeshellarg($inputCopy) . ' 2>&1';
+            $output = [];
+            $exitCode = 0;
+            @exec($cmd, $output, $exitCode);
+
+            $expectedPdf = $outDir . DIRECTORY_SEPARATOR . pathinfo($inputCopy, PATHINFO_FILENAME) . '.pdf';
+            if ($exitCode !== 0 || !is_file($expectedPdf)) {
+                $msg = 'LibreOffice conversion failed';
+                if (!empty($output)) {
+                    $msg .= ': ' . implode('; ', $output);
+                }
+                @unlink($inputCopy);
+                return [
+                    'success' => false,
+                    'error' => $msg
+                ];
+            }
+
+            $pdfFileName = $fileName . '_converted_' . time() . '.pdf';
+            $storagePdfPath = rtrim($storagePath, '/'). '/' . $pdfFileName;
+            $pdfBytes = @file_get_contents($expectedPdf);
+            if ($pdfBytes === false) {
+                @unlink($expectedPdf);
+                @unlink($inputCopy);
+                return [
+                    'success' => false,
+                    'error' => 'Failed to read converted PDF bytes'
+                ];
+            }
+
+            Storage::put($storagePdfPath, $pdfBytes);
+
+            // Cleanup
+            @unlink($expectedPdf);
+            @unlink($inputCopy);
+
+            return [
+                'success' => true,
+                'file_path' => $storagePdfPath,
+                'converted' => true,
+                'conversion_type' => $label,
+                'message' => 'Office document successfully converted to PDF'
+            ];
+        } catch (\Throwable $t) {
+            return [
+                'success' => false,
+                'error' => 'Office conversion exception: ' . $t->getMessage()
+            ];
+        }
+    }
+
+
+
+    
     private function convertTextToPdf(UploadedFile $file, string $fileName, string $storagePath): array
     {
         try {
@@ -199,12 +454,10 @@ class DocumentConversionService
         }
     }
 
-    /**
-     * Generate PDF from HTML content
-     */
+    
     private function generatePdfFromHtml(string $htmlContent, string $fileName, string $storagePath): string
     {
-        // Configure DomPDF
+      
         $options = new Options();
         $options->set('defaultFont', 'Arial');
         $options->set('isRemoteEnabled', true);
@@ -215,19 +468,15 @@ class DocumentConversionService
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
 
-        // Generate unique filename
         $pdfFileName = $fileName . '_converted_' . time() . '.pdf';
         $pdfPath = $storagePath . '/' . $pdfFileName;
 
-        // Store PDF
         Storage::put($pdfPath, $dompdf->output());
 
         return $pdfPath;
     }
 
-    /**
-     * Create HTML for image display
-     */
+    
     private function createImageHtml(string $imageDataUrl): string
     {
         return "
@@ -247,9 +496,7 @@ class DocumentConversionService
         ";
     }
 
-    /**
-     * Create HTML for text content
-     */
+
     private function createTextHtml(string $content): string
     {
         $escapedContent = htmlspecialchars($content);
@@ -273,9 +520,7 @@ class DocumentConversionService
     }
 
 
-    /**
-     * Get supported file formats
-     */
+    
     public function getSupportedFormats(): array
     {
         return [
