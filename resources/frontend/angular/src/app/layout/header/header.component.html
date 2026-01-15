@@ -85,7 +85,7 @@
                             </span>
                           </ng-container>
                           <ng-container *ngIf="notification.message">
-                            <small class="menu-title clip-2"><span [innerHTML]="notification.message"></span>
+                            <small class="menu-title clip-2"><span [innerHTML]="getDisplayMessage(notification)"></span>
                               <ng-container *ngIf="notification.documentId">
                                 <span class="doc-name">{{notification.documentName | limitTo: '40'}}</span>
                               </ng-container>

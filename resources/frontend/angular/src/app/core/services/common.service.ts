@@ -201,18 +201,29 @@ export class CommonService {
     return this.httpClient.delete<boolean>(url);
   }
 
-  getDocumentVersions(documentId: string, forceRefresh: boolean = false): Observable<DocumentVersion[]> {
+  getDocumentVersions(
+    documentId: string,
+    forceRefresh: boolean = false,
+    filters?: { certificateFrom?: string | null; certificateTo?: string | null }
+  ): Observable<DocumentVersion[]> {
     const url = `documentversion/${documentId}`;
 
-    if (!forceRefresh) {
+    // If filters are provided, bypass cache to ensure accurate results
+    const hasFilters = !!(filters?.certificateFrom || filters?.certificateTo);
+
+    if (!forceRefresh && !hasFilters) {
       const cached = this.documentVersionsCache.get(documentId);
       if (cached && cached.expiry > Date.now()) {
         return cached.observable$;
       }
     }
 
+    let params = new HttpParams();
+    if (filters?.certificateFrom) params = params.set('certificateFrom', filters.certificateFrom);
+    if (filters?.certificateTo) params = params.set('certificateTo', filters.certificateTo);
+
     const request$ = this.httpClient
-      .get<DocumentVersion[]>(url)
+      .get<DocumentVersion[]>(url, { params })
       .pipe(
         tap({
           error: () => this.documentVersionsCache.delete(documentId),
@@ -220,10 +231,12 @@ export class CommonService {
         shareReplay(1)
       );
 
-    this.documentVersionsCache.set(documentId, {
-      expiry: Date.now() + this.versionsCacheTtlMs,
-      observable$: request$,
-    });
+    if (!hasFilters) {
+      this.documentVersionsCache.set(documentId, {
+        expiry: Date.now() + this.versionsCacheTtlMs,
+        observable$: request$,
+      });
+    }
 
     return request$;
   }

@@ -24,9 +24,52 @@ class DocumentVersionController extends Controller
         $this->documentPermissionRepository = $documentPermissionRepository;
     }
 
-    public function index($id)
+    public function index(Request $request, $id)
     {
-        return response()->json($this->documentVersionRepository->getDocumentversion($id));
+        $items = $this->documentVersionRepository->getDocumentversion($id);
+
+        $fromParam = $request->query('certificateFrom');
+        $toParam = $request->query('certificateTo');
+        if (!empty($fromParam) || !empty($toParam)) {
+            try {
+                $fromYear = $fromParam ? \Carbon\Carbon::parse($fromParam)->year : null;
+                $toYear = $toParam ? \Carbon\Carbon::parse($toParam)->year : $fromYear;
+                if ($fromYear || $toYear) {
+                    $start = $fromYear ?: $toYear;
+                    $end = $toYear ?: $fromYear;
+                    $inRange = function ($y) use ($start, $end) { return $y >= $start && $y <= $end; };
+                    $extractYears = function ($text) {
+                        preg_match_all('/\b(19|20)\d{2}\b/u', (string)$text, $matches);
+                        return array_map('intval', $matches[0] ?? []);
+                    };
+                    $items = collect($items)->filter(function ($v) use ($extractYears, $inRange) {
+                        $candidates = [];
+                        foreach (['eventDates','creInclusiveDates','peDates','ocYearDate','ciOnInclusiveDates','ciOffInclusiveDates','resVenueDate'] as $field) {
+                            if (!empty($v->{$field})) { $candidates[] = $v->{$field}; }
+                        }
+                        // Include dynamic extraData values if present (JSON)
+                        if (!empty($v->extraData)) {
+                            $decoded = is_string($v->extraData) ? json_decode($v->extraData, true) : $v->extraData;
+                            if (is_array($decoded)) {
+                                foreach ($decoded as $val) {
+                                    if (is_string($val) && trim($val) !== '') { $candidates[] = $val; }
+                                }
+                            }
+                        }
+                        foreach ($candidates as $s) {
+                            foreach ($extractYears($s) as $y) {
+                                if ($inRange($y)) return true;
+                            }
+                        }
+                        return false;
+                    })->values()->all();
+                }
+            } catch (\Throwable $e) {
+                // If parsing fails, fall back to original list
+            }
+        }
+
+        return response()->json($items);
     }
 
     public function saveNewVersionDocument(Request $request)
@@ -316,6 +359,19 @@ class DocumentVersionController extends Controller
             return response()->json(['archived' => true]);
         }
         
+        return $ok;
+    }
+
+    /**
+     * Restore an archived submission (document version) back to active list.
+     * This does NOT replace the current document file; it only un-archives the version.
+     */
+    public function restoreArchivedVersion($versionId)
+    {
+        $ok = $this->documentVersionRepository->unarchiveVersionById($versionId);
+        if ($ok === true) {
+            return response()->json(['restored' => true]);
+        }
         return $ok;
     }
 }

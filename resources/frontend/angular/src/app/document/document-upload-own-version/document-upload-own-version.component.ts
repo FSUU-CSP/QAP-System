@@ -53,6 +53,8 @@ export class DocumentUploadOwnVersionComponent
   dynamicFields: Array<{ field_key: string; label: string; input_type?: string; required?: boolean; placeholder?: string; __cn?: string }> = [];
   originalNameLabel: string = 'Name/Title of Document';
   dynamicExtras: Array<{ field_key: string; label: string; input_type?: string; required?: boolean; placeholder?: string; __cn?: string }> = [];
+  // Anchor the date picker to an earlier year so past certificates are easy to set
+  anchorDate: Date = new Date(2020, 0, 1);
   constructor(
     private fb: UntypedFormBuilder,
     @Inject(MAT_DIALOG_DATA) public data: DocumentInfo,
@@ -137,11 +139,11 @@ export class DocumentUploadOwnVersionComponent
     const categoryId = (this.data?.categoryId || (this.data as any)?.categoryId || (this.data as any)?.category?.id);
     const loadById = (id: string) => this.categoryService.getCategoryFields(id).subscribe((fs: any[]) => {
       const defs = (fs || []).map(f => ({
-        field_key: (f.field_key || f.key || this.slugify(f.label)) as string,
+        field_key: (f.field_key ?? f.fieldKey ?? f.key ?? this.slugify(f.label)) as string,
         label: f.label,
-        input_type: f.input_type || 'text',
-        required: !!f.required,
-        placeholder: f.placeholder || ''
+        input_type: ((f.input_type ?? f.inputType ?? 'text') as string).toLowerCase(),
+        required: !!(f.required ?? false),
+        placeholder: (f.placeholder ?? '') as string
       }));
       try { console.log('Dynamic field defs loaded for category', id, defs); } catch {}
       if (defs.length > 0) {
@@ -158,6 +160,24 @@ export class DocumentUploadOwnVersionComponent
         this.dynamicFields.forEach((f, idx: number) => {
           const controlName = f.__cn as string;
           this.documentForm.addControl(controlName, this.fb.control(''));
+
+          // If field is a date type, also add start/end controls and keep combined value in main control
+          if (f.input_type === 'date') {
+            const startCn = `${controlName}_start`;
+            const endCn = `${controlName}_end`;
+            this.documentForm.addControl(startCn, this.fb.control(''));
+            this.documentForm.addControl(endCn, this.fb.control(''));
+            this.documentForm.get(startCn)?.valueChanges?.subscribe((v) => {
+              const e = this.documentForm.get(endCn)?.value || '';
+              const combined = this.combineDateRange(v, e);
+              this.documentForm.get(controlName)?.patchValue(combined, { emitEvent: false });
+            });
+            this.documentForm.get(endCn)?.valueChanges?.subscribe((v) => {
+              const s = this.documentForm.get(startCn)?.value || '';
+              const combined = this.combineDateRange(s, v);
+              this.documentForm.get(controlName)?.patchValue(combined, { emitEvent: false });
+            });
+          }
           if (idx === 0) {
             
             try {
@@ -187,6 +207,34 @@ export class DocumentUploadOwnVersionComponent
         }
       });
     }
+  }
+
+  private combineDateRange(start?: string, end?: string): string {
+    const parse = (v: any): Date | null => {
+      if (!v) return null;
+      if (v instanceof Date) return v;
+      const str = ('' + v).trim();
+      if (!str) return null;
+      const d = new Date(str);
+      return isNaN(d.getTime()) ? null : d;
+    };
+    const sd = parse(start);
+    const ed = parse(end);
+    const fmtFull = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const sameMonth = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+    const monthName = (d: Date) => d.toLocaleDateString('en-US', { month: 'long' });
+    if (sd && ed) {
+      if (sameMonth(sd, ed)) {
+        return `${monthName(sd)} ${sd.getDate()}–${ed.getDate()}, ${sd.getFullYear()}`;
+      }
+      if (sd.getFullYear() === ed.getFullYear()) {
+        return `${monthName(sd)} ${sd.getDate()} – ${monthName(ed)} ${ed.getDate()}, ${sd.getFullYear()}`;
+      }
+      return `${fmtFull(sd)} – ${fmtFull(ed)}`;
+    }
+    if (sd) return fmtFull(sd);
+    if (ed) return fmtFull(ed);
+    return '';
   }
 
   upload(files) {

@@ -21,6 +21,10 @@ import { NotificationService } from 'src/app/notification/notification.service';
 import { UserNotification } from '@core/domain-classes/notification';
 import { Direction } from '@angular/cdk/bidi';
 import { GuidedTourService } from 'src/app/guided-tour/guided-tour.service';
+import { ToastrService } from 'ngx-toastr';
+import { MatDialog } from '@angular/material/dialog';
+import { DocumentService } from 'src/app/document/document.service';
+import { DocumentVersionHistoryComponent } from 'src/app/document/document-version-history/document-version-history.component';
 
 @Component({
   selector: 'app-header',
@@ -48,6 +52,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private notifTimer: any;
   private lastNotifiedCount: number = -1;
   breadcrumbSegments: Array<{ label: string; url: string }> = [];
+  private knownNotificationIds: Set<string> = new Set<string>();
+  private didInitNotification = false;
 
   constructor(
     @Inject(DOCUMENT) private document: Document,
@@ -60,7 +66,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private translationService: TranslationService,
     private cd: ChangeDetectorRef,
     private notificationService: NotificationService,
-    private guidedTour: GuidedTourService
+    private guidedTour: GuidedTourService,
+    private toastr: ToastrService,
+    private dialog: MatDialog,
+    private documentService: DocumentService
   ) {}
 
   @HostListener('window:scroll', [])
@@ -168,6 +177,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Clear any pending refresh before issuing a new one
+    if (this.notifTimer) {
+      clearTimeout(this.notifTimer);
+      this.notifTimer = null;
+    }
+
     this.notificationService
       .getNotification()
       .subscribe({
@@ -176,16 +191,77 @@ export class HeaderComponent implements OnInit, OnDestroy {
           this.notifications = notifications;
           this.isUnReadNotification = this.notifications.some((n) => !n.isRead);
           this.cd.detectChanges();
+          // Toast for newly arrived unread notifications (skip on first load)
+          const newUnread = notifications.filter(
+            (n) => !n.isRead && !!n.id && !this.knownNotificationIds.has(n.id)
+          );
+          if (this.didInitNotification && newUnread.length > 0) {
+            const maxToasts = Math.min(3, newUnread.length);
+            for (let i = 0; i < maxToasts; i++) {
+              const n = newUnread[i];
+              const htmlMessage = this.formatNotificationMessage(n?.message || '');
+              this.toastr.info(
+                htmlMessage || 'You have a new notification.',
+                'New notification',
+                {
+                  timeOut: 5000,
+                  positionClass: 'toast-bottom-right',
+                  enableHtml: true
+                }
+              );
+            }
+            if (newUnread.length > maxToasts) {
+              this.toastr.info(
+                `You have ${newUnread.length - maxToasts} more new notifications.`,
+                'New notifications',
+                { timeOut: 4000, positionClass: 'toast-bottom-right' }
+              );
+            }
+          }
+          // Update known ids after showing toasts
+          this.knownNotificationIds = new Set(
+            notifications.filter((n) => !!n?.id).map((n) => n.id)
+          );
+          this.didInitNotification = true;
           // Notify lists only when the unread count actually changes
           if (this.lastNotifiedCount !== this.newNotificationCount) {
             this.lastNotifiedCount = this.newNotificationCount;
             try { window.dispatchEvent(new CustomEvent('notif-refresh')); } catch {}
           }
+          // Schedule the next refresh
+          this.notifTimer = setTimeout(
+            () => this.getNotification(),
+            this.notificationRefreshIntervalMs
+          );
         },
         error: (err) => {
           // No periodic backoff; rely on focus/manual refresh/events
+          // still schedule a refresh to recover gracefully
+          this.notifTimer = setTimeout(
+            () => this.getNotification(),
+            this.notificationRefreshIntervalMs
+          );
         }
       });
+  }
+
+  /**
+   * Strip internal tokens like " v:{uuid}" that are used for deep-linking,
+   * while keeping any server-provided HTML formatting like <b>name</b>.
+   */
+  private formatNotificationMessage(message: string): string {
+    if (!message) {
+      return '';
+    }
+    // Remove trailing deep-link tokens:
+    // - version: " v:63586dac-3a6e-463d-82f1-3029867eed27"
+    // - reminder: " r:63586dac-3a6e-463d-82f1-3029867eed27"
+    return message
+      .replace(/\s*v:[0-9a-f-]{36}\b/gi, '')
+      .replace(/\s*r:[0-9a-f-]{36}\b/gi, '');
+  }
+  getDisplayMessage(n: UserNotification): string {
+    return this.formatNotificationMessage(n?.message || '');
   }
 
   markAllAsReadNotification() {
@@ -221,11 +297,60 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.markAsReadNotification(notification.id);
     }
 
-    if (notification.documentId) {
-      this.router.navigate(['/']);
+    const msg = (notification?.message || '').toLowerCase();
+    const isComment = msg.indexOf('commented') > -1 || msg.indexOf('comment') > -1;
+    const isReminder = msg.indexOf('reminder') > -1;
+    const hasDoc = !!notification?.documentId;
+
+    if (isReminder) {
+      // Navigate to dashboard (calendar view) and open specific reminder if provided
+      const rMatch = (notification?.message || '').match(/r:([0-9a-f-]{36})/i);
+      const reminderId = rMatch ? rMatch[1] : null;
+      if (reminderId) {
+        this.router.navigate(['/dashboard'], { queryParams: { reminderId } });
     } else {
-      this.router.navigate(['reminders']);
+        this.router.navigate(['/dashboard']);
+      }
+      return;
     }
+
+    if (hasDoc) {
+      if (isComment) {
+        // Open View Submissions (version history) for the document
+        this.documentService.getDocument(notification.documentId as any).subscribe((doc: any) => {
+          try {
+            const verMatch = (notification?.message || '').match(/v:([0-9a-f-]{36})/i);
+            const openCommentForVersionId = verMatch ? verMatch[1] : null;
+            const baseData = { id: notification.documentId, ...(doc || {}) };
+            this.dialog.open(DocumentVersionHistoryComponent, {
+              width: '80vw',
+              height: '80vh',
+              data: openCommentForVersionId
+                ? { ...baseData, openCommentForVersionId }
+                : { ...baseData, openCommentOnFirst: true }
+            });
+          } catch {}
+        }, () => {
+          // Fallback: navigate to documents page if fetch fails
+          this.router.navigate(['/documents']);
+        });
+        return;
+      }
+      // Default for other document-related notifications: open View Submissions as well
+      this.documentService.getDocument(notification.documentId as any).subscribe((doc: any) => {
+        try {
+          this.dialog.open(DocumentVersionHistoryComponent, {
+            width: '80vw',
+            height: '80vh',
+            data: doc
+          });
+        } catch {}
+      }, () => this.router.navigate(['/documents']));
+      return;
+    }
+
+    // Non-document notifications
+    this.router.navigate(['reminders']);
   }
 
   markAsReadNotification(id) {

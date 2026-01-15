@@ -48,45 +48,56 @@ class ArchiveDocumentRepository extends BaseRepository implements ArchiveDocumen
     public function getArchiveDocuments($attributes)
     {
         try {
-
-            $query = Documents::withoutGlobalScope('isDeleted')->onlyTrashed()
+            // Archived parent documents
+            $docQuery = Documents::withoutGlobalScope('isDeleted')->onlyTrashed()
                 ->where('documents.isDeleted', '=', 1)
                 ->join('categories', 'documents.categoryId', '=', 'categories.id')
                 ->join('users', 'documents.deletedBy', '=', 'users.id');
 
-            $orderByArray =  explode(' ', $attributes->orderBy);
-            $orderBy = $orderByArray[0];
-            $direction = $orderByArray[1] ?? 'asc';
+            // Archived document versions (submissions)
+            $verQuery = DocumentVersions::withoutGlobalScope('isDeleted')->onlyTrashed()
+                ->where('documentVersions.isDeleted', '=', 1)
+                ->join('documents', 'documentVersions.documentId', '=', 'documents.id')
+                ->join('categories', 'documents.categoryId', '=', 'categories.id')
+                ->leftJoin('users', 'documentVersions.modifiedBy', '=', 'users.id');
 
-            if ($orderBy == 'categoryName') {
-                $query = $query->orderBy('categories.name', $direction);
-            } else if ($orderBy == 'name') {
-                $query = $query->orderBy('documents.name', $direction);
-            } else if ($orderBy == 'deletedAt') {
-                $query = $query->orderBy('documents.deleted_at', $direction);
-            } else if ($orderBy == 'deletedBy') {
-                $query = $query->orderBy('users.firstName', $direction);
-            } else if ($orderBy == 'location') {
-                $query = $query->orderBy('documents.location', $direction);
-            }
+            $orderByArray = explode(' ', $attributes->orderBy ?? 'deletedAt desc');
+            $orderBy = $orderByArray[0] ?: 'deletedAt';
+            $direction = $orderByArray[1] ?? 'desc';
 
             if ($attributes->categoryId) {
-                $query = $query->where('categoryId', $attributes->categoryId)
+                $docQuery = $docQuery->where('categoryId', $attributes->categoryId)
+                    ->orWhere('categories.parentId', $attributes->categoryId);
+                $verQuery = $verQuery->where('documents.categoryId', $attributes->categoryId)
                     ->orWhere('categories.parentId', $attributes->categoryId);
             }
 
             if ($attributes->name) {
-                $query = $query->where('documents.name', 'like', '%' . $attributes->name . '%')
-                    ->orWhere('documents.description',  'like', '%' . $attributes->name . '%');
+                $needle = '%' . $attributes->name . '%';
+                $docQuery = $docQuery->where(function ($q) use ($needle) {
+                    $q->where('documents.name', 'like', $needle)
+                        ->orWhere('documents.description', 'like', $needle);
+                });
+                $verQuery = $verQuery->where(function ($q) use ($needle) {
+                    $q->where('documentVersions.originalName', 'like', $needle)
+                        ->orWhere('documents.name', 'like', $needle);
+                });
             }
 
             if ($attributes->location) {
-                $query = $query->where('documents.location', '=',  $attributes->location);
+                $docQuery = $docQuery->where('documents.location', '=', $attributes->location);
+                $verQuery = $verQuery->where('documentVersions.location', '=', $attributes->location);
             }
 
             if ($attributes->metaTags) {
                 $metaTags = $attributes->metaTags;
-                $query = $query->whereExists(function ($query) use ($metaTags) {
+                $docQuery = $docQuery->whereExists(function ($query) use ($metaTags) {
+                    $query->select(DB::raw(1))
+                        ->from('documentMetaDatas')
+                        ->whereRaw('documentMetaDatas.documentId = documents.id')
+                        ->where('documentMetaDatas.metatag', 'like', '%' . $metaTags . '%');
+                });
+                $verQuery = $verQuery->whereExists(function ($query) use ($metaTags) {
                     $query->select(DB::raw(1))
                         ->from('documentMetaDatas')
                         ->whereRaw('documentMetaDatas.documentId = documents.id')
@@ -97,16 +108,60 @@ class ArchiveDocumentRepository extends BaseRepository implements ArchiveDocumen
             if ($attributes->deletedDateString) {
                 $startDate = Carbon::parse($attributes->deletedDateString)->setTimezone('UTC');
                 $endDate = Carbon::parse($attributes->deletedDateString)->setTimezone('UTC')->addDays(1)->addSeconds(-1);
-                $query = $query->whereBetween('documents.deleted_at', [$startDate, $endDate]);
+                $docQuery = $docQuery->whereBetween('documents.deleted_at', [$startDate, $endDate]);
+                $verQuery = $verQuery->whereBetween('documentVersions.deleted_at', [$startDate, $endDate]);
             }
 
-            $results = $query->skip($attributes->skip)->take($attributes->pageSize)->get([
-                'documents.id', 'documents.name', 'documents.url', 'documents.description', 'documents.location', 'documents.deletedBy', 'documents.deleted_at',
-                'categories.id as categoryId', 'categories.name as categoryName',
-                DB::raw("CONCAT(users.firstName,' ', users.lastName) as deletedByName")
-            ]);
+            // Fetch results and normalize shapes to DocumentInfo
+            $docResults = $docQuery->get([
+                'documents.id',
+                'documents.name',
+                'documents.url',
+                'documents.description',
+                'documents.location',
+                DB::raw('documents.deletedBy as deletedBy'),
+                DB::raw('documents.deleted_at as deletedAt'),
+                'categories.id as categoryId',
+                'categories.name as categoryName',
+                DB::raw("CONCAT(users.firstName,' ', users.lastName) as deletedByName"),
+                DB::raw('0 as isVersion'),
+            ])->map(function ($row) {
+                $row->isVersion = false;
+                return $row;
+            });
 
-            return $results;
+            $verResults = $verQuery->get([
+                DB::raw('documentVersions.id as id'),
+                DB::raw('COALESCE(documentVersions.originalName, documents.name) as name'),
+                DB::raw('documentVersions.url as url'),
+                DB::raw('documents.description as description'),
+                DB::raw('documentVersions.location as location'),
+                DB::raw('documentVersions.modifiedBy as deletedBy'),
+                DB::raw('documentVersions.deleted_at as deletedAt'),
+                DB::raw('documents.id as parentDocumentId'),
+                DB::raw('documents.categoryId as categoryId'),
+                DB::raw('categories.name as categoryName'),
+                DB::raw("CONCAT(COALESCE(users.firstName,''),' ',COALESCE(users.lastName,'')) as deletedByName"),
+                DB::raw('1 as isVersion'),
+            ])->map(function ($row) {
+                $row->isVersion = true;
+                return $row;
+            });
+
+            $merged = $docResults->merge($verResults)->all();
+
+            // Sort merged results
+            usort($merged, function ($a, $b) use ($orderBy, $direction) {
+                $dir = strtolower($direction) === 'asc' ? 1 : -1;
+                $av = property_exists($a, $orderBy) ? $a->{$orderBy} : ($a->deletedAt ?? null);
+                $bv = property_exists($b, $orderBy) ? $b->{$orderBy} : ($b->deletedAt ?? null);
+                if ($av == $bv) return 0;
+                return ($av < $bv) ? -1 * $dir : 1 * $dir;
+            });
+
+            // Apply pagination slice
+            $slice = array_slice($merged, (int)$attributes->skip, (int)$attributes->pageSize);
+            return collect($slice);
         } catch (\Throwable $th) {
             throw $th;
         }
@@ -114,44 +169,50 @@ class ArchiveDocumentRepository extends BaseRepository implements ArchiveDocumen
 
     public function getArchiveDocumentsCount($attributes)
     {
-        $query = Documents::withoutGlobalScope('isDeleted')->onlyTrashed()
+        // Count archived documents
+        $docQuery = Documents::withoutGlobalScope('isDeleted')->onlyTrashed()
             ->where('documents.isDeleted', '=', 1)
-            ->join('categories', 'documents.categoryId', '=', 'categories.id')
-            ->join('users', 'documents.deletedBy', '=', 'users.id');
+            ->join('categories', 'documents.categoryId', '=', 'categories.id');
 
-        $orderByArray =  explode(' ', $attributes->orderBy);
-        $orderBy = $orderByArray[0];
-        $direction = $orderByArray[1] ?? 'asc';
-
-        if ($orderBy == 'categoryName') {
-            $query = $query->orderBy('categories.name', $direction);
-        } else if ($orderBy == 'name') {
-            $query = $query->orderBy('documents.name', $direction);
-        } else if ($orderBy == 'deletedAt') {
-            $query = $query->orderBy('documents.deleted_at', $direction);
-        } else if ($orderBy == 'deletedBy') {
-            $query = $query->orderBy('users.firstName', $direction);
-        } else if ($orderBy == 'location') {
-            $query = $query->orderBy('documents.location', $direction);
-        }
+        // Count archived versions
+        $verQuery = DocumentVersions::withoutGlobalScope('isDeleted')->onlyTrashed()
+            ->where('documentVersions.isDeleted', '=', 1)
+            ->join('documents', 'documentVersions.documentId', '=', 'documents.id')
+            ->join('categories', 'documents.categoryId', '=', 'categories.id');
 
         if ($attributes->categoryId) {
-            $query = $query->where('categoryId', $attributes->categoryId)
+            $docQuery = $docQuery->where('categoryId', $attributes->categoryId)
+                ->orWhere('categories.parentId', $attributes->categoryId);
+            $verQuery = $verQuery->where('documents.categoryId', $attributes->categoryId)
                 ->orWhere('categories.parentId', $attributes->categoryId);
         }
 
         if ($attributes->name) {
-            $query = $query->where('documents.name', 'like', '%' . $attributes->name . '%')
-                ->orWhere('documents.description',  'like', '%' . $attributes->name . '%');
+            $needle = '%' . $attributes->name . '%';
+            $docQuery = $docQuery->where(function ($q) use ($needle) {
+                $q->where('documents.name', 'like', $needle)
+                    ->orWhere('documents.description', 'like', $needle);
+            });
+            $verQuery = $verQuery->where(function ($q) use ($needle) {
+                $q->where('documentVersions.originalName', 'like', $needle)
+                    ->orWhere('documents.name', 'like', $needle);
+            });
         }
 
         if ($attributes->location) {
-            $query = $query->where('documents.location', '=',  $attributes->location);
+            $docQuery = $docQuery->where('documents.location', '=', $attributes->location);
+            $verQuery = $verQuery->where('documentVersions.location', '=', $attributes->location);
         }
 
         if ($attributes->metaTags) {
             $metaTags = $attributes->metaTags;
-            $query = $query->whereExists(function ($query) use ($metaTags) {
+            $docQuery = $docQuery->whereExists(function ($query) use ($metaTags) {
+                $query->select(DB::raw(1))
+                    ->from('documentMetaDatas')
+                    ->whereRaw('documentMetaDatas.documentId = documents.id')
+                    ->where('documentMetaDatas.metatag', 'like', '%' . $metaTags . '%');
+            });
+            $verQuery = $verQuery->whereExists(function ($query) use ($metaTags) {
                 $query->select(DB::raw(1))
                     ->from('documentMetaDatas')
                     ->whereRaw('documentMetaDatas.documentId = documents.id')
@@ -162,10 +223,11 @@ class ArchiveDocumentRepository extends BaseRepository implements ArchiveDocumen
         if ($attributes->deletedDateString) {
             $startDate = Carbon::parse($attributes->deletedDateString)->setTimezone('UTC');
             $endDate = Carbon::parse($attributes->deletedDateString)->setTimezone('UTC')->addDays(1)->addSeconds(-1);
-            $query = $query->whereBetween('documents.deleted_at', [$startDate, $endDate]);
+            $docQuery = $docQuery->whereBetween('documents.deleted_at', [$startDate, $endDate]);
+            $verQuery = $verQuery->whereBetween('documentVersions.deleted_at', [$startDate, $endDate]);
         }
-        $count = $query->count();
-        return $count;
+
+        return $docQuery->count() + $verQuery->count();
     }
 
     public function restoreDocument($id)

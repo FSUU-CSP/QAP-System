@@ -23,7 +23,7 @@
     <!-- INPUT FIELDS FOR FILE UPLOAD -->
     <div class="section-title mt-3">INPUT FIELDS FOR FILE UPLOAD</div>
     <div class="field-builder">
-      <div *ngFor="let f of fields; let i = index" class="field-card">
+      <div *ngFor="let f of fields; let i = index; trackBy: trackByIndex" class="field-card">
         <button type="button" class="btn btn-link text-danger p-0 remove-btn-abs" (click)="removeField(i)"><i class="fas fa-times"></i></button>
         <div class="row g-2 align-items-center">
           <div class="col-md-6">
@@ -32,11 +32,11 @@
           </div>
           <div class="col-md-6">
             <label class="form-label small-label">TYPE</label>
-            <select class="form-select" [(ngModel)]="f.input_type" name="type{{i}}">
-              <option value="text">Text</option>
-              <option value="number">Number</option>
-              <option value="date">Date</option>
-              <option value="textarea">Textarea</option>
+            <select class="form-select" [value]="f.input_type" (change)="f.input_type = $any($event.target).value">
+              <option value="text" [selected]="f.input_type==='text'">Text</option>
+              <option value="number" [selected]="f.input_type==='number'">Number</option>
+              <option value="date" [selected]="f.input_type==='date'">Date</option>
+              <option value="textarea" [selected]="f.input_type==='textarea'">Textarea</option>
             </select>
           </div>
         </div>

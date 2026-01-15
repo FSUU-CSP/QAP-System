@@ -235,7 +235,17 @@ class CompanyProfileRepository extends BaseRepository implements CompanyProfileR
     private function saveCompanyProfileImage($image_64)
     {
         try {
-            $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];
+            // Expect a data URL: data:image/<ext>;base64,<payload>
+            $prefixEnd = strpos($image_64, ';');
+            if ($prefixEnd === false) {
+                throw new \Exception('Invalid image data (missing data URL header)');
+            }
+            $mimeSegment = substr($image_64, 0, $prefixEnd); // e.g. data:image/png
+            $parts = explode('/', explode(':', $mimeSegment)[1] ?? '');
+            $extension = $parts[1] ?? 'png';
+            if (!$extension) {
+                $extension = 'png';
+            }
 
             $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
 
@@ -243,11 +253,23 @@ class CompanyProfileRepository extends BaseRepository implements CompanyProfileR
 
             $image = str_replace(' ', '+', $image);
 
-            $destinationPath = public_path() . '/images//';
+            // Ensure destination directory exists
+            $destinationPath = rtrim(public_path('images'), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+            if (!is_dir($destinationPath)) {
+                @mkdir($destinationPath, 0755, true);
+            }
 
             $imageName = Uuid::uuid4() . '.' . $extension;
 
-            file_put_contents($destinationPath . $imageName,  base64_decode($image));
+            $bytes = base64_decode($image);
+            if ($bytes === false) {
+                throw new \Exception('Invalid base64 payload');
+            }
+            $written = @file_put_contents($destinationPath . $imageName, $bytes);
+            if ($written === false) {
+                throw new \Exception('Failed writing image to disk');
+            }
+            // Return relative web path used by the frontend
             return 'images/' . $imageName;
         } catch (\Exception $e) {
             return '';

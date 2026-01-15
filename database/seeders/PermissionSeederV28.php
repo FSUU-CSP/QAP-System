@@ -16,7 +16,6 @@ class PermissionSeederV28 extends Seeder
             'DASHBOARD_VIEW_DASHBOARD',
             // Removed ALL_DOCUMENTS_VIEW_DOCUMENTS for default users
             'ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT',
-            'ASSIGNED_DOCUMENTS_SEND_EMAIL',
             'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
             'ASSIGNED_DOCUMENTS_VIEW_DOCUMENTS',
             'PROFILES_VIEW_MY_PROFILE',
@@ -24,7 +23,6 @@ class PermissionSeederV28 extends Seeder
             'DOCUMENT_SUBMISSIONS_VIEW',
             'DOCUMENT_SUBMISSIONS_COMMENT',
             'DOCUMENT_SUBMISSIONS_DOWNLOAD',
-            'DOCUMENT_SUBMISSIONS_ARCHIVE',
 
         ];
 
@@ -37,6 +35,16 @@ class PermissionSeederV28 extends Seeder
             // Remove global All Documents view claim from default/no-role users
             UserClaims::where('userId', $userId)
                 ->where('claimType', 'ALL_DOCUMENTS_VIEW_DOCUMENTS')
+                ->delete();
+
+            // Remove Send Email claim from default/no-role users
+            UserClaims::where('userId', $userId)
+                ->where('claimType', 'ASSIGNED_DOCUMENTS_SEND_EMAIL')
+                ->delete();
+
+            // Remove Submissions Archive claim from default/no-role users
+            UserClaims::where('userId', $userId)
+                ->where('claimType', 'DOCUMENT_SUBMISSIONS_ARCHIVE')
                 ->delete();
 
             foreach ($defaultCodes as $code) {

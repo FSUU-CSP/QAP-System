@@ -993,6 +993,14 @@ class UserController extends Controller
                     'department:id,name'
                 ]);
 
+            // Only show verified, confirmed, active users
+            $query->where('emailConfirmed', 1)
+                  ->where('status', 'verified')
+                  ->where(function($q){
+                      // Some datasets may not have isActive; default to true when null
+                      $q->where('isActive', 1)->orWhereNull('isActive');
+                  });
+
             if ($viewer) {
                 $roles = UserRoles::where('userId', $viewer->id)->with('role')->get();
                 $isSuperAdmin = $roles->contains(function ($ur) { return $ur->role && $ur->role->name === 'Super Admin'; });

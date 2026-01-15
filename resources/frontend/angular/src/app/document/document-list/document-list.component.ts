@@ -72,7 +72,6 @@ export class DocumentListComponent
     'name',
     'categoryName',
     'documentsSubmitted',
-    'location',
     'createdDate',
     'createdBy',
   ];
@@ -98,6 +97,8 @@ export class DocumentListComponent
   max = new Date();
   direction: Direction;
   isBulkProcessing = false;
+  certificateFrom = new FormControl('');
+  certificateTo = new FormControl('');
   
   // Hover preview properties (overlay first-page preview like View Profile)
   private hoverPreviewRef: any = null;
@@ -278,9 +279,27 @@ export class DocumentListComponent
       })
     ).subscribe();
 
-    // Date filter with debouncing
+    // Created date filter with debouncing (kept for backward compat if used elsewhere)
     this.createdDate.valueChanges.pipe(
       debounceTime(500),
+      distinctUntilChanged(),
+      tap(() => {
+        this.paginator.pageIndex = 0;
+        this.searchDocuments();
+      })
+    ).subscribe();
+
+    // Certificate date range filters with debouncing
+    this.certificateFrom.valueChanges.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      tap(() => {
+        this.paginator.pageIndex = 0;
+        this.searchDocuments();
+      })
+    ).subscribe();
+    this.certificateTo.valueChanges.pipe(
+      debounceTime(300),
       distinctUntilChanged(),
       tap(() => {
         this.paginator.pageIndex = 0;
@@ -329,11 +348,13 @@ export class DocumentListComponent
       this.documentResource.categoryId = '';
     }
 
-    if (this.createdDate.value) {
-      this.documentResource.createDate = new Date(this.createdDate.value).toISOString();
-    } else {
-      this.documentResource.createDate = null;
-    }
+    // Certificate date range (derived from version fields)
+    this.documentResource.certificateFrom = this.certificateFrom.value
+      ? new Date(this.certificateFrom.value).toISOString()
+      : '';
+    this.documentResource.certificateTo = this.certificateTo.value
+      ? new Date(this.certificateTo.value).toISOString()
+      : '';
 
     this.dataSource.loadDocuments(this.documentResource);
     this.selection.clear();
@@ -594,6 +615,8 @@ export class DocumentListComponent
       departmentId: this.selectedDepartmentIdForFilter || null,
       storage: this.documentResource?.location || null,
       createdDate: this.createdDate?.value || null,
+      certificateFrom: this.certificateFrom?.value ? new Date(this.certificateFrom.value).toISOString() : null,
+      certificateTo: this.certificateTo?.value ? new Date(this.certificateTo.value).toISOString() : null,
       sort: this.sort?.active || null,
       dir: this.sort?.direction || null,
       pageIndex: this.paginator?.pageIndex ?? null,

@@ -46,7 +46,7 @@
                                     </mat-option>
                                 </mat-select>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-3" *ngIf="false">
                                 <label class="form-label">{{'STORAGE' | translate}}</label>
                                 <mat-select class="form-select" (selectionChange)="onStorageChange($event)"
                                     placeholder="{{'STORAGE' | translate}}">
@@ -96,7 +96,7 @@
                                                 | translate}}</th>
                                             <td mat-cell *matCellDef="let document"> {{document.categoryName}} </td>
                                         </ng-container>
-                                        <ng-container matColumnDef="location">
+                                        <ng-container matColumnDef="location" *ngIf="false">
                                             <th mat-header-cell *matHeaderCellDef mat-sort-header>{{'STORAGE' |
                                                 translate}}</th>
                                             <td mat-cell *matCellDef="let document"> {{document.location.toUpperCase() |

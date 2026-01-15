@@ -265,6 +265,36 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             $query = $query->whereBetween('documents.createdDate', [$startDate, $endDate]);
         }
 
+        // Certificate date filtering (derived from documentVersions fields/extraData)
+        if (!empty($attributes->certificateFrom) || !empty($attributes->certificateTo)) {
+            $from = !empty($attributes->certificateFrom) ? Carbon::parse($attributes->certificateFrom)->year : null;
+            $to = !empty($attributes->certificateTo) ? Carbon::parse($attributes->certificateTo)->year : $from;
+            if ($from && !$to) { $to = $from; }
+            if ($from || $to) {
+                $from = $from ?: $to;
+                $to = $to ?: $from;
+                $fields = [
+                    'eventDates','creInclusiveDates','peDates','ocYearDate','ciOnInclusiveDates','ciOffInclusiveDates','resVenueDate'
+                ];
+                $query = $query->whereExists(function ($sub) use ($from, $to, $fields) {
+                    $sub->select(DB::raw(1))
+                        ->from('documentVersions')
+                        ->whereRaw('documentVersions.documentId = documents.id')
+                        ->where(function ($q2) use ($from, $to, $fields) {
+                            // Start group with false, then OR real matches to avoid accidental TRUE
+                            $q2->whereRaw('1 = 0');
+                            for ($y = $from; $y <= $to; $y++) {
+                                foreach ($fields as $f) {
+                                    $q2->orWhere("documentVersions.$f", 'like', '%' . $y . '%');
+                                }
+                                // JSON extra data search for any value containing the year
+                                $q2->orWhereRaw("JSON_SEARCH(documentVersions.extraData, 'one', ?) is not null", ['%' . $y . '%']);
+                            }
+                        });
+                });
+            }
+        }
+
         $results = $query->skip($attributes->skip)->take($attributes->pageSize)->get();
 
         return $results;
@@ -419,6 +449,34 @@ class DocumentRepository extends BaseRepository implements DocumentRepositoryInt
             $endDate = Carbon::parse($attributes->createDateString)->setTimezone('UTC')->addDays(1)->addSeconds(-1);
 
             $query = $query->whereBetween('documents.createdDate', [$startDate, $endDate]);
+        }
+
+        // Certificate date count filter mirror
+        if (!empty($attributes->certificateFrom) || !empty($attributes->certificateTo)) {
+            $from = !empty($attributes->certificateFrom) ? Carbon::parse($attributes->certificateFrom)->year : null;
+            $to = !empty($attributes->certificateTo) ? Carbon::parse($attributes->certificateTo)->year : $from;
+            if ($from && !$to) { $to = $from; }
+            if ($from || $to) {
+                $from = $from ?: $to;
+                $to = $to ?: $from;
+                $fields = [
+                    'eventDates','creInclusiveDates','peDates','ocYearDate','ciOnInclusiveDates','ciOffInclusiveDates','resVenueDate'
+                ];
+                $query = $query->whereExists(function ($sub) use ($from, $to, $fields) {
+                    $sub->select(DB::raw(1))
+                        ->from('documentVersions')
+                        ->whereRaw('documentVersions.documentId = documents.id')
+                        ->where(function ($q2) use ($from, $to, $fields) {
+                            $q2->whereRaw('1 = 0');
+                            for ($y = $from; $y <= $to; $y++) {
+                                foreach ($fields as $f) {
+                                    $q2->orWhere("documentVersions.$f", 'like', '%' . $y . '%');
+                                }
+                                $q2->orWhereRaw("JSON_SEARCH(documentVersions.extraData, 'one', ?) is not null", ['%' . $y . '%']);
+                            }
+                        });
+                });
+            }
         }
 
         $count = $query->count();

@@ -949,37 +949,50 @@ export class ViewProfileComponent extends BaseComponent implements OnInit {
     }
 
     // Build Home Address paragraphs with fixed-width wrapping (27 chars per line)
+    // If value is empty, draw two underline placeholders; otherwise, no underline
     const homeAddressParagraphs: Paragraph[] = [];
     {
-      const rawAddress: string = ((profileData.home_address || '') + '').toString();
-      const chunkSize = 27;
-      const chunks: string[] = [];
-      for (let i = 0; i < rawAddress.length; i += chunkSize) {
-        chunks.push(rawAddress.substring(i, Math.min(rawAddress.length, i + chunkSize)));
-      }
-      const lines = Math.max(2, Math.max(1, chunks.length));
-      for (let i = 0; i < lines; i++) {
-        const children: any[] = [];
-        if (i === 0) {
-          children.push(new TextRun({ text: "Home Address:", size: 22 }));
-          children.push(new TextRun({ text: "\t\t" }));
-        } else {
-          children.push(new TextRun({ text: "", size: 22 }));
-          children.push(new TextRun({ text: "\t\t\t\t\t" }));
+      const rawAddress: string = ((profileData.home_address || '') + '').toString().trim();
+      if (rawAddress.length === 0) {
+        homeAddressParagraphs.push(
+          new Paragraph({
+            spacing: { after: 100 },
+            children: [
+              new TextRun({ text: "Home Address:", size: 22 }),
+              new TextRun({ text: "\t\t" }),
+              new TextRun({ text: "________________________________", bold: true }),
+            ],
+          }),
+          new Paragraph({
+            spacing: { after: 200 },
+            children: [
+              new TextRun({ text: "", size: 22 }),
+              new TextRun({ text: "\t\t\t\t\t" }),
+              new TextRun({ text: "________________________________", bold: true }),
+            ],
+          }),
+        );
+      } else {
+        const chunkSize = 27;
+        const chunks: string[] = [];
+        for (let i = 0; i < rawAddress.length; i += chunkSize) {
+          chunks.push(rawAddress.substring(i, Math.min(rawAddress.length, i + chunkSize)));
         }
-        children.push(new TextRun({ text: chunks[i] || '', bold: true }));
-        homeAddressParagraphs.push(new Paragraph({
-          spacing: { after: i === lines - 1 ? 200 : 100 },
-          children,
-          border: {
-            bottom: {
-              color: '000000',
-              style: BorderStyle.SINGLE,
-              size: 8,
-              space: 1,
-            },
-          },
-        }));
+        for (let i = 0; i < chunks.length; i++) {
+          const children: any[] = [];
+          if (i === 0) {
+            children.push(new TextRun({ text: "Home Address:", size: 22 }));
+            children.push(new TextRun({ text: "\t\t" }));
+          } else {
+            children.push(new TextRun({ text: "", size: 22 }));
+            children.push(new TextRun({ text: "\t\t\t\t\t" }));
+          }
+          children.push(new TextRun({ text: chunks[i], bold: true }));
+          homeAddressParagraphs.push(new Paragraph({
+            spacing: { after: i === chunks.length - 1 ? 200 : 100 },
+            children,
+          }));
+        }
       }
     }
 

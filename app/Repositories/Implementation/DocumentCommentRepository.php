@@ -76,8 +76,28 @@ class DocumentCommentRepository extends BaseRepository implements DocumentCommen
 
             $sender = \App\Models\Users::find(optional(auth()->user())->id ?? null);
             $senderName = $sender ? trim(($sender->firstName ?? '') . ' ' . ($sender->lastName ?? '')) : 'Someone';
+
+            // Fetch metadata for richer notification text
+            $doc = \App\Models\Documents::with('categories')->find($documentId);
+            $categoryName = optional(optional($doc)->categories)->name;
+
+            $originalName = null;
+            if ($versionId) {
+                $ver = \App\Models\DocumentVersions::find($versionId);
+                $originalName = $ver ? ($ver->originalName ?? null) : null;
+            }
+
+            $displayName = $originalName ?: (optional($doc)->name ?? null);
+
+            // Compose message with HTML formatting; frontend renders via [innerHTML]
             $message = '<b>' . e($senderName) . '</b> commented on your document submission';
-            
+            if ($displayName) {
+                $message .= ' named "<b>' . e($displayName) . '</b>"';
+            }
+            if ($categoryName) {
+                $message .= ' in the <b>' . e($categoryName) . '</b> category';
+            }
+            // Append version token for deep-linking; frontend hides this token in UI
             if ($versionId) {
                 $message .= ' v:' . $versionId;
             }

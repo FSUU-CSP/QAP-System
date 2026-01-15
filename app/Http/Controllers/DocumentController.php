@@ -102,9 +102,15 @@ class DocumentController extends Controller
                 $file_contents = $disk->get($fileupload);
                 $fileType = $disk->mimeType($fileupload) ?: 'application/octet-stream';
 
-                $baseName = pathinfo($file->name, PATHINFO_FILENAME) ?: 'document';
+                // Prefer originalName for versions; fallback to name
+                $displayNameSource = isset($file->originalName) && $file->originalName
+                    ? $file->originalName
+                    : ($file->name ?? 'document');
+                $baseName = pathinfo($displayNameSource, PATHINFO_FILENAME) ?: 'document';
+                $extFromName = pathinfo($displayNameSource, PATHINFO_EXTENSION);
                 $extFromPath = pathinfo($fileupload, PATHINFO_EXTENSION);
-                $downloadExt = $fileType === 'application/pdf' ? 'pdf' : ($extFromPath ?: 'bin');
+                // Prefer extension from original name; fallback to mime/path inference
+                $downloadExt = $extFromName ?: ($fileType === 'application/pdf' ? 'pdf' : ($extFromPath ?: 'bin'));
                 $downloadFileName = $baseName . '.' . $downloadExt;
 
                 $sanitized = str_replace(["\r", "\n"], ' ', $downloadFileName);

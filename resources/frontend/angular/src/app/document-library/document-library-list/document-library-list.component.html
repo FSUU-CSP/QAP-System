@@ -57,7 +57,7 @@
                   </ng-option>
                 </ng-select>
               </div>
-              <div class="col-md-2">
+              <div class="col-md-2" *ngIf="false">
                 <label class="form-label">{{'STORAGE' | translate}}</label>
                 <ng-select id="adl-storage-select-guided" (change)="onStorageChange($event)" placeholder="{{'STORAGE' | translate}}">
                   <ng-option [value]="'local'">{{'LOCAL' | translate}}</ng-option>

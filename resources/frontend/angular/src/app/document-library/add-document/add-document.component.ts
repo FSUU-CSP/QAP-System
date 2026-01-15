@@ -52,6 +52,7 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
   minDate: Date;
   isS3Supported = false;
   direction: Direction;
+  isSaving = false;
   get documentMetaTagsArray(): FormArray {
     return <FormArray>this.documentForm.get('documentMetaTags');
   }
@@ -246,6 +247,7 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
 
   SaveDocument() {
     if (this.documentForm.valid) {
+      this.isSaving = true;
       const selectedDepartments: Department[] =
         this.documentForm.get('selectedDepartments').value ?? [];
 
@@ -256,20 +258,28 @@ export class AddDocumentComponent extends BaseComponent implements OnInit {
         this.sub$.sink = forkJoin(requests).subscribe((results: User[][]) => {
           const deptUsers = results.flat();
           const doc = this.buildDocumentObject(deptUsers);
-          this.documentService.addDocument(doc).subscribe((documentInfo) => {
-            this.addDocumentTrail(documentInfo);
-            this.toastrService.success(
-              this.translationService.getValue('DOCUMENT_SAVE_SUCCESSFULLY')
-            );
+          this.documentService.addDocument(doc).subscribe({
+            next: (documentInfo) => {
+              this.addDocumentTrail(documentInfo);
+              this.toastrService.success(
+                this.translationService.getValue('DOCUMENT_SAVE_SUCCESSFULLY')
+              );
+              this.isSaving = false;
+            },
+            error: () => { this.isSaving = false; }
           });
         });
       } else {
         const doc = this.buildDocumentObject();
-        this.documentService.addDocument(doc).subscribe((documentInfo) => {
-          this.addDocumentTrail(documentInfo);
-          this.toastrService.success(
-            this.translationService.getValue('DOCUMENT_SAVE_SUCCESSFULLY')
-          );
+        this.documentService.addDocument(doc).subscribe({
+          next: (documentInfo) => {
+            this.addDocumentTrail(documentInfo);
+            this.toastrService.success(
+              this.translationService.getValue('DOCUMENT_SAVE_SUCCESSFULLY')
+            );
+            this.isSaving = false;
+          },
+          error: () => { this.isSaving = false; }
         });
       }
       this;

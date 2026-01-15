@@ -196,12 +196,19 @@ class AuthController extends Controller
             ->where('roles.isDeleted', '=', 0)
             ->exists();
 
+        // For default/no-role users, explicitly remove restricted claims
+        if (!$hasActiveRoles && !empty($userClaims)) {
+            $userClaims = array_values(array_filter($userClaims, function ($c) {
+                return $c !== 'ASSIGNED_DOCUMENTS_SEND_EMAIL'
+                    && $c !== 'DOCUMENT_SUBMISSIONS_ARCHIVE';
+            }));
+        }
+
         if (!$hasActiveRoles && count($userClaims) === 0) {
             $userClaims = [
                 'DASHBOARD_VIEW_DASHBOARD',
                 'ALL_DOCUMENTS_VIEW_DOCUMENTS',
                 'ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT',
-                'ASSIGNED_DOCUMENTS_SEND_EMAIL',
                 'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
                 'PROFILES_VIEW_MY_PROFILE',
                 'DOCUMENT_SUBMISSIONS_VIEW',
@@ -291,12 +298,19 @@ class AuthController extends Controller
             ->where('roles.isDeleted', '=', 0)
             ->exists();
 
+        // For default/no-role users, explicitly remove restricted claims
+        if (!$hasActiveRoles && !empty($userClaims)) {
+            $userClaims = array_values(array_filter($userClaims, function ($c) {
+                return $c !== 'ASSIGNED_DOCUMENTS_SEND_EMAIL'
+                    && $c !== 'DOCUMENT_SUBMISSIONS_ARCHIVE';
+            }));
+        }
+
         if (!$hasActiveRoles && count($userClaims) === 0) {
             $userClaims = [
                 'DASHBOARD_VIEW_DASHBOARD',
                 'ALL_DOCUMENTS_VIEW_DOCUMENTS',
                 'ASSIGNED_DOCUMENTS_DOWNLOAD_DOCUMENT',
-                'ASSIGNED_DOCUMENTS_SEND_EMAIL',
                 'ASSIGNED_DOCUMENTS_UPLOAD_OWN_VERSION',
                 'PROFILES_VIEW_MY_PROFILE',
                 'DOCUMENT_SUBMISSIONS_VIEW',

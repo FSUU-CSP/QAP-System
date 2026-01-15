@@ -277,6 +277,7 @@ Route::middleware(['auth','single_session'])->group(function () {
     // Archive a specific submission (document version) - requires submissions archive permission
     Route::middleware('hasToken:DOCUMENT_SUBMISSIONS_ARCHIVE')->group(function () {
         Route::delete('/documentversion/{versionId}/archive', [\App\Http\Controllers\DocumentVersionController::class, 'archiveVersion']);
+        Route::put('/archived-versions/{versionId}/restore', [\App\Http\Controllers\DocumentVersionController::class, 'restoreArchivedVersion']);
     });
 
     Route::group(['middleware' => ['hasToken:ALL_DOCUMENTS_DELETE_DOCUMENT,ASSIGNED_DOCUMENTS_DELETE_DOCUMENT,ARCHIVE_DOCUMENT_DELETE_DOCUMENTS']], function () {

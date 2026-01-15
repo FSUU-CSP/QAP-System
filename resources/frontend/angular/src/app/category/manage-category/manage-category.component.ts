@@ -1,4 +1,4 @@
-import { Component, Inject, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Inject, OnChanges, OnInit, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Category } from '@core/domain-classes/category';
 import { CategoryService } from '@core/services/category.service';
@@ -17,7 +17,8 @@ export class ManageCategoryComponent
   constructor(
     public dialogRef: MatDialogRef<ManageCategoryComponent>,
     @Inject(MAT_DIALOG_DATA) public data: Category,
-    private categoryService: CategoryService
+    private categoryService: CategoryService,
+    private cd: ChangeDetectorRef
   ) {
     super();
   }
@@ -30,11 +31,12 @@ export class ManageCategoryComponent
         this.categoryService.getOwnCategoryFields(this.data.id).subscribe((fs: any[]) => {
           this.fields = (fs || []).map(f => ({
             label: f.label,
-            field_key: f.field_key,
-            input_type: f.input_type || 'text',
-            required: !!f.required,
-            placeholder: f.placeholder || ''
+            field_key: (f.field_key ?? f.fieldKey ?? '') as string,
+            input_type: this.normalizeType((f.input_type ?? f.inputType ?? '') as string),
+            required: !!(f.required ?? false),
+            placeholder: (f.placeholder ?? '') as string
           }));
+          this.cd.detectChanges();
         });
       }
     }
@@ -47,11 +49,12 @@ export class ManageCategoryComponent
       this.categoryService.getOwnCategoryFields(this.data.id).subscribe((fs: any[]) => {
         this.fields = (fs || []).map(f => ({
           label: f.label,
-          field_key: f.field_key,
-          input_type: f.input_type || 'text',
-          required: !!f.required,
-          placeholder: f.placeholder || ''
+          field_key: (f.field_key ?? f.fieldKey ?? '') as string,
+          input_type: this.normalizeType((f.input_type ?? f.inputType ?? '') as string),
+          required: !!(f.required ?? false),
+          placeholder: (f.placeholder ?? '') as string
         }));
+        this.cd.detectChanges();
       });
     }
   }
@@ -83,12 +86,16 @@ export class ManageCategoryComponent
     this.fields.splice(idx, 1);
   }
 
+  trackByIndex(index: number, _item: any): number {
+    return index;
+  }
+
   private saveFieldsIfAny(categoryId: string, done: () => void) {
     // Auto-generate keys from labels when missing
     const fieldsToSave = (this.fields || []).filter(f => (f.label || '').trim().length > 0).map((f, i) => ({
       label: f.label,
       field_key: this.slugify(f.field_key || f.label || ''),
-      input_type: f.input_type || 'text',
+      input_type: this.normalizeType(f.input_type),
       required: !!f.required,
       placeholder: f.placeholder || '',
       sort_order: i
@@ -110,5 +117,10 @@ export class ManageCategoryComponent
 
   private slugify(v: string): string {
     return (v || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  }
+
+  private normalizeType(t: string): string {
+    const v = ((t as any) || '').toString().trim().toLowerCase();
+    return ['text', 'number', 'date', 'textarea'].includes(v) ? v : 'text';
   }
 }

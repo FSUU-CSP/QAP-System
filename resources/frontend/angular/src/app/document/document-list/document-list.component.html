@@ -61,7 +61,7 @@
               </ng-option>
             </ng-select>
           </div>
-          <div class="col-12 col-sm-6 col-lg-2">
+          <div class="col-12 col-sm-6 col-lg-2" *ngIf="false">
             <label class="form-label">{{'STORAGE' | translate}}</label>
             <ng-select (change)="onStorageChange($event)" placeholder="{{'STORAGE' | translate}}">
               <ng-option [value]="'local'">{{'LOCAL' | translate}}</ng-option>
@@ -69,10 +69,16 @@
             </ng-select>
           </div>
           <div class="col-12 col-sm-6 col-lg-2">
-            <label class="form-label">{{'CREATED_DATE' | translate}}</label>
-            <input [max]="max" class="form-control" placeholder="{{'CREATED_DATE' | translate}}"
-              [formControl]="createdDate" [owlDateTimeTrigger]="date1" [owlDateTime]="date1">
-            <owl-date-time #date1 [pickerType]="'calendar'"></owl-date-time>
+            <label class="form-label">Certificate Date (From)</label>
+            <input class="form-control" placeholder="Certificate Date (From)"
+              [formControl]="certificateFrom" [owlDateTimeTrigger]="certFrom" [owlDateTime]="certFrom">
+            <owl-date-time #certFrom [pickerType]="'calendar'"></owl-date-time>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-2">
+            <label class="form-label">Certificate Date (To)</label>
+            <input class="form-control" placeholder="Certificate Date (To)"
+              [formControl]="certificateTo" [owlDateTimeTrigger]="certTo" [owlDateTime]="certTo">
+            <owl-date-time #certTo [pickerType]="'calendar'"></owl-date-time>
           </div>
         </div>
       </div>

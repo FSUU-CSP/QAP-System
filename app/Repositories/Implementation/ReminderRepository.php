@@ -18,6 +18,8 @@ use App\Repositories\Implementation\BaseRepository;
 use App\Repositories\Contracts\ReminderRepositoryInterface;
 use App\Repositories\Exceptions\RepositoryException;
 use Illuminate\Support\Facades\DB;
+use App\Models\UserNotifications;
+use App\Models\Documents;
 
 class ReminderRepository extends BaseRepository implements ReminderRepositoryInterface
 {
@@ -183,6 +185,31 @@ class ReminderRepository extends BaseRepository implements ReminderRepositoryInt
                 $model->quarterlyReminders()->createMany($request['quarterlyReminders']);
             }
 
+            // Create in-system notifications immediately so users see it in the bell
+            try {
+                $subject = $model->subject ?? 'Reminder';
+                $docName = null;
+                if (!empty($request['documentId'])) {
+                    try { $docName = Documents::where('id', $request['documentId'])->value('name'); } catch (\Throwable $t) {}
+                }
+                $baseMessage = 'New reminder assigned: <b>' . e($subject) . '</b>';
+                if ($docName) {
+                    $baseMessage .= ' for "<b>' . e($docName) . '</b>"';
+                }
+                // Append deep-link token to allow UI to open specific reminder
+                $baseMessage .= ' r:' . $model->id;
+                foreach ($recipientUserIds as $uid) {
+                    try {
+                        UserNotifications::create([
+                            'userId' => $uid,
+                            'isRead' => 0,
+                            'message' => $baseMessage,
+                            'documentId' => $request['documentId'] ?? null
+                        ]);
+                    } catch (\Throwable $t) {}
+                }
+            } catch (\Throwable $t) {}
+
             DB::commit();
             return $saved;
         } catch (\Exception $e) {
@@ -295,6 +322,31 @@ class ReminderRepository extends BaseRepository implements ReminderRepositoryInt
             if (!$saved) {
                 throw new RepositoryException('Error in saving data.');
             }
+
+            // Notify recipients of reminder update as an in-system notification
+            try {
+                $subject = $model->subject ?? 'Reminder';
+                $docName = null;
+                if (!empty($request['documentId'])) {
+                    try { $docName = Documents::where('id', $request['documentId'])->value('name'); } catch (\Throwable $t) {}
+                }
+                $baseMessage = 'Reminder updated: <b>' . e($subject) . '</b>';
+                if ($docName) {
+                    $baseMessage .= ' for "<b>' . e($docName) . '</b>"';
+                }
+                $baseMessage .= ' r:' . $model->id;
+                foreach ($recipientUserIds as $uid) {
+                    try {
+                        UserNotifications::create([
+                            'userId' => $uid,
+                            'isRead' => 0,
+                            'message' => $baseMessage,
+                            'documentId' => $request['documentId'] ?? null
+                        ]);
+                    } catch (\Throwable $t) {}
+                }
+            } catch (\Throwable $t) {}
+
             DB::commit();
             return $result;
         } catch (\Exception $e) {

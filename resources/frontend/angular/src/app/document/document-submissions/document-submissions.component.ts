@@ -57,6 +57,9 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
   private categoryIdToParentId: Record<string, string> = {};
   private docCategoryCache: Record<string, { id?: string; name?: string }> = {};
   canViewAllSubmissions = false;
+  // Optional certificate date filter passed from All Documents
+  certificateFrom?: string | null = null;
+  certificateTo?: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -98,6 +101,8 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
       const categoryIdsCsv = params.get('categoryIds');
       const departmentId = params.get('departmentId');
       const departmentIdsCsv = params.get('departmentIds');
+      this.certificateFrom = params.get('certificateFrom');
+      this.certificateTo = params.get('certificateTo');
 
       if (!id && !idsCsv) {
         this.toastr.info('No documents selected.');
@@ -781,7 +786,12 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
             // Parse extraData
             let extra: any = {};
             try { extra = JSON.parse((r.extraDataRaw || '{}') as any); } catch { extra = {}; }
-            const valueCells = restKeys.map((k) => new TableCell({ children: [bodyParagraph(extra && extra[k] ? String(extra[k]) : '')] }));
+            const valueCells = restKeys.map((k, idx) => {
+              const lbl = restLabels[idx] || '';
+              const raw = extra && extra[k] ? String(extra[k]) : '';
+              const out = (lbl.toLowerCase().includes('date') || k.includes('date')) ? this.__formatFriendlyDate(raw) : raw;
+              return new TableCell({ children: [bodyParagraph(out)] });
+            });
 
             rowsOut.push(new TableRow({
               children: [ new TableCell({ children: [linkParagraph] }), ...valueCells ],
@@ -1011,6 +1021,33 @@ export class DocumentSubmissionsComponent extends BaseComponent implements OnIni
     } finally {
       this.isExporting = false;
     }
+  }
+
+  private __formatFriendlyDate(raw: string): string {
+    const normDash = (v: string) => (v || '').trim().replace(/\u2014/g, '–').replace(/-/g, '–').replace(/\s*–\s*/g, '–');
+    const s0 = normDash(raw);
+    if (/^[A-Za-z]+\s+\d{1,2}–\d{1,2},\s*\d{4}$/i.test(s0)) { return s0; }
+    if (/^[A-Za-z]+\s+\d{1,2},\s*\d{4}–[A-Za-z]+\s+\d{1,2},\s*\d{4}$/i.test(s0)) { return s0.replace('–', ' – '); }
+    const parse = (v: string): Date | null => {
+      if (!v) return null;
+      const d = new Date(v.replace(/\u2013|\u2014/g, '-'));
+      return isNaN(d.getTime()) ? null : d;
+    };
+    const fmtFull = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const sameMonth = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+    const monthName = (d: Date) => d.toLocaleDateString('en-US', { month: 'long' });
+    const parts = s0.split('–');
+    if (parts.length === 2) {
+      const sd = parse(parts[0]);
+      const ed = parse(parts[1]);
+      if (sd && ed) {
+        if (sameMonth(sd, ed)) return `${monthName(sd)} ${sd.getDate()}–${ed.getDate()}, ${sd.getFullYear()}`;
+        if (sd.getFullYear() === ed.getFullYear()) return `${monthName(sd)} ${sd.getDate()} – ${monthName(ed)} ${ed.getDate()}, ${sd.getFullYear()}`;
+        return `${fmtFull(sd)} – ${fmtFull(ed)}`;
+      }
+    }
+    const d = parse(s0);
+    return d ? fmtFull(d) : raw;
   }
 }
 

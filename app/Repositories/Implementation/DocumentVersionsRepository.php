@@ -323,6 +323,28 @@ class DocumentVersionsRepository extends BaseRepository implements DocumentVersi
         }
     }
 
+    public function unarchiveVersionById($versionId)
+    {
+        try {
+            DB::beginTransaction();
+            // Need to bypass global isDeleted scope to find archived rows
+            $version = DocumentVersions::withoutGlobalScope('isDeleted')->withTrashed()->findOrFail($versionId);
+            if (!$version) {
+                throw new RepositoryException('Document version Not Found.');
+            }
+            $version->isDeleted = 0;
+            $version->deleted_at = null;
+            $version->save();
+            DB::commit();
+            return true;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'message' => 'Error in saving data.',
+            ], 409);
+        }
+    }
+
     public function saveOwnDocumentVersion($request, $path)
     {
         try {

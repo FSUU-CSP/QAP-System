@@ -185,13 +185,37 @@
     <div class="row mt-2" *ngIf="isDynamicCategory && dynamicExtras?.length">
       <ng-container *ngFor="let f of dynamicExtras; let i = index">
         <div class="col-md-12 mb-3">
-          <mat-form-field appearance="outline" class="w-100">
-            <mat-label>{{f.label}}</mat-label>
           <ng-container [ngSwitch]="f.input_type">
-              <textarea [id]="i === 0 ? 'upload-modal-field-1-guided' : null" matInput *ngSwitchCase="'textarea'" [formControlName]="f.__cn" rows="3" [placeholder]="f.placeholder || ''"></textarea>
-              <input [id]="i === 0 ? 'upload-modal-field-1-guided' : null" matInput *ngSwitchDefault [type]="f.input_type || 'text'" [formControlName]="f.__cn" [placeholder]="f.placeholder || ''" />
+            <mat-form-field appearance="outline" class="w-100" *ngSwitchCase="'textarea'">
+              <mat-label>{{f.label}}</mat-label>
+              <textarea [id]="i === 0 ? 'upload-modal-field-1-guided' : null" matInput [formControlName]="f.__cn" rows="3" [placeholder]="f.placeholder || ''"></textarea>
+            </mat-form-field>
+            <!-- Date range input: two separate fields (Start Date, End Date) -->
+            <ng-container *ngSwitchCase="'date'">
+              <div class="row">
+                <div class="col-6">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Start Date</mat-label>
+                    <input matInput [owlDateTimeTrigger]="pickerStart" [owlDateTime]="pickerStart" [formControlName]="f.__cn + '_start'" placeholder="Choose a Start Date">
+                    <owl-date-time #pickerStart [pickerType]="'calendar'" [startAt]="anchorDate"></owl-date-time>
+                  </mat-form-field>
+                </div>
+                <div class="col-6">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>End Date</mat-label>
+                    <input matInput [owlDateTimeTrigger]="pickerEnd" [owlDateTime]="pickerEnd" [formControlName]="f.__cn + '_end'" placeholder="Choose an End Date">
+                    <owl-date-time #pickerEnd [pickerType]="'calendar'" [startAt]="anchorDate"></owl-date-time>
+                  </mat-form-field>
+                </div>
+              </div>
+              <!-- hidden combined control already exists as f.__cn -->
+              <input type="hidden" [formControlName]="f.__cn" />
+            </ng-container>
+            <mat-form-field appearance="outline" class="w-100" *ngSwitchDefault>
+              <mat-label>{{f.label}}</mat-label>
+              <input [id]="i === 0 ? 'upload-modal-field-1-guided' : null" matInput [type]="f.input_type || 'text'" [formControlName]="f.__cn" [placeholder]="f.placeholder || ''" />
+            </mat-form-field>
           </ng-container>
-          </mat-form-field>
         </div>
       </ng-container>
     </div>

@@ -396,4 +396,12 @@ export class ReminderDetailComponent extends BaseComponent implements OnInit {
       formGrouup.markAllAsTouched();
     }
   }
+
+  getFrequencyName(val: any): string {
+    try {
+      const id = String(val ?? '');
+      const f = (this.reminderFrequencies || []).find(x => String(x?.id) === id);
+      return f ? (f.name || '') : '';
+    } catch { return ''; }
+  }
 }

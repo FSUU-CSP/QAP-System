@@ -62,7 +62,6 @@ export class DocumentLibraryListComponent
     'name',
     'categoryName',
     'documentsSubmitted',
-    'location',
     'createdDate',
     'expiredDate',
     'createdBy',

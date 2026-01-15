@@ -5,6 +5,8 @@ import { isSameDay, isSameMonth, parseISO } from 'date-fns';
 import { DashboradService } from '../dashboard.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ReminderDetailComponent } from '@shared/reminder-detail/reminder-detail.component';
+import { ActivatedRoute } from '@angular/router';
+import { CommonService } from '@core/services/common.service';
 
 @Component({
   selector: 'app-calender-view',
@@ -20,12 +22,32 @@ export class CalenderViewComponent implements OnInit {
   isProcessing = false;
   constructor(
     private dashboardService: DashboradService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private route: ActivatedRoute,
+    private commonService: CommonService
   ) {}
 
   ngOnInit(): void {
     const currentDate = new Date();
     this.gerReminders(currentDate.getMonth() + 1, currentDate.getFullYear());
+    // Listen for reminderId query param to deep-link from bell notification
+    this.route.queryParamMap.subscribe((params) => {
+      const reminderId = params.get('reminderId');
+      if (reminderId) {
+        // Optionally set the calendar view to the reminder start date for context
+        this.commonService.getMyReminder(reminderId).subscribe((rem: any) => {
+          try {
+            if (rem?.startDate) {
+              const d = new Date(rem.startDate);
+              if (!isNaN(d.getTime())) {
+                this.viewDate = d;
+              }
+            }
+          } catch {}
+          this.openReminderDialog(reminderId);
+        }, () => this.openReminderDialog(reminderId));
+      }
+    });
   }
 
   viewDateChange(event: Date) {
@@ -48,10 +70,7 @@ export class CalenderViewComponent implements OnInit {
   }
 
   handleEvent(action: string, event: CalendarEvent): void {
-    this.dialog.open(ReminderDetailComponent, {
-      data: event.id,
-      width: '80vw',
-    });
+    this.openReminderDialog(String(event.id));
   }
 
   gerReminders(month: number, year: number) {
@@ -73,5 +92,14 @@ export class CalenderViewComponent implements OnInit {
       return c;
     });
     this.events = this.events.concat(event);
+  }
+
+  private openReminderDialog(reminderId: string) {
+    try {
+      this.dialog.open(ReminderDetailComponent, {
+        data: reminderId,
+        width: '80vw',
+      });
+    } catch {}
   }
 }

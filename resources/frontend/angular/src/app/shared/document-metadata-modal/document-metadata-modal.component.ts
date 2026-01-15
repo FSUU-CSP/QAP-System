@@ -26,6 +26,8 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
   @Input() isBulkMode = false; // Flag to indicate bulk mode
   @Input() hideHeader = false; // Hide internal header when page provides its own
   @Input() allowedCreatorUserIds?: string[] | null; // Optional filter for creator user IDs
+  @Input() certificateFrom?: string | null; // Inclusive lower bound (ISO string)
+  @Input() certificateTo?: string | null;   // Inclusive upper bound (ISO string)
 
   // When used as embedded section (e.g., Document Submissions bulk view), reduce min-height
   @HostBinding('class.embedded') get embedded() { return this.hideHeader === true; }
@@ -354,15 +356,24 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
     if (index === 0) { return (version?.originalName || '-') as any; }
     try {
       const key = this.dynamicKeys[index] || '';
+      const labelLc = (this.dynamicLabels[index] || '').toLowerCase();
       // Prefer top-level field when available (e.g., seminars/creative/tor etc.)
       const topLevelVal = (version as any)[key];
       if (topLevelVal !== undefined && topLevelVal !== null && ('' + topLevelVal).trim() !== '') {
-        return '' + topLevelVal;
+        const raw = '' + topLevelVal;
+        return (labelLc.includes('date') || key.includes('date')) ? this.formatFriendlyDateDisplay(raw) : raw;
       }
       const raw = (version as any)?.extraData;
       const obj = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
-      const val = obj ? obj[key] : undefined;
-      return (val && ('' + val).trim()) ? val : '-';
+      let val = obj ? obj[key] : undefined;
+      // Fallback: If label is a date and specific key is missing, try any extraData key containing 'date'
+      if ((val === undefined || ('' + val).trim() === '') && (labelLc.includes('date') || key.includes('date'))) {
+        const dateKey = Object.keys(obj || {}).find(k => (k || '').toLowerCase().includes('date') && ('' + obj[k]).trim() !== '');
+        if (dateKey) val = obj[dateKey];
+      }
+      if (!(val && ('' + val).trim())) return '-';
+      const out = '' + val;
+      return (labelLc.includes('date') || key.includes('date')) ? this.formatFriendlyDateDisplay(out) : out;
     } catch { return '-'; }
   }
 
@@ -437,12 +448,104 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
     } catch { /* ignore */ }
   }
 
+  private formatFriendlyDateDisplay(raw: string): string {
+    const normDash = (v: string) => (v || '').trim().replace(/\u2014/g, '–').replace(/-/g, '–').replace(/\s*–\s*/g, '–');
+    const s0 = normDash(raw);
+    // Keep common human-entered formats exactly as typed (normalize dash only)
+    // 1) "Month D–D, YYYY"
+    if (/^[A-Za-z]+\s+\d{1,2}–\d{1,2},\s*\d{4}$/i.test(s0)) { return s0; }
+    // 2) "Month D, YYYY – Month D, YYYY" (allow spaces around dash in source)
+    if (/^[A-Za-z]+\s+\d{1,2},\s*\d{4}–[A-Za-z]+\s+\d{1,2},\s*\d{4}$/i.test(s0)) {
+      // add surrounding spaces for readability
+      return s0.replace('–', ' – ');
+    }
+    const tryParse = (v: any): Date | null => {
+      if (!v) return null;
+      if (v instanceof Date) return v;
+      const s = ('' + v).trim().replace(/\u2013|\u2014/g, '-'); // normalize dashes for Date()
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? null : d;
+    };
+    const fmtFull = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const monthName = (d: Date) => d.toLocaleDateString('en-US', { month: 'long' });
+    const sameMonth = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+
+    // Try to detect range like "YYYY-MM-DD - YYYY-MM-DD" or similar
+    const m = s0.split('–');
+    if (m.length === 2) {
+      const s = tryParse(m[0]);
+      const e = tryParse(m[1]);
+      if (s && e) {
+        if (sameMonth(s, e)) return `${monthName(s)} ${s.getDate()}–${e.getDate()}, ${s.getFullYear()}`;
+        if (s.getFullYear() === e.getFullYear()) return `${monthName(s)} ${s.getDate()} – ${monthName(e)} ${e.getDate()}, ${s.getFullYear()}`;
+        return `${fmtFull(s)} – ${fmtFull(e)}`;
+      }
+    }
+    // Single date
+    const d = tryParse(s0);
+    if (d) return fmtFull(d);
+    return raw;
+  }
+
+  // ===== Certificate Date Filtering =====
+  private filterByCertificateDate(versions: DocumentVersion[]): DocumentVersion[] {
+    if (!versions || versions.length === 0) return versions;
+    const fromY = this.certificateFrom ? new Date(this.certificateFrom).getUTCFullYear() : null;
+    const toY = this.certificateTo ? new Date(this.certificateTo).getUTCFullYear() : fromY;
+    if (!fromY && !toY) return versions;
+    const start = fromY ?? toY!;
+    const end = toY ?? fromY!;
+    const inRange = (y: number) => y >= start && y <= end;
+
+    const yearsFromString = (s?: string): number[] => {
+      if (!s) return [];
+      try {
+        const text = ('' + s);
+        const matches = text.match(/\b(19|20)\d{2}\b/g);
+        return matches ? matches.map(v => parseInt(v, 10)) : [];
+      } catch { return []; }
+    };
+
+    const candidateStrings = (v: DocumentVersion): string[] => {
+      const c: string[] = [];
+      const add = (x?: any) => { if (x && ('' + x).trim()) c.push('' + x); };
+      add((v as any).eventDates);
+      add((v as any).creInclusiveDates);
+      add((v as any).peDates);
+      add((v as any).ocYearDate);
+      add((v as any).ciOnInclusiveDates);
+      add((v as any).ciOffInclusiveDates);
+      add((v as any).resVenueDate);
+      try {
+        const raw = (v as any).extraData;
+        const obj = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
+        Object.keys(obj || {}).forEach(k => {
+          const val = obj[k];
+          if (typeof val === 'string') add(val);
+        });
+      } catch {}
+      return c;
+    };
+
+    return versions.filter(v => {
+      const strs = candidateStrings(v);
+      for (const s of strs) {
+        const ys = yearsFromString(s);
+        if (ys.some(inRange)) return true;
+      }
+      return false;
+    });
+  }
+
   loadDocumentVersions() {
     if (!this.document?.documentId) return;
 
     this.isLoading = true;
     const token = ++this.singleLoadToken;
-    this.sub$.sink = this.commonService.getDocumentVersions(this.document.documentId, true).subscribe(
+    this.sub$.sink = this.commonService.getDocumentVersions(this.document.documentId, true, {
+      certificateFrom: this.certificateFrom || undefined,
+      certificateTo: this.certificateTo || undefined
+    }).subscribe(
       (versions: DocumentVersion[]) => {
         if (token !== this.singleLoadToken) return; // stale load
         this.isLoading = false;
@@ -453,6 +556,8 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
           const allowed = new Set(this.allowedCreatorUserIds);
           submitted = submitted.filter(v => !!v.createdBy && allowed.has(v.createdBy as string));
         }
+        // Apply certificate date filter if provided
+        submitted = this.filterByCertificateDate(submitted);
         this.documentVersions = submitted;
         console.log('Filtered document versions (submissions only):', this.documentVersions);
         // Immediately infer columns from versions so UI renders even without category access
@@ -565,7 +670,12 @@ export class DocumentMetadataModalComponent extends BaseComponent implements OnC
     loadWithLimit(2).then(results => {
       if (token !== this.bulkLoadToken) return; // stale load
       this.isLoading = false;
-      this.allDocumentVersions = results.filter(result => result.versions.length > 0);
+      // Apply certificate date filter to each document's versions
+      const filtered = results.map(item => ({
+        document: item.document,
+        versions: this.filterByCertificateDate(item.versions)
+      }));
+      this.allDocumentVersions = filtered.filter(result => result.versions.length > 0);
       // For bulk view, try to load dynamic fields based on the first document's category
       const first = this.documents && this.documents[0];
       // Immediately infer columns from versions before trying to fetch category fields

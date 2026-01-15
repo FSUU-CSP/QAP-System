@@ -54,7 +54,6 @@ export class ArchivedDocumentListComponent
     'action',
     'name',
     'categoryName',
-    'location',
     'deletedAt',
     'deletedBy',
   ];
@@ -212,17 +211,28 @@ export class ArchivedDocumentListComponent
       )
       .subscribe((isTrue) => {
         if (isTrue) {
-          this.sub$.sink = this.archiveDocumentService
-            .restoreDocument(id)
-            .subscribe(() => {
-              this.addDocumentTrail(id, DocumentOperation.Restored.toString());
-              this.toastrService.success(
-                this.translationService.getValue(
-                  'DOCUMENT_RESTORED_SUCCESSFULLY'
-                )
-              );
-              this.dataSource.loadDocuments(this.documentResource);
-            });
+          const item = (this.dataSource?.data || []).find(d => d.id === id);
+          const isVersion = (item as any)?.isVersion === true;
+          if (isVersion) {
+            this.sub$.sink = this.archiveDocumentService
+              .restoreVersion(id)
+              .subscribe(() => {
+                this.toastrService.success(this.translationService.getValue('DOCUMENT_RESTORED_SUCCESSFULLY'));
+                this.dataSource.loadDocuments(this.documentResource);
+              });
+          } else {
+            this.sub$.sink = this.archiveDocumentService
+              .restoreDocument(id)
+              .subscribe(() => {
+                this.addDocumentTrail(id, DocumentOperation.Restored.toString());
+                this.toastrService.success(
+                  this.translationService.getValue(
+                    'DOCUMENT_RESTORED_SUCCESSFULLY'
+                  )
+                );
+                this.dataSource.loadDocuments(this.documentResource);
+              });
+          }
         }
       });
   }
@@ -259,10 +269,21 @@ export class ArchivedDocumentListComponent
   }
 
   onDocumentView(document: DocumentInfo) {
-    const urls = document.url.split('.');
-    const extension = urls[1];
-    const documentView: DocumentView = {
-      documentId: document.id,
+    const parts = (document.url || '').split('.');
+    const extension = parts.length > 1 ? parts[parts.length - 1] : '';
+    const isVersion = (document as any)?.isVersion === true;
+    const parentId = (document as any)?.parentDocumentId || null;
+
+    const documentView: DocumentView = isVersion ? {
+      documentId: document.id,      // version id
+      id: parentId || undefined,    // base document id
+      name: document.name,
+      extension: extension,
+      isRestricted: true,
+      isVersion: true,
+      isFromPreview: true,
+    } : {
+      documentId: document.id,      // base document id
       name: document.name,
       extension: extension,
       isRestricted: true,

@@ -113,8 +113,23 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
     this.isHoverEnabled = this.detectHoverCapability();
     // Load dynamic field definitions immediately
     this.initDynamicFields();
+    if (this.data && (this.data as any).documentId && !(this.data as any).id) {
+      // Normalize incoming data that might use documentId
+      try { (this.data as any).id = (this.data as any).documentId; } catch {}
+    }
+    if (this.data?.id) {
+      // Ensure title has a name even if the caller didn't pass it
+      if (!(this.data as any)?.name) {
+        this.documentService.getDocument(this.data.id as string).subscribe((doc: any) => {
+          try { (this.data as any).name = doc?.name || (this.data as any).name; } catch {}
+        });
+      }
     this.loadDocumentVersions(true);
     this.loadDocumentMetadata();
+    } else {
+      try { this.toastrService.error('Document id is missing.'); } catch {}
+      return;
+    }
     // Listen for live uploads and refresh
     this.sub$.sink = this.commonService.versionUploaded$.subscribe((docId) => {
       if (docId === this.data.id) {
@@ -145,6 +160,59 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
     return (label || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   }
 
+  private applyFallbackFieldsByCategoryName(name: string) {
+    const n = (name || '').toLowerCase();
+    // Clear first; we'll always show Original Name as first column separately
+    const labels: string[] = [];
+    const keys: string[] = [];
+    if (!n) {
+      this.dynamicLabels = labels;
+      this.dynamicKeys = keys;  
+      return;
+    }
+    // Seminar and trainings (default)
+    if (
+      !n.includes('tor') &&
+      !n.includes('creative') &&
+      !n.includes('other credential') &&
+      !n.includes('other qualification') &&
+      !n.includes('professional') &&
+      !n.includes('on campus') &&
+      !n.includes('off campus') &&
+      !n.includes('research')
+    ) {
+      labels.push('Title of Seminar/Training/Workshop', 'Host/Organizer', 'Date/s', 'Venue');
+      keys.push('#originalName', '#hostOrganizer', '#eventDates', '#venue');
+      this.dynamicLabels = labels;
+      this.dynamicKeys = keys;
+      return;
+    }
+    if (n.includes('creative')) {
+      labels.push('Title', 'Designation/Role', 'Inclusive Dates', 'Venue');
+      keys.push('#originalName', '#creDesignation', '#creInclusiveDates', '#creVenue');
+    } else if (n.includes('professional')) {
+      labels.push('Institution', 'Date/s', 'Years');
+      keys.push('#peInstitution', '#peDates', '#peYears');
+    } else if (n.includes('other credentials') || n.includes('other qualifications')) {
+      labels.push('School Attended', 'Year/Date');
+      keys.push('#ocSchoolAttended', '#ocYearDate');
+    } else if (n.includes('on campus')) {
+      labels.push('Role', 'Inclusive Dates');
+      keys.push('#ciOnRole', '#ciOnInclusiveDates');
+    } else if (n.includes('off campus')) {
+      labels.push('Agency/Organization', 'Nature of Activity', 'Inclusive Dates');
+      keys.push('#ciOffAgencyOrganization', '#ciOffNatureOfActivity', '#ciOffInclusiveDates');
+    } else if (n.includes('research')) {
+      labels.push('Conference/Organizer', 'Venue/Date');
+      keys.push('#resConferenceOrganizer', '#resVenueDate');
+    } else if (n.includes('tor')) {
+      labels.push('Degree', 'School Attended', 'Year Graduated');
+      keys.push('#torDegree', '#torSchoolAttended', '#torYearGraduated');
+    }
+    this.dynamicLabels = labels;
+    this.dynamicKeys = keys;
+  }
+
   private initDynamicFields() {
     const categoryId = (this.data as any)?.categoryId || (this.data as any)?.categoryID || (this.data as any)?.category_id;
     if (categoryId) {
@@ -152,10 +220,15 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
         const defs = (fields || []).map((f: any) => ({ label: f?.label || '', key: f?.field_key || f?.key || this.slugify(f?.label || '') }));
         this.dynamicLabels = defs.map(d => d.label);
         this.dynamicKeys = defs.map(d => d.key);
-      }, () => { this.dynamicLabels = []; this.dynamicKeys = []; });
+      }, () => {
+        // Fallback by category name if API returns nothing
+        const cname = ((this.data as any)?.categoryName || (this.data as any)?.category?.name || '').trim();
+        this.applyFallbackFieldsByCategoryName(cname);
+      });
       return;
     }
     // Fallback: fetch document to read categoryId
+    if (!this.data?.id) { this.dynamicLabels = []; this.dynamicKeys = []; return; }
     this.documentService.getDocument(this.data.id as string).subscribe((doc: any) => {
       const cid = doc?.categoryId || doc?.categoryID || doc?.category_id;
       if (cid) {
@@ -163,7 +236,10 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
           const defs = (fields || []).map((f: any) => ({ label: f?.label || '', key: f?.field_key || f?.key || this.slugify(f?.label || '') }));
           this.dynamicLabels = defs.map(d => d.label);
           this.dynamicKeys = defs.map(d => d.key);
-        }, () => { this.dynamicLabels = []; this.dynamicKeys = []; });
+        }, () => {
+          const cname = ((doc?.categoryName || doc?.category?.name || (this.data as any)?.categoryName || (this.data as any)?.category?.name) || '').trim();
+          this.applyFallbackFieldsByCategoryName(cname);
+        });
       } else {
         // Last resort: lookup by category name
         const cname = ((this.data as any)?.categoryName || (this.data as any)?.category?.name || '').trim();
@@ -171,25 +247,34 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
         this.categoryService.getAllCategoriesForDropDown().subscribe((cats: any[]) => {
           const match = (cats || []).find((c: any) => ((c?.name || '') + '').toLowerCase() === cname.toLowerCase());
           const id = match?.id;
-          if (!id) { this.dynamicLabels = []; this.dynamicKeys = []; return; }
+          if (!id) { this.applyFallbackFieldsByCategoryName(cname); return; }
           this.categoryService.getCategoryFields(id).subscribe((fields: any[]) => {
             const defs = (fields || []).map((f: any) => ({ label: f?.label || '', key: f?.field_key || f?.key || this.slugify(f?.label || '') }));
             this.dynamicLabels = defs.map(d => d.label);
             this.dynamicKeys = defs.map(d => d.key);
-          }, () => { this.dynamicLabels = []; this.dynamicKeys = []; });
+          }, () => { this.applyFallbackFieldsByCategoryName(cname); });
         });
       }
-    }, () => { this.dynamicLabels = []; this.dynamicKeys = []; });
+    }, () => {
+      const cname = ((this.data as any)?.categoryName || (this.data as any)?.category?.name || '').trim();
+      this.applyFallbackFieldsByCategoryName(cname);
+    });
   }
 
   getDynamicValue(version: DocumentVersion, index: number): string {
-    if (index === 0) { return version?.originalName || '-'; }
+    if (index === 0) { return (version as any)?.originalName || '-'; }
     try {
+      const key = this.dynamicKeys[index] || '';
+      // If key starts with '#', read from version property directly
+      if (key.startsWith('#')) {
+        const prop = key.substring(1);
+        const val = (version as any)?.[prop];
+        return (val && ('' + val).trim()) ? String(val) : '-';
+      }
       const raw = (version as any)?.extraData;
       const obj = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
-      const key = this.dynamicKeys[index] || '';
       const val = obj ? obj[key] : undefined;
-      return (val && ('' + val).trim()) ? String(val) : '-';
+      return (val !== undefined && val !== null && ('' + val).trim()) ? String(val) : '-';
     } catch { return '-'; }
   }
 
@@ -198,6 +283,7 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
   }
 
   private loadDocumentVersions(force: boolean = false): void {
+    if (!this.data?.id) { return; }
     console.log('Loading document versions for document ID:', this.data.id);
     this.sub$.sink = this.commonService.getDocumentVersions(this.data.id, force).subscribe(
       (versions: DocumentVersion[]) => {
@@ -206,6 +292,24 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
         this.documentVersions = (versions || []).filter(v => !v.isCurrentVersion);
         // Reset pagination when data changes
         this.pageIndex = 0;
+        // If invoked from a notification with a specific version, open its comment dialog
+        try {
+          const targetVersionId = (this.data as any)?.openCommentForVersionId;
+          if (targetVersionId) {
+            const v = this.documentVersions.find(x => (x as any)?.id === targetVersionId);
+            if (v) {
+              setTimeout(() => this.addComment(v), 100);
+              // Prevent repeated auto-open on subsequent refreshes
+              try { (this.data as any).openCommentForVersionId = null; } catch {}
+            }
+          }
+          // Fallback: open comment for the most recent submission if requested
+          const openFirst = (this.data as any)?.openCommentOnFirst === true;
+          if (!targetVersionId && openFirst && this.documentVersions.length > 0) {
+            setTimeout(() => this.addComment(this.documentVersions[0]), 100);
+            try { (this.data as any).openCommentOnFirst = false; } catch {}
+          }
+        } catch {}
       },
       (error) => {
         console.error('Error loading document versions:', error);
@@ -217,6 +321,7 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
   // Load document metatags for categories that use metadata (e.g., Professional, On/Off Campus, Other Credentials)
   private loadDocumentMetadata(): void {
     try {
+      if (!this.data?.id) { return; }
       this.sub$.sink = this.documentService
         .getdocumentMetadataById(this.data.id)
         .subscribe((res: any) => {
@@ -371,7 +476,7 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
 
   addComment(version: DocumentVersion) {
     this.dialog.open(DocumentCommentComponent, {
-      data: { id: this.data.id, versionId: version.id },
+      data: { id: this.data.id, versionId: version.id, name: this.getDisplayName(version) },
       width: '600px',
       maxHeight: '80vh'
     });
@@ -494,12 +599,37 @@ export class DocumentVersionHistoryComponent extends BaseComponent implements On
 
   private downloadFile(data: HttpResponse<Blob>, version: DocumentVersion) {
     const downloadedFile = new Blob([data.body], { type: data.body.type });
-    const urls = this.data.name.split('.');
-    const extension = version.url.split('.');
+    // Prefer server-provided filename when available
+    const contentDisposition = data.headers?.get('Content-Disposition') || '';
+    const cdMatch = /filename\*=UTF-8''([^;]+)|filename=\"?([^\";]+)\"?/i.exec(contentDisposition || '');
+    let resolvedName = '';
+    if (cdMatch) {
+      resolvedName = decodeURIComponent(cdMatch[1] || cdMatch[2] || '').trim();
+    }
+    // Fallback to version's own original name (what the user uploaded)
+    if (!resolvedName) {
+      const candidate = (version as any)?.originalName || '';
+      if (typeof candidate === 'string' && candidate.trim() !== '') {
+        resolvedName = candidate.trim();
+      }
+    }
+    // If still not resolved, build from parent document name + version extension
+    if (!resolvedName) {
+      const parentBase = (this.data?.name || 'document').split('.').slice(0, -1).join('.') || (this.data?.name || 'document');
+      const ext = ((version?.url || '').split('.').pop() || 'pdf').split('?')[0];
+      resolvedName = ext ? `${parentBase}.${ext}` : parentBase;
+    }
+    // Ensure we have an extension if originalName lacked one
+    if (resolvedName && resolvedName.indexOf('.') === -1) {
+      const ext = ((version?.url || '').split('.').pop() || '').split('?')[0];
+      if (ext) {
+        resolvedName = `${resolvedName}.${ext}`;
+      }
+    }
     const a = document.createElement('a');
     a.setAttribute('style', 'display:none;');
     document.body.appendChild(a);
-    a.download = `${urls[0]}.${extension[1]}`;
+    a.download = resolvedName;
     a.href = URL.createObjectURL(downloadedFile);
     a.target = '_blank';
     a.click();

@@ -51,7 +51,9 @@
         *ngIf="!isBulkMode && documentView"
         [document]="documentView"
         [hideHeader]="true"
-        [allowedCreatorUserIds]="allowedCreatorUserIds">
+        [allowedCreatorUserIds]="allowedCreatorUserIds"
+        [certificateFrom]="certificateFrom"
+        [certificateTo]="certificateTo">
       </app-document-metadata-modal>
 
       <!-- Render separate table containers per category -->
@@ -65,7 +67,9 @@
             [documents]="g"
             [isBulkMode]="true"
             [hideHeader]="true"
-            [allowedCreatorUserIds]="allowedCreatorUserIds">
+            [allowedCreatorUserIds]="allowedCreatorUserIds"
+            [certificateFrom]="certificateFrom"
+            [certificateTo]="certificateTo">
           </app-document-metadata-modal>
         </ng-container>
 

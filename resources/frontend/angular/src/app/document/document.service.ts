@@ -108,6 +108,8 @@ export class DocumentService {
         'createDateString',
         resource.createDate ? resource.createDate.toString() : ''
       )
+      .set('certificateFrom', resource.certificateFrom || '')
+      .set('certificateTo', resource.certificateTo || '')
       .set('pageSize', resource.pageSize.toString())
       .set('skip', resource.skip.toString())
       .set('searchQuery', resource.searchQuery)

@@ -49,4 +49,11 @@ export class ArchiveDocumentService {
       .put<DocumentInfo>(url, {})
       .pipe(catchError(this.commonHttpErrorService.handleError));
   }
+
+  restoreVersion(versionId: string): Observable<boolean | CommonError> {
+    const url = `archived-versions/${versionId}/restore`;
+    return this.httpClient
+      .put<boolean>(url, {})
+      .pipe(catchError(this.commonHttpErrorService.handleError));
+  }
 }

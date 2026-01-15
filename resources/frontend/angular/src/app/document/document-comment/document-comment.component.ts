@@ -12,6 +12,7 @@ import { BaseComponent } from 'src/app/base.component';
 import { DocumentCommentService } from './document-comment.service';
 import { ToastrService } from 'ngx-toastr';
 import { CommonService } from '@core/services/common.service';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-document-comment',
@@ -21,6 +22,7 @@ import { CommonService } from '@core/services/common.service';
 export class DocumentCommentComponent extends BaseComponent implements OnInit {
   commentForm: UntypedFormGroup;
   documentComments: DocumentComment[] = [];
+  isSubmitting = false;
 
   constructor(
     private fb: UntypedFormBuilder,
@@ -62,6 +64,9 @@ export class DocumentCommentComponent extends BaseComponent implements OnInit {
     });
   }
   addComment() {
+    if (this.isSubmitting) {
+      return;
+    }
     if (this.commentForm.invalid) {
       this.commentForm.markAllAsTouched();
       return;
@@ -71,8 +76,10 @@ export class DocumentCommentComponent extends BaseComponent implements OnInit {
       versionId: this.data.versionId,
       comment: this.commentForm.get('comment').value,
     };
+    this.isSubmitting = true;
     this.sub$.sink = this.documentCommentService
       .saveDocumentComment(documentComment)
+      .pipe(finalize(() => (this.isSubmitting = false)))
       .subscribe(() => {
         this.patchComment('');
         this.commentForm.markAsUntouched();
